@@ -104,14 +104,14 @@
       </a>
 
       <nav class="hidden md:flex items-center gap-6 font-mono text-xs text-silver">
-        <a href="#archive" class="hover:text-terminal transition-colors">EXPERIMENTS &amp; BLOGS</a>
-        <a href="#pillars" class="hover:text-terminal transition-colors">SYSTEMS</a>
-        <button id="openMaintainerNavBtn" type="button" class="hover:text-terminal transition-colors cursor-pointer">+ ADD REEL</button>
+        <a href="#archive" class="hover:text-terminal transition-colors">REELS &amp; LABS</a>
+        <a href="#projects" class="hover:text-terminal transition-colors">GITHUB SYSTEMS</a>
+        <a href="#pillars" class="hover:text-terminal transition-colors">ARCHITECTURE</a>
       </nav>
 
       <div class="flex items-center gap-2">
         <a
-          href="https://github.com/GauravPatil2515/latentspace-site"
+          href="https://github.com/GauravPatil2515"
           target="_blank"
           rel="noreferrer"
           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-olive/60 hover:border-terminal bg-panel font-mono text-[11px] font-semibold text-ivory hover:text-terminal transition"
@@ -171,7 +171,7 @@
                 id="keywordSearchInput"
                 type="text"
                 autocomplete="off"
-                placeholder="Type FLOWER, FALLS, TURING, NEURON, ML..."
+                placeholder="Type PLANET, SHUFFLE, JELLY, DAY3, FLOWER, NEURON..."
                 class="w-full bg-void border border-olive/60 focus:border-terminal rounded-xl pl-10 pr-4 py-3 font-mono text-xs sm:text-sm text-ivory placeholder:text-olive focus:outline-none transition"
               />
             </div>
@@ -182,27 +182,29 @@
 
           <div class="flex flex-wrap items-center gap-1.5 mt-3">
             <span class="font-mono text-[10px] text-olive mr-1">REEL KEYWORDS:</span>
+            <button type="button" data-quick-kw="PLANET" class="kw-chip px-2.5 py-1 rounded-md bg-void border border-olive/50 hover:border-terminal font-mono text-[10.5px] text-ivory hover:text-terminal transition cursor-pointer">PLANET</button>
+            <button type="button" data-quick-kw="SHUFFLE" class="kw-chip px-2.5 py-1 rounded-md bg-void border border-olive/50 hover:border-terminal font-mono text-[10.5px] text-ivory hover:text-terminal transition cursor-pointer">SHUFFLE</button>
+            <button type="button" data-quick-kw="JELLY" class="kw-chip px-2.5 py-1 rounded-md bg-void border border-olive/50 hover:border-terminal font-mono text-[10.5px] text-ivory hover:text-terminal transition cursor-pointer">JELLY</button>
+            <button type="button" data-quick-kw="DAY3" class="kw-chip px-2.5 py-1 rounded-md bg-void border border-olive/50 hover:border-terminal font-mono text-[10.5px] text-ivory hover:text-terminal transition cursor-pointer">DAY3</button>
             <button type="button" data-quick-kw="FLOWER" class="kw-chip px-2.5 py-1 rounded-md bg-void border border-olive/50 hover:border-terminal font-mono text-[10.5px] text-ivory hover:text-terminal transition cursor-pointer">FLOWER</button>
-            <button type="button" data-quick-kw="FALLS" class="kw-chip px-2.5 py-1 rounded-md bg-void border border-olive/50 hover:border-terminal font-mono text-[10.5px] text-ivory hover:text-terminal transition cursor-pointer">FALLS</button>
-            <button type="button" data-quick-kw="TURING" class="kw-chip px-2.5 py-1 rounded-md bg-void border border-olive/50 hover:border-terminal font-mono text-[10.5px] text-ivory hover:text-terminal transition cursor-pointer">TURING</button>
             <button type="button" data-quick-kw="NEURON" class="kw-chip px-2.5 py-1 rounded-md bg-void border border-olive/50 hover:border-terminal font-mono text-[10.5px] text-ivory hover:text-terminal transition cursor-pointer">NEURON</button>
+            <button type="button" data-quick-kw="TURING" class="kw-chip px-2.5 py-1 rounded-md bg-void border border-olive/50 hover:border-terminal font-mono text-[10.5px] text-ivory hover:text-terminal transition cursor-pointer">TURING</button>
             <button type="button" data-quick-kw="ML" class="kw-chip px-2.5 py-1 rounded-md bg-void border border-olive/50 hover:border-terminal font-mono text-[10.5px] text-ivory hover:text-terminal transition cursor-pointer">ML</button>
-            <button type="button" data-quick-kw="TRANSFORMER" class="kw-chip px-2.5 py-1 rounded-md bg-void border border-olive/50 hover:border-terminal font-mono text-[10.5px] text-ivory hover:text-terminal transition cursor-pointer">TRANSFORMER</button>
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-3 max-w-lg pt-1">
           <div class="border-l-2 border-terminal pl-3">
-            <div id="statExpCount" class="font-display text-2xl font-bold text-ivory">06</div>
-            <div class="font-mono text-[10px] text-silver">LIVE EXPERIMENTS</div>
+            <div id="statExpCount" class="font-display text-2xl font-bold text-ivory">10</div>
+            <div class="font-mono text-[10px] text-silver">LIVE REEL LABS</div>
           </div>
           <div class="border-l-2 border-olive pl-3">
-            <div class="font-display text-2xl font-bold text-ivory">100%</div>
-            <div class="font-mono text-[10px] text-silver">REAL MATH &amp; BLOGS</div>
+            <div class="font-display text-2xl font-bold text-ivory">08</div>
+            <div class="font-mono text-[10px] text-silver">OSS SYSTEMS REPOS</div>
           </div>
           <div class="border-l-2 border-olive pl-3">
-            <div class="font-display text-2xl font-bold text-terminal">OSS</div>
-            <div class="font-mono text-[10px] text-silver">GITHUB + VERCEL</div>
+            <div class="font-display text-2xl font-bold text-terminal">100%</div>
+            <div class="font-mono text-[10px] text-silver">FIRST-PRINCIPLES</div>
           </div>
         </div>
       </div>
@@ -243,18 +245,36 @@
     <div id="experimentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </section>
 
+  <section id="projects" class="border-t border-olive/30 bg-void">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 flex flex-col gap-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-olive/30 pb-6">
+        <div>
+          <div class="font-mono text-xs text-terminal font-semibold tracking-widest mb-1.5">[ 02 // OPEN-SOURCE SYSTEMS &amp; RESEARCH ]</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+            Production AI, Kernels &amp; <span class="font-serif italic font-normal text-terminal">GitHub Projects</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-silver mt-2 max-w-2xl">
+            Every experiment on <span class="text-ivory">@laatentspace</span> comes from real engineering—Triton GPU kernels, neuro-symbolic guardrails, quantum decoders, and developer tools built in the open.
+          </p>
+        </div>
+        <a href="https://github.com/GauravPatil2515?tab=repositories" target="_blank" rel="noreferrer" class="self-start md:self-auto px-4 py-2.5 rounded-xl border border-terminal/60 bg-terminal/10 hover:bg-terminal/20 text-terminal font-mono text-xs font-bold transition">
+          ALL REPOS ON GITHUB ↗
+        </a>
+      </div>
+
+      <div id="githubProjectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </div>
+  </section>
+
   <section id="pillars" class="border-t border-olive/30 bg-panel/60">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <div>
-          <div class="font-mono text-xs text-terminal font-semibold tracking-widest mb-1.5">[ 02 // HOW EVERY POST IS BUILT ]</div>
+          <div class="font-mono text-xs text-terminal font-semibold tracking-widest mb-1.5">[ 03 // HOW EVERY POST IS BUILT ]</div>
           <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight">
             Reel → <span class="font-serif italic font-normal text-terminal">Blog &amp; Lab</span> → GitHub
           </h2>
         </div>
-        <button id="openMaintainerSectionBtn" type="button" class="self-start md:self-auto px-4 py-2.5 rounded-xl border border-terminal/60 bg-terminal/10 hover:bg-terminal/20 text-terminal font-mono text-xs font-bold cursor-pointer transition">
-          + Generate New Reel Entry JSON
-        </button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -377,74 +397,6 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- MAINTAINER MODAL -->
-  <div id="maintainerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-graphite border border-terminal/45 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 flex flex-col gap-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-olive/40 pb-3">
-        <div>
-          <div class="font-mono text-[10.5px] text-terminal font-semibold">MAINTAINER WORKFLOW</div>
-          <h2 class="font-display text-lg font-bold text-ivory">Add New Reel + Blog + GitHub Entry</h2>
-        </div>
-        <button id="closeMaintainerBtn" type="button" class="px-3 py-1.5 rounded-lg border border-olive/60 text-silver hover:text-ivory font-mono text-xs cursor-pointer">Close</button>
-      </div>
-
-      <p class="text-xs text-silver leading-relaxed">
-        Fill this out to preview a new Reel live and copy its JSON entry into <code class="text-terminal">data/reels.json</code> (plus add <code class="text-terminal">blogs/&lt;keyword&gt;.md</code>).
-      </p>
-
-      <form id="addEntryForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
-        <div>
-          <label class="block text-[10px] text-silver mb-1">EXPERIMENT TITLE</label>
-          <input id="newTitle" type="text" required placeholder="Chaos Double Pendulum" class="w-full bg-void border border-olive/55 rounded-lg px-3 py-2 text-ivory focus:outline-none focus:border-terminal" />
-        </div>
-        <div>
-          <label class="block text-[10px] text-silver mb-1">IG DM KEYWORD</label>
-          <input id="newKeyword" type="text" required placeholder="CHAOS" class="w-full bg-void border border-olive/55 rounded-lg px-3 py-2 text-ivory uppercase focus:outline-none focus:border-terminal" />
-        </div>
-        <div>
-          <label class="block text-[10px] text-silver mb-1">CATEGORY PILLAR</label>
-          <select id="newCategory" class="w-full bg-void border border-olive/55 rounded-lg px-3 py-2 text-ivory focus:outline-none focus:border-terminal">
-            <option value="CODE-ART">CODE-ART</option>
-            <option value="RESEARCH BREAKDOWN">RESEARCH BREAKDOWN</option>
-            <option value="AI DISCOVERY">AI DISCOVERY</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[10px] text-silver mb-1">SANDBOX VISUALIZER</label>
-          <select id="newSandbox" class="w-full bg-void border border-olive/55 rounded-lg px-3 py-2 text-ivory focus:outline-none focus:border-terminal">
-            <option value="turing">Turing Reaction-Diffusion</option>
-            <option value="lilies">Living Lilies Point-Cloud</option>
-            <option value="falls">Latent Falls ASCII</option>
-            <option value="neuron">5×5 Neural Digit Pad</option>
-            <option value="ml4">4 ML Solvers</option>
-            <option value="transformer">Transformer Map</option>
-          </select>
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] text-silver mb-1">GITHUB REPOSITORY URL</label>
-          <input id="newRepoUrl" type="url" required value="https://github.com/GauravPatil2515/latentspace-site" class="w-full bg-void border border-olive/55 rounded-lg px-3 py-2 text-ivory focus:outline-none focus:border-terminal" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] text-silver mb-1">FORMULA / TECHNICAL HOOK</label>
-          <input id="newFormula" type="text" placeholder="Δθ₀ = 0.0001 rad  →  Lyapunov divergence" class="w-full bg-void border border-olive/55 rounded-lg px-3 py-2 text-ivory focus:outline-none focus:border-terminal" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] text-silver mb-1">SHORT SUMMARY</label>
-          <textarea id="newDesc" rows="2" required placeholder="200 double pendulums released 0.0001° apart in WebGL..." class="w-full bg-void border border-olive/55 rounded-lg px-3 py-2 text-ivory focus:outline-none focus:border-terminal resize-none"></textarea>
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] text-silver mb-1">SOURCE CODE SNIPPET</label>
-          <textarea id="newCode" rows="4" required placeholder="// Paste verbatim code shown in the Reel..." class="w-full bg-void border border-olive/55 rounded-lg px-3 py-2 text-ivory focus:outline-none focus:border-terminal resize-none"></textarea>
-        </div>
-        <div class="sm:col-span-2 flex flex-wrap gap-2 pt-1">
-          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-terminal hover:bg-signal text-void font-bold cursor-pointer transition">
-            Add Live to Grid + Copy JSON Snippet
-          </button>
-        </div>
-      </form>
     </div>
   </div>
 
@@ -727,6 +679,61 @@
             ctx.fillStyle = i === active ? '#070908' : '#F1EBDD'; ctx.font = '600 10px "IBM Plex Mono", monospace';
             ctx.textAlign = 'center'; ctx.fillText(`0${i + 1}`, x, y + 3.5);
           });
+        } else if (type === 'planet') {
+          const cx = w * 0.5, cy = h * 0.5, ramp = ' .:-=+*#%@';
+          ctx.font = '600 9px "IBM Plex Mono", monospace';
+          for (let i = 0; i < 120; i++) {
+            const a = (i / 120) * Math.PI * 2 + t * 0.6;
+            const rx = Math.cos(a) * 66, rz = Math.sin(a) * 66;
+            const py = cy + rz * 0.28 + Math.sin(a * 2) * 4;
+            ctx.fillStyle = rz > 0 ? '#7CFF9B' : '#59665A';
+            ctx.fillText(ramp[rz > 0 ? 7 : 3], cx + rx, py);
+          }
+          for (let y = -28; y <= 28; y += 7) {
+            const hw = Math.sqrt(Math.max(0, 28 * 28 - y * y));
+            for (let x = -hw; x <= hw; x += 7) {
+              const lum = Math.max(0.15, Math.min(1, 0.55 + (x * Math.cos(t) - y * 0.3) / 60));
+              ctx.fillStyle = lum > 0.7 ? '#F1EBDD' : '#B6FFC4';
+              ctx.fillText(ramp[Math.floor(lum * 8)], cx + x, cy + y);
+            }
+          }
+        } else if (type === 'shuffle') {
+          const cols = ['#7CFF9B', '#F1EBDD', '#E56B7A', '#E8A442', '#5B8DEF'];
+          for (let row = 0; row < 2; row++) {
+            const y = row === 0 ? 64 : 124;
+            ctx.fillStyle = '#BFC4BD'; ctx.font = '600 10px "IBM Plex Mono", monospace'; ctx.textAlign = 'left';
+            ctx.fillText(row === 0 ? 'PURE RANDOM (CLUMPED)' : 'DITHERED SHUFFLE (BALANCED)', 24, y - 16);
+            for (let i = 0; i < 16; i++) {
+              const ci = row === 0 ? (i < 4 ? 2 : (i * 3) % 5) : (i + Math.floor(t * 0.5)) % 5;
+              ctx.fillStyle = cols[ci];
+              ctx.beginPath(); ctx.arc(28 + i * 19, y, 5.5, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        } else if (type === 'jelly') {
+          const cx = w * 0.5, cy = h * 0.36, pulse = 0.82 + 0.18 * Math.sin(t * 2.2);
+          ctx.font = '600 9px "IBM Plex Mono", monospace';
+          for (let a = -Math.PI; a <= 0; a += 0.14) {
+            const px = cx + Math.cos(a) * 44 * pulse, py = cy + Math.sin(a) * 30 * pulse;
+            ctx.fillStyle = '#7CFF9B'; ctx.fillText('#', px, py);
+          }
+          for (let s = 0; s < 6; s++) {
+            const ax = cx + (s - 2.5) * 12;
+            for (let dy = 6; dy < 90; dy += 9) {
+              const sx = Math.sin(dy * 0.12 - t * 3.2 + s) * (4 + dy * 0.08);
+              ctx.fillStyle = dy < 45 ? '#B6FFC4' : '#58A882';
+              ctx.fillText(dy < 45 ? '*' : ':', ax + sx, cy + dy);
+            }
+          }
+        } else if (type === 'softmax') {
+          const labels = ['dark', 'quiet', 'clear', 'loud'], vals = [0.76, 0.14, 0.07, 0.03];
+          vals.forEach((v, i) => {
+            const by = 38 + i * 32, pulse = v + Math.sin(t * 2 + i) * 0.02;
+            ctx.fillStyle = '#F1EBDD'; ctx.font = '600 10px "IBM Plex Mono", monospace'; ctx.textAlign = 'left';
+            ctx.fillText(labels[i], 24, by + 12);
+            ctx.fillStyle = '#151916'; ctx.fillRect(78, by, 210, 16);
+            ctx.fillStyle = i === 0 ? '#7CFF9B' : '#59665A'; ctx.fillRect(78, by, Math.max(8, pulse * 210), 16);
+            ctx.fillStyle = '#BFC4BD'; ctx.fillText(`${(pulse * 100).toFixed(0)}%`, 296, by + 12);
+          });
         }
       }
 
@@ -787,6 +794,7 @@
       let activeModalExp = null, modalRaf = 0, modalT = 0;
       const sandboxState = {
         liliesAscii: false, fallsWind: 1.0, fallsAscii: true, mlAlgoIdx: 0, transformerStep: 0,
+        softmaxTemp: 0.7, shuffleSeed: 1,
         digitGrid: [1,1,1,1,1, 0,0,0,1,0, 0,0,1,0,0, 0,1,0,0,0, 0,1,0,0,0],
         rdW: 64, rdH: 48, rdU: new Float32Array(64 * 48), rdV: new Float32Array(64 * 48),
         rdU2: new Float32Array(64 * 48), rdV2: new Float32Array(64 * 48), rdPainting: false,
@@ -1000,6 +1008,78 @@
           ctx.textAlign = 'left'; ctx.fillStyle = '#7CFF9B'; ctx.font = '700 14px "IBM Plex Mono", monospace';
           ctx.fillText(`ACTIVE LAYER // ${active.name.toUpperCase()}`, 58, 362);
           ctx.fillStyle = '#F1EBDD'; ctx.font = '400 15px "Inter", sans-serif'; ctx.fillText(active.desc, 58, 400);
+        } else if (type === 'planet') {
+          const cx = w * 0.5, cy = h * 0.5, ramp = ' .:-=+*#%@';
+          ctx.font = '600 11px "IBM Plex Mono", monospace';
+          for (let i = 0; i < 240; i++) {
+            const a = (i / 240) * Math.PI * 2 + t * 0.5;
+            const r = 135 + (i % 3) * 14, rx = Math.cos(a) * r, rz = Math.sin(a) * r;
+            const py = cy + rz * 0.28 + Math.sin(a * 2 + t * 0.3) * 6;
+            ctx.fillStyle = rz > 0 ? '#7CFF9B' : '#59665A';
+            ctx.fillText(ramp[rz > 0 ? 7 : 3], cx + rx, py);
+          }
+          for (let y = -68; y <= 68; y += 10) {
+            const hw = Math.sqrt(Math.max(0, 68 * 68 - y * y));
+            for (let x = -hw; x <= hw; x += 10) {
+              const lum = Math.max(0.15, Math.min(1, 0.55 + (x * Math.cos(t * 0.8) - y * 0.3) / 110));
+              ctx.fillStyle = lum > 0.72 ? '#F1EBDD' : '#B6FFC4';
+              ctx.fillText(ramp[Math.floor(lum * 8)], cx + x, cy + y);
+            }
+          }
+          ctx.textAlign = 'left'; ctx.fillStyle = '#7CFF9B'; ctx.font = '700 12px "IBM Plex Mono", monospace';
+          ctx.fillText('ORBITAL ASCII PROJECTION // 5,400 GLYPHS @ 60 FPS', 26, h - 22);
+        } else if (type === 'shuffle') {
+          const cols = ['#7CFF9B', '#F1EBDD', '#E56B7A', '#E8A442', '#5B8DEF'];
+          const names = ['Daft Punk', 'Fred again', 'Nujabes', 'Bonobo', 'Bicep'];
+          ctx.textAlign = 'left'; ctx.font = '700 13px "IBM Plex Mono", monospace';
+          ctx.fillStyle = '#E56B7A'; ctx.fillText('01 // PURE FISHER-YATES (STREAKS FEEL BROKEN)', 36, 72);
+          ctx.fillStyle = '#7CFF9B'; ctx.fillText('02 // BALANCED DITHERING (SPOTIFY ALGORITHM)', 36, 224);
+          for (let i = 0; i < 15; i++) {
+            const rawIdx = i >= 4 && i <= 6 ? 2 : (i * 3 + sandboxState.shuffleSeed) % 5;
+            ctx.fillStyle = cols[rawIdx];
+            ctx.beginPath(); ctx.arc(54 + i * 36, 126, 12, 0, Math.PI * 2); ctx.fill();
+            const dithIdx = (i + sandboxState.shuffleSeed * 2) % 5;
+            ctx.fillStyle = cols[dithIdx];
+            ctx.beginPath(); ctx.arc(54 + i * 36, 276, 12, 0, Math.PI * 2); ctx.fill();
+          }
+          cols.forEach((c, idx) => {
+            ctx.fillStyle = c; ctx.beginPath(); ctx.arc(44 + idx * 118, 376, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#BFC4BD'; ctx.font = '500 11px "IBM Plex Mono", monospace';
+            ctx.fillText(names[idx], 58 + idx * 118, 380);
+          });
+        } else if (type === 'jelly') {
+          const cx = w * 0.5, cy = h * 0.34, pulse = 0.8 + 0.2 * Math.sin(t * 2.2);
+          ctx.font = '700 12px "IBM Plex Mono", monospace';
+          for (let row = 0; row < 6; row++) {
+            const r = (92 - row * 12) * pulse;
+            for (let a = -Math.PI; a <= 0; a += 0.09) {
+              ctx.fillStyle = row < 2 ? '#F1EBDD' : '#7CFF9B';
+              ctx.fillText(row === 0 ? '@' : '#', cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.68);
+            }
+          }
+          for (let s = 0; s < 8; s++) {
+            const ax = cx + (s - 3.5) * 20;
+            for (let dy = 8; dy < 200; dy += 12) {
+              const sx = Math.sin(dy * 0.08 - t * 3.2 + s * 0.8) * (8 + dy * 0.1);
+              ctx.fillStyle = dy < 100 ? '#B6FFC4' : '#58A882';
+              ctx.fillText(dy < 90 ? '*' : ':', ax + sx, cy + dy);
+            }
+          }
+        } else if (type === 'softmax') {
+          const temp = sandboxState.softmaxTemp;
+          const words = ['dark', 'silent', 'clear', 'cold', 'loud'], raw = [4.2, 2.9, 1.4, 0.8, -0.5];
+          const maxR = Math.max(...raw), exps = raw.map((z) => Math.exp((z - maxR) / temp));
+          const sum = exps.reduce((a, b) => a + b, 0), probs = exps.map((e) => e / sum);
+          ctx.textAlign = 'left'; ctx.font = '700 13px "IBM Plex Mono", monospace'; ctx.fillStyle = '#7CFF9B';
+          ctx.fillText(`PROMPT: "THE SKY AT NIGHT IS ___"  |  T = ${temp.toFixed(1)}`, 36, 56);
+          probs.forEach((p, idx) => {
+            const y = 96 + idx * 62;
+            ctx.fillStyle = '#F1EBDD'; ctx.font = '600 14px "IBM Plex Mono", monospace';
+            ctx.fillText(`${words[idx].padEnd(7)} (z=${raw[idx].toFixed(1)})`, 36, y + 20);
+            ctx.fillStyle = '#151916'; ctx.fillRect(210, y + 4, 320, 22);
+            ctx.fillStyle = idx === 0 ? '#7CFF9B' : '#59665A'; ctx.fillRect(210, y + 4, Math.max(6, p * 320), 22);
+            ctx.fillStyle = '#BFC4BD'; ctx.fillText(`${(p * 100).toFixed(1)}%`, 542, y + 20);
+          });
         }
       }
 
@@ -1062,6 +1142,14 @@
           ['01 LinReg', '02 K-Means', '03 SVM', '04 Tree'].forEach((lbl, i) => {
             addBtn(lbl, () => { sandboxState.mlAlgoIdx = i; buildSandboxControls(exp); }, i === sandboxState.mlAlgoIdx);
           });
+        } else if (exp.sandboxType === 'shuffle') {
+          addBtn('↻ Re-Sample Tracks', () => { sandboxState.shuffleSeed += 1; }, true);
+        } else if (exp.sandboxType === 'softmax') {
+          [0.3, 0.7, 1.4].forEach((tv) => {
+            addBtn(`Temp T=${tv}`, () => { sandboxState.softmaxTemp = tv; buildSandboxControls(exp); }, sandboxState.softmaxTemp === tv);
+          });
+        } else if (exp.sandboxType === 'planet' || exp.sandboxType === 'jelly') {
+          addBtn('↻ Reset Phase', () => { modalT = 0; }, true);
         } else {
           addBtn('← Prev Layer', () => { sandboxState.transformerStep = (sandboxState.transformerStep + 7) % 8; });
           addBtn('Next Layer →', () => { sandboxState.transformerStep = (sandboxState.transformerStep + 1) % 8; }, true);
@@ -1161,12 +1249,114 @@
         copyToClipboard(`${base}?kw=${activeModalExp.keyword}`, `Copied DM link (?kw=${activeModalExp.keyword})`);
       });
 
+      const GITHUB_PROJECTS = [
+        {
+          id: 'OSS_01',
+          name: 'EKVA v2',
+          lang: 'PYTHON / TRITON',
+          metric: '40% KV BUDGET · 48/48 TESTS',
+          desc: 'Routing-aware KV cache compression for Sparse MoE LLM inference via Roofline-guided Triton GPU kernels and MCP bridge.',
+          url: 'https://github.com/GauravPatil2515/EKVA',
+        },
+        {
+          id: 'OSS_02',
+          name: 'CoT-HMM',
+          lang: 'PYTHON / PYTORCH',
+          metric: 'IEEE IDCIoT 2027 · 148ms CPU',
+          desc: 'One-class Hidden Markov guardrail detecting hallucinated reasoning loops & premature Chain-of-Thought collapse in LLMs.',
+          url: 'https://github.com/GauravPatil2515/Chain-Of-Thoughts-HMM',
+        },
+        {
+          id: 'OSS_03',
+          name: 'QEC HGNN Decoder',
+          lang: 'PYTHON / CUDA',
+          metric: '8D TANNER GRAPH · 1.2s/EPOCH',
+          desc: 'Online adaptive GNN/HGNN & Neural-MWPM decoders for quantum error correction under circuit-level noise drift.',
+          url: 'https://github.com/GauravPatil2515/Online-Adaptive-GNN-HGNN-Quantum-Error-Correction-Decoder',
+        },
+        {
+          id: 'OSS_04',
+          name: 'Proofline SOC 2',
+          lang: 'FASTAPI / REACT',
+          metric: 'RLS MULTI-TENANT · EVIDENCE',
+          desc: 'Developer-first compliance & automated GitHub/cloud security evidence workbench for SOC 2 Type I readiness.',
+          url: 'https://github.com/GauravPatil2515/proofline-soc2',
+        },
+        {
+          id: 'OSS_05',
+          name: 'MedGuard AI',
+          lang: 'NEURO-SYMBOLIC',
+          metric: 'hERG ML · 95% CONFORMAL CI',
+          desc: 'Regulatory-grade multi-drug interaction & cardiotoxicity triage with multimodal Rx ingestion and SSE alerts.',
+          url: 'https://github.com/GauravPatil2515/MedGuard-AI',
+        },
+        {
+          id: 'OSS_06',
+          name: 'Living Lilies WebGL',
+          lang: 'WEBGL / GLSL',
+          metric: '168,400 VERTICES · GYRO',
+          desc: 'Interactive 3D parametric procedural flower simulation with bloom physics, ASCII wipe, and gyroscopic controls.',
+          url: 'https://github.com/GauravPatil2515/living-lilies-webgl',
+        },
+        {
+          id: 'OSS_07',
+          name: 'Autonomous OSS Hunter',
+          lang: 'HERMES AGENT',
+          metric: '24/7 GITHUB ACTIONS DAEMON',
+          desc: 'Continuous open-source repository scanner and automated PR contributor daemon powered by Hermes Agent.',
+          url: 'https://github.com/GauravPatil2515/autonomous-oss-hunter',
+        },
+        {
+          id: 'OSS_08',
+          name: 'TwIL-8B Eval',
+          lang: 'PYTHON / BENCHMARK',
+          metric: 'CODING EVAL · RESOURCE WATCH',
+          desc: 'Open-source coding evaluation suite and resource watchdog benchmarking TwIL-8B against frontier LLMs.',
+          url: 'https://github.com/GauravPatil2515/twil-8b-eval',
+        },
+      ];
+
+      function renderGithubProjects() {
+        const grid = document.getElementById('githubProjectsGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        GITHUB_PROJECTS.forEach((proj) => {
+          const card = document.createElement('article');
+          card.className = 'corner-card bg-graphite border border-olive/40 hover:border-terminal/65 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 shadow-xl';
+          card.innerHTML = `
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+                <span class="text-terminal font-bold">[ ${proj.id} ]</span>
+                <span class="px-2 py-0.5 rounded bg-void border border-olive/50 text-silver">${proj.lang}</span>
+              </div>
+              <h3 class="font-display text-lg font-bold text-ivory leading-snug">${proj.name}</h3>
+              <div class="px-2.5 py-1 rounded bg-terminal/10 border border-terminal/35 font-mono text-[10px] text-terminal font-semibold w-fit">${proj.metric}</div>
+              <p class="text-xs text-silver leading-relaxed">${proj.desc}</p>
+            </div>
+            <div class="pt-2 border-t border-olive/30 flex items-center gap-2">
+              <a href="${proj.url}" target="_blank" rel="noreferrer" class="flex-1 py-2 px-3 rounded-lg bg-terminal hover:bg-signal text-void font-mono text-[11px] font-bold text-center transition">View Repo ↗</a>
+              <button type="button" data-clone-url="${proj.url}.git" class="copy-proj-clone py-2 px-3 rounded-lg bg-panel hover:border-terminal border border-olive/55 text-ivory hover:text-terminal font-mono text-[11px] font-semibold cursor-pointer transition">Clone</button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+        grid.querySelectorAll('.copy-proj-clone').forEach((btn) => {
+          btn.addEventListener('click', () => copyToClipboard(`git clone ${btn.dataset.cloneUrl}`, 'Copied git clone command!'));
+        });
+      }
+
       function findAndOpenByKeyword(raw) {
         const q = String(raw || '').trim().toUpperCase();
         if (!q) return;
-        const match = EXPERIMENTS.find((e) => e.keyword.toUpperCase() === q || e.title.toUpperCase().includes(q) || e.id.toUpperCase() === q);
+        const match = EXPERIMENTS.find((e) =>
+          e.keyword.toUpperCase() === q ||
+          (e.aliases || []).some((a) => a.toUpperCase() === q) ||
+          (e.tags || []).some((t) => t.toUpperCase().includes(q)) ||
+          e.title.toUpperCase().includes(q) ||
+          e.id.toUpperCase() === q
+        );
         if (match) openExperimentModal(match);
-        else showToast(`No experiment matching "${q}" — try FLOWER, FALLS, TURING, NEURON, ML`);
+        else showToast(`No lab matching "${q}" — try PLANET, SHUFFLE, JELLY, DAY3, FLOWER, NEURON`);
       }
 
       document.getElementById('keywordSearchForm').addEventListener('submit', (e) => {
@@ -1177,40 +1367,6 @@
           document.getElementById('keywordSearchInput').value = chip.dataset.quickKw;
           findAndOpenByKeyword(chip.dataset.quickKw);
         });
-      });
-
-      const openMaintainer = () => document.getElementById('maintainerModal').classList.remove('hidden');
-      const closeMaintainer = () => document.getElementById('maintainerModal').classList.add('hidden');
-      document.getElementById('openMaintainerNavBtn').addEventListener('click', openMaintainer);
-      document.getElementById('openMaintainerSectionBtn').addEventListener('click', openMaintainer);
-      document.getElementById('closeMaintainerBtn').addEventListener('click', closeMaintainer);
-
-      document.getElementById('addEntryForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const kw = document.getElementById('newKeyword').value.trim().toUpperCase() || 'CODE';
-        const nextId = `EXP_${String(EXPERIMENTS.length + 1).padStart(3, '0')}`;
-        const newEntry = {
-          id: nextId,
-          keyword: kw,
-          category: document.getElementById('newCategory').value,
-          title: document.getElementById('newTitle').value.trim(),
-          shortDesc: document.getElementById('newDesc').value.trim(),
-          formula: document.getElementById('newFormula').value.trim() || 'y = f(x)',
-          fileName: `${kw.toLowerCase()}.js`,
-          language: 'SOURCE',
-          reelSpec: '1080×1920 · 30 FPS',
-          githubUrl: document.getElementById('newRepoUrl').value.trim(),
-          blogPath: `./blogs/${kw.toLowerCase()}.md`,
-          reelUrl: 'https://instagram.com/laatentspace',
-          tags: ['New Reel', 'Open Source'],
-          sandboxType: document.getElementById('newSandbox').value,
-          code: document.getElementById('newCode').value,
-        };
-        EXPERIMENTS.unshift(newEntry);
-        renderExperimentsGrid();
-        copyToClipboard(JSON.stringify(newEntry, null, 2), `Added ${nextId} live & copied JSON entry!`);
-        closeMaintainer();
-        e.target.reset();
       });
 
       let thumbTime = 0, lastThumbTick = 0;
@@ -1225,6 +1381,7 @@
       }
 
       window.onload = async function () {
+        renderGithubProjects();
         try {
           const res = await fetch('./data/reels.json');
           if (res.ok) EXPERIMENTS = await res.json();
