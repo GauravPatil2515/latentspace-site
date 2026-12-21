@@ -244,7 +244,7 @@
     addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(() => { upd(); tk = false; }); } }, { passive: true });
     addEventListener('resize', upd);
     document.addEventListener('ls:rendered', upd);
-    el.addEventListener('click', () => scrollTo({ top: 0, behavior: LS.reduced ? 'auto' : 'smooth' }));
+    el.addEventListener('click', () => LS.smooth.to(0, { duration: 1.4 }));
   }
 
   /* ---------- command palette ---------- */

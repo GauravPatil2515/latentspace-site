@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/app.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 </head>
 <body>
 <a class="sr-only" href="#view">Skip to content</a>
@@ -67,7 +68,7 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="palInput" type="text" placeholder="Jump to a page, lab, repo…" autocomplete="off" spellcheck="false" aria-label="Search commands">
     </div>
-    <div class="pal__list" id="palList" role="listbox"></div>
+    <div class="pal__list" id="palList" data-lenis-prevent role="listbox"></div>
     <div class="pal__foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>
   </div>
 </div>
@@ -129,6 +130,7 @@
 <script src="js/hero3d.js"></script>
 <script src="js/thumbs.js"></script>
 <script src="js/sandbox.js"></script>
+<script src="js/smooth.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/pages.js"></script>
 <script src="js/main.js"></script>
