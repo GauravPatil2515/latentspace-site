@@ -1,0 +1,102 @@
+/* LATENTSPACE — design tokens.
+   Dark is the native theme (low-glare terminal). Light is the warm archival grid.
+   Green is the brand colour; plum purple is for focus, tags and micro-labels. */
+
+:root {
+  /* raw palette (brand): warm archival ground, celadon green, plum purple */
+  --void: #070908;
+  --panel: #0C0F0D;
+  --graphite: #131815;
+  --terminal: #7CC9A4;
+  --signal: #A6E0C6;
+  --ivory: #EDEDEA;
+  --silver: #B4B9B6;
+  --olive: #4E5A55;
+  --coral: #C26B77;
+  --amber: #B57FBB;
+  --canvas-frame: #0A0D0C;
+
+  /* type */
+  --f-display: 'Space Grotesk', system-ui, sans-serif;
+  --f-body: 'Inter', system-ui, sans-serif;
+  --f-serif: 'Instrument Serif', Georgia, serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* layout */
+  --gutter: clamp(16px, 3.2vw, 44px);
+  --nav-h: 64px;
+  --tab-h: 0px;
+  --r-s: 8px;
+  --r-m: 14px;
+  --r-l: 22px;
+  --maxw: 1320px;
+
+  /* motion */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-in: cubic-bezier(.65, 0, .35, 1);
+  --t-curtain: 720ms;
+}
+
+/* ---------- dark (default): low-glare terminal ---------- */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #070908;
+  --bg-2: #0C0F0D;
+  --bg-3: #131815;
+  --fg: #EDEDEA;
+  --fg-2: #B4B9B6;
+  --fg-3: #8A918E;
+  --line: rgba(237, 237, 234, .11);
+  --line-strong: rgba(237, 237, 234, .26);
+  --accent: #7CC9A4;
+  --accent-2: #A6E0C6;
+  --accent-ink: #0A0D0C;
+  --accent-soft: rgba(124, 201, 164, .12);
+  --accent-glow: rgba(124, 201, 164, .30);
+  --purple: #B57FBB;
+  --purple-subtle: rgba(181, 127, 187, .14);
+  --canvas-frame: #0A0D0C;
+  --glass: rgba(7, 9, 8, .72);
+  --grid-line: rgba(237, 237, 234, .05);
+  --shadow: 0 18px 50px -20px rgba(0, 0, 0, .8);
+  --curtain: #0C0F0D;
+  --curtain-edge: #7CC9A4;
+  --danger: #C26B77;
+  --warm: #B57FBB;
+  --grain-op: .06;
+}
+
+/* ---------- light (derived) ---------- */
+:root[data-theme='light'] {
+  /* warm archival grid */
+  color-scheme: light;
+  --bg: #ECEBE3;
+  --bg-2: #F4F3EC;
+  --bg-3: #E1DFD4;
+  --fg: #161918;
+  --fg-2: #3B403D;
+  --fg-3: #5C615E;
+  --line: rgba(22, 25, 24, .14);
+  --line-strong: rgba(22, 25, 24, .38);
+  --accent: #17604A;
+  --accent-2: #2A7D63;
+  --accent-ink: #ECEBE3;
+  --accent-soft: rgba(23, 96, 74, .08);
+  --accent-glow: rgba(23, 96, 74, .22);
+  --purple: #4C244E;
+  --purple-subtle: rgba(76, 36, 78, .08);
+  --canvas-frame: #131A17;
+  --glass: rgba(236, 235, 227, .80);
+  --grid-line: rgba(22, 25, 24, .07);
+  --shadow: 0 18px 50px -24px rgba(20, 30, 20, .35);
+  --curtain: #131A17;
+  --curtain-edge: #7CC9A4;
+  --danger: #A8404F;
+  --warm: #4C244E;
+  --grain-op: .045;
+}
+
+@media (max-width: 759px) {
+  :root { --nav-h: 56px; --tab-h: 64px; }
+}
