@@ -91,10 +91,12 @@
 
       <div class="marquee" aria-label="Equations from the reels"><div class="marquee__track">${eq}${eq}</div></div>
 
-      <section class="section manifest"><div class="wrap">
-        <span class="eyebrow" data-reveal>[ 00 // MANIFEST ]</span>
-        <p data-scrub>Machine learning is <span class="hl">statistics with a GPU budget</span>: a loss to minimise, a distribution to estimate, a space to compress. We skip the metaphors. Every topic here is a live solver, a written derivation and a repo, so you can <span class="hl">watch the numbers move.</span></p>
-      </div></section>
+      <section class="proof"><div class="wrap"><div class="stats">
+        <div class="stat"><div class="stat__n">${reels.length}</div><div class="stat__l"><b>Reels with a lab</b>each one runs in your browser</div></div>
+        <div class="stat"><div class="stat__n">${reels.filter((r) => r.blogPath).length}</div><div class="stat__l"><b>Written derivations</b>the maths behind each reel</div></div>
+        <div class="stat"><div class="stat__n">${systems.length}</div><div class="stat__l"><b>Open-source repos</b>code you can fork</div></div>
+        <div class="stat"><div class="stat__n">0</div><div class="stat__l"><b>Sign-ups</b>no account, no tracking</div></div>
+      </div></div></section>
 
       <section class="section section--tight"><div class="wrap">
         ${shead('[ 01 // IN NUMBERS ]', 'Scale, in plain figures.', 'Published numbers from the papers and datasets behind modern ML. No estimates.', `<a class="btn btn--ghost btn--sm" href="#/numbers" data-magnetic>Machine learning in numbers ${ARROW}</a>`)}
