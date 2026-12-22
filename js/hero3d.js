@@ -1,415 +1,443 @@
-/* LATENTSPACE — hero: a real autoencoder learning live in the browser.
-   Left/top : a 3-D point cloud on a curved sheet (the data manifold).
-   Right/bot: the 2-D latent space the network invents for it (training updates it every frame).
-   Wireframe: the decoder sheet — a flat 2-D grid pushed back through the decoder into 3-D.
-   Needs THREE (global) and LS.AE (js/ae.js). */
+/* Hero: a particle autoencoder. Layers of glowing nodes narrow to a bottleneck where the
+   LATENTSPACE star sits, then widen again. Signal particles run along the edges, from input
+   x, through the latent z, out to the reconstruction x̂. Everything is built from points. */
 (function () {
   'use strict';
+  const LS = (window.LS = window.LS || {});
 
-  const SEEDS = [3, 9, 1, 5, 7, 11];
-  const MAX_STEPS = 12000;
-  const G = 18;                       // decoder grid resolution
   const PALS = {
-    dark: ['#B07FB6', '#8F8FB8', '#7CC9A4', '#B5E0C8'],   // lavender → mint, glows on the dark page
-    light: ['#8B4A91', '#5A6FA0', '#2F7F63', '#1D4E3E']   // plum → deep green, reads on the warm paper
+    dark:  { outer: '#5C9A82', mid: '#86D0B2', inner: '#D2F6E6', star: '#EDEDEA', sig: '#E4FFF2', edge: 0.10, dust: 0.38, add: true,  bg: '#070908' },
+    light: { outer: '#2F6F5A', mid: '#1F7A5C', inner: '#0C4A38', star: '#16201C', sig: '#0C4A38', edge: 0.12, dust: 0.35, add: false, bg: '#ECEBE3' }
   };
-  const toRC = (pal) => pal.map((h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]);
-  let RC = toRC(PALS.dark);
+  const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
+  const mixc = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  const ss = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  // seeded random so the network looks the same on every visit
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-  function ramp(u, out) {
-    const t = Math.min(0.9999, Math.max(0, u)) * (RC.length - 1);
-    const i = Math.floor(t), f = t - i, a = RC[i], b = RC[i + 1];
-    out[0] = a[0] + (b[0] - a[0]) * f; out[1] = a[1] + (b[1] - a[1]) * f; out[2] = a[2] + (b[2] - a[2]) * f;
-  }
+  /* soft round glow for every point cloud */
+  const VERT = `
+    attribute float aSize; attribute float aA; attribute vec3 aFrom; attribute float aDelay;
+    uniform float uScale, uBuild, uTime, uDrift;
+    varying vec3 vC; varying float vA;
+    void main(){
+      float b = clamp((uBuild - aDelay) / 0.55, 0.0, 1.0); b = b * b * (3.0 - 2.0 * b);
+      vec3 p = mix(aFrom, position, b);
+      p += uDrift * vec3(sin(uTime * 0.21 + position.y * 1.7 + aDelay * 9.0), cos(uTime * 0.17 + position.x * 1.3), sin(uTime * 0.13 + position.z)) * 0.35;
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = max(1.0, aSize * uScale / -mv.z);
+      float depth = clamp(1.0 - (-mv.z - 12.5) / 9.0, 0.25, 1.0);
+      vC = color; vA = aA * depth * b;
+    }`;
+  const FRAG = `
+    uniform float uAlpha; varying vec3 vC; varying float vA;
+    void main(){
+      float d = length(gl_PointCoord - 0.5) * 2.0;
+      if (d > 1.0) discard;
+      float core = smoothstep(0.45, 0.0, d);
+      float halo = (1.0 - d) * (1.0 - d) * 0.45;
+      gl_FragColor = vec4(vC, (core + halo) * vA * uAlpha);
+    }`;
 
-  function sprite() {
-    const c = document.createElement('canvas'); c.width = c.height = 64;
-    const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.85)');
-    r.addColorStop(.7, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-    return new THREE.CanvasTexture(c);
-  }
+  /* nodes: a real neuron disc, dim body, bright rim, brighter when it fires */
+  const FRAG_NODE = `
+    uniform float uAlpha; varying vec3 vC; varying float vA;
+    void main(){
+      float d = length(gl_PointCoord - 0.5) * 2.0;
+      if (d > 1.0) discard;
+      float body = smoothstep(0.60, 0.54, d) * vA * vA * 0.9;
+      float rim  = smoothstep(0.46, 0.54, d) * smoothstep(0.66, 0.58, d) * (0.45 + 0.55 * vA);
+      float halo = pow(1.0 - d, 3.0) * 0.30 * vA;
+      gl_FragColor = vec4(vC, (body + rim + halo) * uAlpha);
+    }`;
 
-  window.LS = window.LS || {};
   LS.initHero = function (opts) {
     opts = opts || {};
-    const box = document.getElementById('hero3dBox'), canvas = document.getElementById('heroThreeCanvas');
-    if (!box || !canvas || !window.THREE || !LS.AE) return;
+    const box = document.getElementById('hero3dBox');
+    const canvas = document.getElementById('heroThreeCanvas');
+    if (!box || !canvas || !window.THREE) return;
+    const THREE = window.THREE;
     const lite = !!opts.lite, reduced = !!opts.reduced;
-    const N = lite ? 480 : 820;
-    const H = 24;
-    const AE = LS.AE.AE, makeData = LS.AE.makeData;
+    const paused = opts.paused || (() => false);
+    seed = 7;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
     renderer.setClearColor(0x000000, 0);
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 60);
-    const tanH = Math.tan((35 / 2) * Math.PI / 180);
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    camera.position.set(0, 0, 16);
+    const rig = new THREE.Group();      // placement + pointer tilt
+    const net = new THREE.Group();      // spins around the data-flow axis
+    const logo = new THREE.Group();     // faces the camera
+    scene.add(rig); rig.add(net); rig.add(logo);
+    const dustG = new THREE.Group(); scene.add(dustG);
 
-    const gD = new THREE.Group(), gL = new THREE.Group();
-    scene.add(gD, gL);
-    const gS = new THREE.Group(); gS.scale.set(0.95, 1, 0.52); gD.add(gS);   // display-only squash: the S-curve is deeper than the box
-    const tex = sprite();
-
-    /* ---------- state ---------- */
-    let kind = 'scurve', seedIdx = 0, data, ae, step = 0, loss = 0, first = true;
-    const cen = [0, 0], rng = [1, 1];  // smoothed latent bbox centre/range
-
-    /* ---------- data cloud ---------- */
-    const dGeo = new THREE.BufferGeometry();
-    const dPos = new Float32Array(N * 3), dCol = new Float32Array(N * 3);
-    dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
-    dGeo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
-    const dPts = new THREE.Points(dGeo, new THREE.PointsMaterial({ size: lite ? 0.1 : 0.085, map: tex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
-    dPts.frustumCulled = false; gS.add(dPts);
-
-    gD.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.1, 2.1, 2.1)),
-      new THREE.LineBasicMaterial({ color: 0xEDEDEA, transparent: true, opacity: 0.12 })));
-
-    /* ---------- latent cloud ---------- */
-    const lGeo = new THREE.BufferGeometry();
-    const lPos = new Float32Array(N * 3);
-    lGeo.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
-    lGeo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
-    const lPts = new THREE.Points(lGeo, new THREE.PointsMaterial({ size: lite ? 0.085 : 0.07, map: tex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
-    lPts.frustumCulled = false; gL.add(lPts);
-
-    (function () {
-      const a = [], h = 0.95;
-      a.push(-h, -h, 0, h, -h, 0, h, -h, 0, h, h, 0, h, h, 0, -h, h, 0, -h, h, 0, -h, -h, 0);
-      for (let k = 1; k < 6; k++) { const v = -h + (2 * h * k) / 6; a.push(v, -h, 0, v, h, 0, -h, v, 0, h, v, 0); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3));
-      gL.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xEDEDEA, transparent: true, opacity: 0.13 })));
-      const b = [], c = 0.28;
-      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => {
-        b.push(sx * h, sy * h, 0, sx * (h - c), sy * h, 0, sx * h, sy * h, 0, sx * h, sy * (h - c), 0);
+    const shared = { uScale: { value: 1 }, uBuild: { value: reduced ? 2 : 0 }, uTime: { value: 0 } };
+    const disposables = [];
+    function cloud(n, add, opt) {
+      opt = opt || {};
+      const g = new THREE.BufferGeometry();
+      const pos = new Float32Array(n * 3), from = new Float32Array(n * 3), col = new Float32Array(n * 3);
+      const size = new Float32Array(n), a = new Float32Array(n), delay = new Float32Array(n);
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('aFrom', new THREE.BufferAttribute(from, 3));
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+      g.setAttribute('aA', new THREE.BufferAttribute(a, 1));
+      g.setAttribute('aDelay', new THREE.BufferAttribute(delay, 1));
+      const m = new THREE.ShaderMaterial({
+        uniforms: { uScale: opt.scale || shared.uScale, uBuild: shared.uBuild, uTime: shared.uTime, uAlpha: { value: 1 }, uDrift: { value: opt.drift || 0 } },
+        vertexShader: VERT, fragmentShader: opt.frag || FRAG, vertexColors: true, transparent: true, depthWrite: false
       });
-      const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(b, 3));
-      gL.add(new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: 0x7CC9A4, transparent: true, opacity: 0.9 })));
-    })();
-    const hit = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ visible: false }));
-    gL.add(hit);
-
-    /* ---------- decoder sheet ---------- */
-    const sheetPts = new Float32Array(G * G * 3);
-    const sPos = new Float32Array(2 * G * (G - 1) * 2 * 3);   // oversized; only half is used
-    const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
-    const sheet = new THREE.LineSegments(sGeo, new THREE.LineBasicMaterial({ color: 0xB5E0C8, transparent: true, opacity: 0.5 }));
-    sheet.frustumCulled = false; gS.add(sheet);
-    const mIdx = new Uint16Array((G - 1) * (G - 1) * 6);
-    const mGeo = new THREE.BufferGeometry();
-    mGeo.setAttribute('position', new THREE.BufferAttribute(sheetPts, 3)); mGeo.setIndex(new THREE.BufferAttribute(mIdx, 1));
-    const sheetMesh = new THREE.Mesh(mGeo, new THREE.MeshBasicMaterial({ color: 0xB5E0C8, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
-    sheetMesh.frustumCulled = false; gS.add(sheetMesh);
-    const spPos = new Float32Array(G * G * 3);
-    const spGeo = new THREE.BufferGeometry(); spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
-    const sheetDots = new THREE.Points(spGeo, new THREE.PointsMaterial({ size: lite ? 0.06 : 0.05, map: tex, color: 0xB5E0C8, transparent: true, opacity: 0.85, depthWrite: false, sizeAttenuation: true }));
-    sheetDots.visible = sheet.visible = sheetMesh.visible = false; sheetDots.frustumCulled = false; gS.add(sheetDots);
-
-    /* ---------- encoder curves ---------- */
-    const NC = lite ? 16 : 30, SEG = 12;
-    const cIdx = []; for (let i = 0; i < NC; i++) cIdx.push(Math.floor((i + 0.5) * N / NC));
-    const cPos = new Float32Array(NC * SEG * 6), cCol = new Float32Array(NC * SEG * 6);
-    const cGeo = new THREE.BufferGeometry();
-    cGeo.setAttribute('position', new THREE.BufferAttribute(cPos, 3));
-    cGeo.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
-    const curves = new THREE.LineSegments(cGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending }));
-    curves.frustumCulled = false; curves.visible = false; scene.add(curves);
-
-    /* ---------- probe ---------- */
-    const mk = (size) => {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
-      const p = new THREE.Points(g, new THREE.PointsMaterial({ size, map: tex, color: 0xEDEDEA, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
-      p.frustumCulled = false; return p;
-    };
-    const mL = mk(0.26), mD = mk(0.26);
-    gL.add(mL); gS.add(mD);
-    const lnPos = new Float32Array(24 * 3);
-    const lnGeo = new THREE.BufferGeometry(); lnGeo.setAttribute('position', new THREE.BufferAttribute(lnPos, 3));
-    const probeLine = new THREE.Line(lnGeo, new THREE.LineBasicMaterial({ color: 0xEDEDEA, transparent: true, opacity: 0.55 }));
-    probeLine.frustumCulled = false; scene.add(probeLine);
-
-    /* ---------- HTML labels ---------- */
-    const lbl = {};
-    ['data', 'lat', 'enc', 'dec'].forEach((k) => {
-      const e = document.createElement('div'); e.className = 'ae__lbl ae__lbl--' + k; box.appendChild(e); lbl[k] = e;
-    });
-    lbl.data.innerHTML = '<b>DATA SPACE</b> R³';
-    lbl.lat.innerHTML = '<b>LATENT SPACE</b> R²';
-    const statEl = document.getElementById('aeStat');
-    const dataBtn = document.getElementById('aeData'), reBtn = document.getElementById('aeReinit');
-
-    function recolor() {
-      if (!data) return;
-      const c = [0, 0, 0];
-      for (let i = 0; i < N; i++) { ramp(data.U[i], c); dCol[i * 3] = c[0]; dCol[i * 3 + 1] = c[1]; dCol[i * 3 + 2] = c[2]; }
-      dGeo.attributes.color.needsUpdate = true;
+      const p = new THREE.Points(g, m); p.frustumCulled = false; add.add(p);
+      disposables.push(g, m);
+      return { g, m, p, pos, from, col, size, a, delay, n };
     }
-    /* the scene sits straight on the page, so it follows the site theme */
+    const scatter = (arr, i, r) => { // start positions for the build-in
+      const u = rnd() * Math.PI * 2, v = Math.acos(2 * rnd() - 1), rr = r * (0.6 + rnd() * 0.6);
+      arr[i * 3] = rr * Math.sin(v) * Math.cos(u); arr[i * 3 + 1] = rr * Math.sin(v) * Math.sin(u) * 0.6; arr[i * 3 + 2] = rr * Math.cos(v) * 0.6;
+    };
+
+    /* ---- network layout: an hourglass, symmetric about the latent bottleneck ---- */
+    const GAP = 0.6;
+    const XS = lite ? [-5.0, -3.4, -1.95, 0, 1.95, 3.4, 5.0] : [-5.2, -3.6, -2.05, 0, 2.05, 3.6, 5.2];
+    const NS = lite ? [6, 5, 3, 1, 3, 5, 6] : [8, 6, 4, 1, 4, 6, 8];
+    const LAYERS = NS.map((n, i) => ({ x: XS[i], n, r: ((n - 1) / 2) * GAP + 0.2 }));
+    const CENTER = 3;
+    const nodes = [];       // {x,y,z,layer}
+    const layerStart = [];
+    LAYERS.forEach((L, li) => {
+      layerStart.push(nodes.length);
+      for (let k = 0; k < L.n; k++) {
+        const jz = (rnd() - 0.5) * 0.9; // slight depth so the tilt reads as 3D
+        nodes.push({ x: L.x, y: (k - (L.n - 1) / 2) * GAP, z: L.n === 1 ? 0 : jz, layer: li });
+      }
+    });
+    // edges: every node to every node of the next layer
+    const edges = [], outEdges = nodes.map(() => []);
+    for (let li = 0; li < LAYERS.length - 1; li++) {
+      for (let i = 0; i < LAYERS[li].n; i++) for (let j = 0; j < LAYERS[li + 1].n; j++) {
+        const a = layerStart[li] + i, b = layerStart[li + 1] + j;
+        outEdges[a].push(edges.length); edges.push([a, b]);
+      }
+    }
+    const tierOf = (li) => Math.abs(li - CENTER) / CENTER; // 1 at the outside, 0 at the bottleneck
+
+    /* edges: a cloud of tiny points sampled along each edge reads finer than GL lines */
+    const PER_EDGE = lite ? 3 : 5;
+    const nodeCount = nodes.filter((n) => n.layer !== CENTER).length;
+    const E = cloud(edges.length * PER_EDGE, net);
+    const N = cloud(nodeCount, net, { frag: FRAG_NODE });
+    const nodeIdx = new Int32Array(nodes.length).fill(-1);
+    {
+      let k = 0;
+      nodes.forEach((nd, i) => {
+        if (nd.layer === CENTER) return;
+        nodeIdx[i] = k;
+        N.pos[k * 3] = nd.x; N.pos[k * 3 + 1] = nd.y; N.pos[k * 3 + 2] = nd.z;
+        scatter(N.from, k, 9);
+        N.size[k] = 0.36; N.delay[k] = 0.1 + tierOf(nd.layer) * 0.35 + rnd() * 0.2;
+        k++;
+      });
+      let e = 0;
+      edges.forEach(([a, b]) => {
+        const A = nodes[a], B = nodes[b];
+        for (let s = 0; s < PER_EDGE; s++, e++) {
+          const t = (s + 0.5) / PER_EDGE;
+          E.pos[e * 3] = A.x + (B.x - A.x) * t; E.pos[e * 3 + 1] = A.y + (B.y - A.y) * t; E.pos[e * 3 + 2] = A.z + (B.z - A.z) * t;
+          E.from[e * 3] = E.pos[e * 3] * 2.2; E.from[e * 3 + 1] = E.pos[e * 3 + 1] * 2.2; E.from[e * 3 + 2] = E.pos[e * 3 + 2] * 2.2;
+          E.size[e] = 0.035; E.delay[e] = 0.55 + rnd() * 0.5;
+        }
+      });
+    }
+    // hairline wires under the edge particles so the layers read as a network
+    const wireG = new THREE.BufferGeometry();
+    const wirePos = new Float32Array(edges.length * 6), wireCol = new Float32Array(edges.length * 6);
+    edges.forEach(([a, b], i) => {
+      const A = nodes[a], B = nodes[b];
+      wirePos.set([A.x, A.y, A.z, B.x, B.y, B.z], i * 6);
+    });
+    wireG.setAttribute('position', new THREE.BufferAttribute(wirePos, 3));
+    wireG.setAttribute('color', new THREE.BufferAttribute(wireCol, 3));
+    const wireM = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false });
+    const wires = new THREE.LineSegments(wireG, wireM); wires.frustumCulled = false; net.add(wires);
+    disposables.push(wireG, wireM);
+    const nodeAct = new Float32Array(nodes.length);
+    const wI = edges.map(() => { const w = rnd(); return 0.18 + 0.82 * Math.pow(w, 2.2); }); // |weight| per connection
+
+    /* signals: particles that walk edge to edge from input to output */
+    const NSIG = lite ? 36 : 80, TRAIL = 4;
+    const S = cloud(NSIG * TRAIL, net);
+    const sig = [];
+    function spawn(s, fresh) {
+      const start = layerStart[0] + Math.floor(rnd() * LAYERS[0].n);
+      const list = outEdges[start];
+      s.e = list[Math.floor(rnd() * list.length)];
+      s.p = fresh ? rnd() : 0;
+      s.v = 0.55 + rnd() * 0.5;
+      s.wait = fresh ? rnd() * 4 : rnd() * 1.2;
+    }
+    for (let i = 0; i < NSIG; i++) {
+      const s = {}; spawn(s, true);
+      // spread the initial population over the whole network
+      let hops = Math.floor(rnd() * (LAYERS.length - 1));
+      while (hops-- > 0) { const b = edges[s.e][1]; const l = outEdges[b]; if (!l.length) break; s.e = l[Math.floor(rnd() * l.length)]; }
+      sig.push(s);
+      for (let k = 0; k < TRAIL; k++) { const j = i * TRAIL + k; S.size[j] = 0.11 * (1 - k * 0.2); S.delay[j] = 1.1; }
+    }
+
+    /* ---- the LATENTSPACE mark, in particles: 4-point star, tilted orbit, moon ---- */
+    const LOGO_K = 0.056; // svg unit -> world
+    const bez = (p0, p1, p2, p3, t) => {
+      const u = 1 - t;
+      return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+              u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]];
+    };
+    // the four cubic segments of the star path, centred on (20,20)
+    const SEG = [
+      [[20, 3], [21.2, 15], [25, 18.8], [37, 20]], [[37, 20], [25, 21.2], [21.2, 25], [20, 37]],
+      [[20, 37], [18.8, 25], [15, 21.2], [3, 20]], [[3, 20], [15, 18.8], [18.8, 15], [20, 3]]
+    ];
+    const STAR_OUT = lite ? 220 : 360, STAR_FILL = lite ? 420 : 820, ORBIT = lite ? 110 : 180;
+    const LG = cloud(STAR_OUT + STAR_FILL + ORBIT, logo);
+    const logoKind = new Uint8Array(LG.n); // 0 outline, 1 fill, 2 orbit
+    const ORX = 17 * LOGO_K, ORY = 6.2 * LOGO_K, OROT = -22 * Math.PI / 180;
+    const orbitPt = (a) => {
+      const ex = Math.cos(a) * ORX, ey = Math.sin(a) * ORY;
+      return [ex * Math.cos(OROT) - ey * Math.sin(OROT), ex * Math.sin(OROT) + ey * Math.cos(OROT)];
+    };
+    {
+      let i = 0;
+      const outline = [];
+      for (let k = 0; k < STAR_OUT; k++) {
+        const segI = Math.floor((k / STAR_OUT) * 4), t = (k / STAR_OUT) * 4 - segI;
+        const q = bez(...SEG[segI], t);
+        const x = (q[0] - 20) * LOGO_K, y = -(q[1] - 20) * LOGO_K;
+        outline.push([x, y]);
+        LG.pos[i * 3] = x; LG.pos[i * 3 + 1] = y; LG.pos[i * 3 + 2] = 0;
+        LG.size[i] = 0.05; logoKind[i] = 0; i++;
+      }
+      for (let k = 0; k < STAR_FILL; k++) {
+        // fill: points along rays to the outline, kept clear of the dark centre dot
+        const o = outline[Math.floor(rnd() * outline.length)];
+        const f = 0.2 + Math.sqrt(rnd()) * 0.78;
+        LG.pos[i * 3] = o[0] * f; LG.pos[i * 3 + 1] = o[1] * f; LG.pos[i * 3 + 2] = (rnd() - 0.5) * 0.05;
+        LG.size[i] = 0.032 + rnd() * 0.02; logoKind[i] = 1; i++;
+      }
+      for (let k = 0; k < ORBIT; k++) {
+        const q = orbitPt((k / ORBIT) * Math.PI * 2);
+        LG.pos[i * 3] = q[0]; LG.pos[i * 3 + 1] = q[1]; LG.pos[i * 3 + 2] = 0;
+        LG.size[i] = 0.055; logoKind[i] = 2; i++;
+      }
+      for (let k = 0; k < LG.n; k++) { scatter(LG.from, k, 7); LG.delay[k] = 0.35 + rnd() * 0.45; }
+    }
+    // the moon rides the orbit
+    const MOON = cloud(1, logo);
+    MOON.size[0] = 0.3; MOON.delay[0] = 0.9;
+
+    /* ---- ambient dust ---- */
+    const ND = lite ? 260 : 620;
+    const dustScale = { value: 1 };
+    const D = cloud(ND, dustG, { drift: 1, scale: dustScale });
+    for (let i = 0; i < ND; i++) {
+      D.pos[i * 3] = (rnd() - 0.5) * 30; D.pos[i * 3 + 1] = (rnd() - 0.5) * 16; D.pos[i * 3 + 2] = -10 + rnd() * 14;
+      D.from[i * 3] = D.pos[i * 3]; D.from[i * 3 + 1] = D.pos[i * 3 + 1]; D.from[i * 3 + 2] = D.pos[i * 3 + 2];
+      D.size[i] = 0.025 + rnd() * rnd() * 0.07; D.delay[i] = rnd() * 0.6;
+    }
+
+    /* ---- theme ---- */
+    let P = PALS.dark;
     function applyTheme() {
       const light = document.documentElement.getAttribute('data-theme') === 'light';
-      RC = toRC(light ? PALS.light : PALS.dark);
-      scene.traverse((o) => {
-        const m = o.material; if (!m) return;
-        const u = m.userData;
-        if (!u.role) {
-          const h = m.color ? m.color.getHex() : 0;
-          u.role = h === 0xEDEDEA ? 'ink' : h === 0x7CC9A4 ? 'accent' : h === 0xB5E0C8 ? 'sheet' : m.vertexColors ? 'vc' : 'other';
-          u.op = m.opacity;
-        }
-        if (m.isPointsMaterial || u.role === 'vc') m.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
-        if (u.role === 'ink') { m.color.set(light ? 0x161918 : 0xEDEDEA); m.opacity = Math.min(1, u.op * (light ? 1.7 : 1)); }
-        if (u.role === 'accent') m.color.set(light ? 0x17604A : 0x7CC9A4);
-        if (u.role === 'sheet') m.color.set(light ? 0x17604A : 0xB5E0C8);
-        if (u.role === 'vc') m.opacity = u.op * (light ? 1.9 : 1);
-        m.needsUpdate = true;
+      P = light ? PALS.light : PALS.dark;
+      const outer = hex(P.outer), mid = hex(P.mid), inner = hex(P.inner), star = hex(P.star), sg = hex(P.sig);
+      const tierCol = (t) => (t > 0.5 ? mixc(mid, outer, (t - 0.5) * 2) : mixc(inner, mid, t * 2));
+      nodes.forEach((nd, i) => {
+        const k = nodeIdx[i]; if (k < 0) return;
+        const c = tierCol(tierOf(nd.layer)); N.col.set(c, k * 3);
       });
-      recolor();
-    }
-
-    function build() {
-      data = makeData(kind, N, 7 + seedIdx);
-      ae = new AE(H, SEEDS[seedIdx % SEEDS.length]);
-      step = 0; loss = 0; first = true;
-      for (let i = 0; i < N; i++) {
-        dPos[i * 3] = data.X[i * 3]; dPos[i * 3 + 1] = data.X[i * 3 + 1]; dPos[i * 3 + 2] = data.X[i * 3 + 2];
-      }
-      recolor();
-      dGeo.attributes.position.needsUpdate = true;
-      if (dataBtn) dataBtn.textContent = kind === 'scurve' ? 'S-CURVE' : 'SWISS ROLL';
-    }
-
-    const x3 = new Float32Array(3), z2 = new Float32Array(2);
-    function train(k) {
-      for (let i = 0; i < k && step < MAX_STEPS; i++) {
-        const lr = step < 4000 ? 0.006 : step < 8000 ? 0.003 : 0.0015;
-        ae.step(data, 48, lr); step++;
-      }
-    }
-
-    let scl = 1;
-    const zs = new Float32Array(N * 2);
-    function updateLatent(snap) {
-      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-      for (let i = 0; i < N; i++) {
-        x3[0] = data.X[i * 3]; x3[1] = data.X[i * 3 + 1]; x3[2] = data.X[i * 3 + 2];
-        ae.encode(x3, z2); zs[i * 2] = z2[0]; zs[i * 2 + 1] = z2[1];
-        if (z2[0] < x0) x0 = z2[0]; if (z2[0] > x1) x1 = z2[0]; if (z2[1] < y0) y0 = z2[1]; if (z2[1] > y1) y1 = z2[1];
-      }
-      const k = (snap || first) ? 1 : 0.06;
-      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = Math.max(1e-3, x1 - x0), ry = Math.max(1e-3, y1 - y0);
-      cen[0] += (cx - cen[0]) * k; cen[1] += (cy - cen[1]) * k;
-      rng[0] += (rx - rng[0]) * k; rng[1] += (ry - rng[1]) * k;
-      scl = 1.7 / (Math.max(rng[0], rng[1]) * 1.1);   // one uniform scale keeps the geometry honest
-      for (let i = 0; i < N; i++) {
-        lPos[i * 3] = (zs[i * 2] - cen[0]) * scl; lPos[i * 3 + 1] = (zs[i * 2 + 1] - cen[1]) * scl; lPos[i * 3 + 2] = 0;
-      }
-      lGeo.attributes.position.needsUpdate = true;
-      first = false;
-    }
-    const toZ = (px, py, out) => { out[0] = cen[0] + px / scl; out[1] = cen[1] + py / scl; return out; };
-
-    const zz = new Float32Array(2), yy = new Float32Array(3);
-    const NB = 14, bins = new Uint8Array(NB * NB), ok = new Uint8Array(G * G);
-    const bi = (v) => Math.max(0, Math.min(NB - 1, Math.floor((v + 0.95) / 1.9 * NB)));
-    function updateSheet() {
-      /* only draw the decoder sheet where encoded data actually lives; elsewhere it just extrapolates */
-      bins.fill(0);
-      for (let i = 0; i < N; i += 2) bins[bi(lPos[i * 3 + 1]) * NB + bi(lPos[i * 3])] = 1;
-      for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
-        const px = -0.85 + 1.7 * i / (G - 1), py = -0.85 + 1.7 * j / (G - 1);
-        toZ(px, py, zz);
-        ae.decode(zz, yy);
-        const o = (i * G + j) * 3; sheetPts[o] = yy[0]; sheetPts[o + 1] = yy[1]; sheetPts[o + 2] = yy[2];
-        let hit = 0; const bx = bi(px), by = bi(py);
-        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-          const x = bx + a, y = by + b;
-          if (x >= 0 && y >= 0 && x < NB && y < NB && bins[y * NB + x]) hit = 1;
+      let e = 0;
+      edges.forEach(([a, b], ei) => {
+        const ta = tierOf(nodes[a].layer), tb = tierOf(nodes[b].layer);
+        for (let s = 0; s < PER_EDGE; s++, e++) {
+          const t = (s + 0.5) / PER_EDGE;
+          E.col.set(tierCol(ta + (tb - ta) * t), e * 3);
+          E.a[e] = P.edge * wI[ei];
         }
-        ok[i * G + j] = hit;
+      });
+      const bg = hex(P.bg);
+      edges.forEach(([a, b], i) => {
+        const ca = tierCol(tierOf(nodes[a].layer)), cb = tierCol(tierOf(nodes[b].layer)), w = wI[i];
+        wireCol.set(P.add ? ca.map((v) => v * w) : mixc(bg, ca, w), i * 6);
+        wireCol.set(P.add ? cb.map((v) => v * w) : mixc(bg, cb, w), i * 6 + 3);
+      });
+      wireG.attributes.color.needsUpdate = true;
+      wireM.blending = P.add ? THREE.AdditiveBlending : THREE.NormalBlending; wireM.needsUpdate = true;
+      for (let i = 0; i < S.n; i++) S.col.set(sg, i * 3);
+      for (let i = 0; i < LG.n; i++) {
+        LG.col.set(logoKind[i] === 2 ? inner : star, i * 3);
+        LG.a[i] = logoKind[i] === 0 ? 0.95 : logoKind[i] === 1 ? 0.55 : 0.7;
       }
-      let o = 0;
-      const put = (a, b) => {
-        let c = ok[a] && ok[b] ? b : a;
-        const dx = sheetPts[a * 3] - sheetPts[b * 3], dy = sheetPts[a * 3 + 1] - sheetPts[b * 3 + 1], dz = sheetPts[a * 3 + 2] - sheetPts[b * 3 + 2];
-        if (dx * dx + dy * dy + dz * dz > 0.1) c = a;   // a long jump means the decoder folded here: skip the chord
-        for (let k = 0; k < 3; k++) sPos[o++] = sheetPts[a * 3 + k];
-        for (let k = 0; k < 3; k++) sPos[o++] = sheetPts[c * 3 + k];
-      };
-      for (let i = 0; i < G; i += 2) for (let j = 0; j < G - 1; j++) put(i * G + j, i * G + j + 1);
-      for (let j = 0; j < G; j += 2) for (let i = 0; i < G - 1; i++) put(i * G + j, (i + 1) * G + j);
-      sGeo.attributes.position.needsUpdate = true;
-      /* translucent surface: a quad only where all four corners hold data and no edge is stretched */
-      let t = 0;
-      const far = (a, b) => { const dx = sheetPts[a * 3] - sheetPts[b * 3], dy = sheetPts[a * 3 + 1] - sheetPts[b * 3 + 1], dz = sheetPts[a * 3 + 2] - sheetPts[b * 3 + 2]; return dx * dx + dy * dy + dz * dz > 0.1; };
-      for (let i = 0; i < G - 1; i++) for (let j = 0; j < G - 1; j++) {
-        const a = i * G + j, b = a + 1, c = a + G, d = c + 1;
-        if (!(ok[a] && ok[b] && ok[c] && ok[d]) || far(a, b) || far(a, c) || far(b, d) || far(c, d)) continue;
-        mIdx[t++] = a; mIdx[t++] = b; mIdx[t++] = c; mIdx[t++] = b; mIdx[t++] = d; mIdx[t++] = c;
+      MOON.col.set(inner, 0); MOON.a[0] = 1;
+      for (let i = 0; i < ND; i++) { D.col.set(rnd() < 0.7 ? mid : inner, i * 3); D.a[i] = P.dust * (0.25 + rnd() * 0.75); }
+      for (const c of [E, N, S, LG, MOON, D]) {
+        c.g.attributes.color.needsUpdate = true; c.g.attributes.aA.needsUpdate = true;
+        c.m.blending = P.add ? THREE.AdditiveBlending : THREE.NormalBlending; c.m.needsUpdate = true;
       }
-      mGeo.index.needsUpdate = true; mGeo.setDrawRange(0, t); mGeo.attributes.position.needsUpdate = true;
-      for (let q = 0; q < G * G; q++) {
-        for (let k = 0; k < 3; k++) spPos[q * 3 + k] = ok[q] ? sheetPts[q * 3 + k] : 99;
-      }
-      spGeo.attributes.position.needsUpdate = true;
+      LG.m.uniforms.uAlpha.value = light ? 0.95 : 1;
     }
+    for (const c of [E, N, S, LG, MOON, D]) { c.g.attributes.position.needsUpdate = true; }
+    applyTheme();
+    const mo = new MutationObserver(applyTheme);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-    /* ---------- layout ---------- */
-    let vertical = false;
+    /* ---- labels that follow the network: x, z, x̂ ---- */
+    const labels = [['in', LAYERS[0].x, -LAYERS[0].r - 0.55], ['z', 0, -1.05], ['out', LAYERS[LAYERS.length - 1].x, -LAYERS[0].r - 0.55]]
+      .map(([k, x, y]) => ({ el: box.querySelector(`[data-lbl="${k}"]`), v: new THREE.Vector3(x, y, 0) }))
+      .filter((l) => l.el);
+
+    /* ---- sizing: right half on desktop, under the copy on mobile ---- */
+    let W = 0, Hh = 0, wide = true, baseScale = 1, dpr = 1;
+    const SPAN = 12.6; // network width incl. node glow
     function resize() {
-      const w = box.clientWidth || 1, h = box.clientHeight || 1;
-      renderer.setSize(w, h, false);
-      const asp = w / h; camera.aspect = asp;
-      vertical = asp < 1.12;
-      let vw, vh;
-      gL.scale.setScalar(vertical ? 1.15 : 1.28);
-      if (vertical) { gD.position.set(0, 1.5, 0); gL.position.set(0, -1.55, 0); vw = 3.6; vh = 6.4; }
-      else { gD.position.set(-1.75, 0, 0); gL.position.set(1.75, 0, 0); vw = 6.8; vh = 3.5; }
-      camera.position.set(0, 0, Math.max(vh / (2 * tanH), vw / (2 * tanH * asp)));
-      camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
-      box.classList.toggle('ae--v', vertical);
-      lbl.enc.innerHTML = vertical ? 'ENCODER <i>↓</i>' : 'ENCODER <i>→</i>';
-      lbl.dec.innerHTML = vertical ? '<i>↑</i> DECODER' : '<i>←</i> DECODER';
+      const r = box.getBoundingClientRect();
+      W = Math.max(1, Math.round(r.width)); Hh = Math.max(1, Math.round(r.height));
+      dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(W, Hh, false);
+      camera.aspect = W / Hh;
+      wide = W > 900;
+      const fov = camera.fov * Math.PI / 180, visH = 2 * Math.tan(fov / 2) * camera.position.z, visW = visH * camera.aspect;
+      baseScale = wide ? Math.min(0.95, (visW * 0.44) / SPAN) : Math.min(0.9, (visW * 0.96) / SPAN);
+      rig.scale.setScalar(baseScale);
+      rig.position.set(wide ? visW * 0.215 : 0, wide ? 0.05 : -visH * 0.27, 0);
+      shared.uScale.value = (Hh * dpr) / (2 * Math.tan(fov / 2)) * baseScale;
+      dustScale.value = (Hh * dpr) / (2 * Math.tan(fov / 2));
+      camera.updateProjectionMatrix();
     }
-    const v3 = new THREE.Vector3();
-    function place(el, x, y) {
-      v3.set(x, y, 0).project(camera);
-      el.style.left = ((v3.x * 0.5 + 0.5) * 100).toFixed(2) + '%';
-      el.style.top = ((-v3.y * 0.5 + 0.5) * 100).toFixed(2) + '%';
-    }
-    function labels() {
-      place(lbl.data, gD.position.x - 1.05, gD.position.y + 1.5);
-      place(lbl.lat, gL.position.x - 1.2, gL.position.y + (vertical ? 1.3 : 1.5));
-      if (vertical) { place(lbl.enc, -1.0, 0); place(lbl.dec, 1.0, 0); }
-      else { place(lbl.enc, 0, 0.42); place(lbl.dec, 0, -0.42); }
-    }
+    resize();
+    const ro = new ResizeObserver(resize); ro.observe(box);
 
-    /* ---------- interaction ---------- */
-    let yaw = 0.18, pitch = 1.1, ty = 0.18, tp = 1.1, drag = false, lx = 0, ly = 0, hover = null, hoverT = 0;
-    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-    box.addEventListener('pointerdown', (e) => {
-      if (e.target.closest && e.target.closest('.ae__ui')) return;
-      drag = true; lx = e.clientX; ly = e.clientY; try { box.setPointerCapture(e.pointerId); } catch (_) { }
-    });
-    box.addEventListener('pointermove', (e) => {
-      if (drag) {
-        ty += (e.clientX - lx) * 0.009; tp = Math.max(-0.5, Math.min(0.9, tp + (e.clientY - ly) * 0.006));
-        lx = e.clientX; ly = e.clientY; hover = null; return;
-      }
-      if (e.pointerType === 'touch') return;
-      const r = canvas.getBoundingClientRect();
-      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-      ray.setFromCamera(ndc, camera);
-      gL.updateMatrixWorld(true);
-      const h = ray.intersectObject(hit)[0];
-      if (h) {
-        const p = gL.worldToLocal(h.point.clone());
-        if (Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.95) {
-          hover = [Math.max(-0.85, Math.min(0.85, p.x)), Math.max(-0.85, Math.min(0.85, p.y))]; hoverT = performance.now(); return;
+    /* ---- interaction ---- */
+    let px = 0, py = 0, pxT = 0, pyT = 0, hot = 0, hotT = 0, scroll = 0, last = performance.now(), t0 = last, visible = true;
+    const hero = box.closest('.hero') || box;
+    function onMove(e) {
+      const r = box.getBoundingClientRect();
+      const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+      pxT = (u - 0.5) * 2; pyT = (v - 0.5) * 2;
+      hotT = wide ? (u > 0.45 ? 1 : 0) : 0;
+    }
+    function onLeave() { pxT = pyT = 0; hotT = 0; }
+    function onScroll() { const h = hero.offsetHeight || 1; scroll = Math.min(1, Math.max(0, window.scrollY / (h * 0.8))); }
+    if (!LS.touch) { hero.addEventListener('pointermove', onMove); hero.addEventListener('pointerleave', onLeave); }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: 0 });
+    io.observe(box);
+
+    /* ---- per-frame CPU work: ~80 signals and ~60 node glows ---- */
+    const tmp = new THREE.Vector3();
+    let pulse = 0;
+    function stepSignals(dt, speed) {
+      for (let i = 0; i < NSIG; i++) {
+        const s = sig[i];
+        if (s.wait > 0) { s.wait -= dt; for (let k = 0; k < TRAIL; k++) S.a[i * TRAIL + k] = 0; continue; }
+        s.p += dt * s.v * speed;
+        if (s.p >= 1) {
+          const b = edges[s.e][1];
+          nodeAct[b] = 1;
+          if (nodes[b].layer === CENTER) pulse = Math.min(1, pulse + 0.22);
+          const l = outEdges[b];
+          if (!l.length) { spawn(s, false); continue; }
+          s.e = l[Math.floor(rnd() * l.length)]; s.p -= 1;
+        }
+        const [a, b] = edges[s.e], A = nodes[a], B = nodes[b];
+        for (let k = 0; k < TRAIL; k++) {
+          const t = Math.max(0, s.p - k * 0.045), j = i * TRAIL + k;
+          S.pos[j * 3] = A.x + (B.x - A.x) * t; S.pos[j * 3 + 1] = A.y + (B.y - A.y) * t; S.pos[j * 3 + 2] = A.z + (B.z - A.z) * t;
+          S.from[j * 3] = S.pos[j * 3]; S.from[j * 3 + 1] = S.pos[j * 3 + 1]; S.from[j * 3 + 2] = S.pos[j * 3 + 2];
+          const fade = (A.layer === 0 ? Math.min(1, t * 5) : 1) * (B.layer === LAYERS.length - 1 ? Math.min(1, (1 - t) * 5) : 1);
+          S.a[j] = (1 - k / TRAIL) * (0.9 - 0.15 * k) * fade;
         }
       }
-      hover = null;
-    });
-    const end = () => { drag = false; };
-    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-    box.addEventListener('pointerleave', () => { hover = null; });
-    if (dataBtn) dataBtn.addEventListener('click', () => {
-      kind = kind === 'scurve' ? 'roll' : 'scurve'; build();
-      LS.toast && LS.toast(kind === 'scurve' ? 'S-curve: unrolls cleanly into 2-D' : 'Swiss roll: a harder manifold, it only partly unrolls');
-    });
-    if (reBtn) reBtn.addEventListener('click', () => { seedIdx++; build(); });
-
-    /* ---------- curves + probe ---------- */
-    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
-    function updateCurves() {
-      const col = [0, 0, 0];
-      for (let n = 0; n < NC; n++) {
-        const i = cIdx[n];
-        A.set(dPos[i * 3], dPos[i * 3 + 1], dPos[i * 3 + 2]).applyMatrix4(gS.matrixWorld);
-        B.set(lPos[i * 3], lPos[i * 3 + 1], 0).applyMatrix4(gL.matrixWorld);
-        C.copy(A).add(B).multiplyScalar(0.5);
-        const bow = Math.sin(n * 2.4) * 0.3;
-        if (vertical) C.x += bow; else C.y += bow;
-        C.z += 0.5;
-        ramp(data.U[i], col);
-        let px = A.x, py = A.y, pz = A.z;
-        for (let s = 1; s <= SEG; s++) {
-          const t = s / SEG, u = 1 - t;
-          const qx = u * u * A.x + 2 * u * t * C.x + t * t * B.x, qy = u * u * A.y + 2 * u * t * C.y + t * t * B.y, qz = u * u * A.z + 2 * u * t * C.z + t * t * B.z;
-          const o = (n * SEG + s - 1) * 6;
-          cPos[o] = px; cPos[o + 1] = py; cPos[o + 2] = pz; cPos[o + 3] = qx; cPos[o + 4] = qy; cPos[o + 5] = qz;
-          for (let k = 0; k < 2; k++) { cCol[o + k * 3] = col[0]; cCol[o + k * 3 + 1] = col[1]; cCol[o + k * 3 + 2] = col[2]; }
-          px = qx; py = qy; pz = qz;
-        }
-      }
-      cGeo.attributes.position.needsUpdate = true; cGeo.attributes.color.needsUpdate = true;
+      S.g.attributes.position.needsUpdate = true; S.g.attributes.aFrom.needsUpdate = true; S.g.attributes.aA.needsUpdate = true;
     }
-    function updateProbe(time) {
-      let px, py;
-      if (hover && performance.now() - hoverT < 4000) { px = hover[0]; py = hover[1]; }
-      else { px = 0.62 * Math.sin(time * 0.55); py = 0.62 * Math.sin(time * 0.83 + 1.1); }
-      mL.position.set(px, py, 0.02);
-      toZ(px, py, zz); ae.decode(zz, yy);
-      mD.position.set(yy[0], yy[1], yy[2]);
-      A.copy(mL.position).applyMatrix4(gL.matrixWorld);
-      B.copy(mD.position).applyMatrix4(gS.matrixWorld);
-      C.copy(A).add(B).multiplyScalar(0.5); C.z += 0.9;
-      for (let s = 0; s < 24; s++) {
-        const t = s / 23, u = 1 - t;
-        lnPos[s * 3] = u * u * A.x + 2 * u * t * C.x + t * t * B.x;
-        lnPos[s * 3 + 1] = u * u * A.y + 2 * u * t * C.y + t * t * B.y;
-        lnPos[s * 3 + 2] = u * u * A.z + 2 * u * t * C.z + t * t * B.z;
-      }
-      lnGeo.attributes.position.needsUpdate = true;
+    function stepNodes(dt, boost) {
+      nodes.forEach((nd, i) => {
+        const k = nodeIdx[i]; if (k < 0) return;
+        nodeAct[i] = Math.max(0, nodeAct[i] - dt * 1.6);
+        N.a[k] = Math.min(1, 0.55 + 0.45 * nodeAct[i] + 0.12 * boost);
+        N.size[k] = 0.36 + 0.1 * nodeAct[i];
+      });
+      N.g.attributes.aA.needsUpdate = true; N.g.attributes.aSize.needsUpdate = true;
+    }
+    function placeMoon(sec) {
+      const q = orbitPt(sec * 0.55 - 0.6);
+      MOON.pos[0] = q[0]; MOON.pos[1] = q[1]; MOON.pos[2] = 0.02;
+      MOON.from[0] = q[0]; MOON.from[1] = q[1]; MOON.from[2] = 0.02;
+      MOON.g.attributes.position.needsUpdate = true; MOON.g.attributes.aFrom.needsUpdate = true;
+    }
+    function placeLabels() {
+      if (!wide) { labels.forEach((l) => (l.el.style.opacity = '0')); return; }
+      const vis = ss((shared.uBuild.value - 1.1) / 0.6) * (1 - scroll);
+      labels.forEach((l) => {
+        tmp.copy(l.v); rig.localToWorld(tmp); tmp.project(camera);
+        l.el.style.transform = `translate(${((tmp.x + 1) / 2) * W}px, ${((1 - tmp.y) / 2) * Hh}px) translate(-50%, 0)`;
+        l.el.style.opacity = String(vis);
+      });
     }
 
-    /* ---------- loop ---------- */
-    let visible = true, raf = 0, frame = 0, alive = true;
-    const t0 = performance.now();
-    const io = 'IntersectionObserver' in window ? new IntersectionObserver((en) => { visible = en[0].isIntersecting; }, { threshold: 0.01 }) : null;
-    if (io) io.observe(box);
-    let ro; if ('ResizeObserver' in window) { ro = new ResizeObserver(resize); ro.observe(box); } else window.addEventListener('resize', resize);
-
-    function render(now) {
-      if (!reduced) ty += 0.0035;
-      yaw += (ty - yaw) * 0.08; pitch += (tp - pitch) * 0.08;
-      gD.rotation.set(pitch, yaw, 0);
-      gL.rotation.set(-0.22 + pitch * 0.18, Math.sin(yaw) * 0.12, 0);
-      gD.updateMatrixWorld(true); gL.updateMatrixWorld(true);
-      updateLatent(); updateSheet(); updateProbe((now - t0) / 1000); labels();
-      renderer.render(scene, camera);
-    }
-    function status() {
-      if (!statEl) return;
-      if (frame % 20 === 0) loss = ae.evalLoss(data);
-      statEl.textContent = (step >= MAX_STEPS ? 'converged · ' : 'step ' + step.toLocaleString('en-US') + ' · ') + 'mse ' + loss.toFixed(4);
-    }
+    let raf = 0, alive = true;
     function cleanup() {
-      alive = false; cancelAnimationFrame(raf); io && io.disconnect(); ro && ro.disconnect(); tmo && tmo.disconnect();
-      window.removeEventListener('resize', resize);
-      renderer.dispose(); tex.dispose();
+      alive = false; cancelAnimationFrame(raf); mo.disconnect(); ro.disconnect(); io.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      hero.removeEventListener('pointermove', onMove); hero.removeEventListener('pointerleave', onLeave);
+      disposables.forEach((d) => d.dispose()); renderer.dispose();
     }
-    function tick(now) {
+
+    function pose(sec) {
+      net.rotation.y = Math.sin(sec * 0.22) * 0.1;
+      rig.rotation.y = -0.2 + px * 0.14;
+      rig.rotation.x = 0.1 + py * 0.08;
+      logo.rotation.y = 0.2 - px * 0.07; // undo most of the rig turn so the mark reads flat
+      dustG.rotation.y = px * 0.04; dustG.position.y = scroll * 1.2;
+    }
+
+    function frame(now) {
       if (!alive) return;
       if (!canvas.isConnected) { cleanup(); return; }
-      raf = requestAnimationFrame(tick);
-      if (!visible || (opts.paused && opts.paused())) return;
-      frame++;
-      if (!reduced) train(lite ? 6 : 14);
-      status(); render(now);
+      raf = requestAnimationFrame(frame);
+      if (!visible || paused()) { last = now; return; }
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const sec = (now - t0) / 1000;
+      px += (pxT - px) * Math.min(1, dt * 2.5); py += (pyT - py) * Math.min(1, dt * 2.5);
+      hot += (hotT - hot) * Math.min(1, dt * 3);
+      shared.uBuild.value = Math.min(2, sec / 1.6);
+      shared.uTime.value = sec;
+      stepSignals(dt, 0.75 + hot * 0.9);
+      stepNodes(dt, hot);
+      placeMoon(sec);
+      pulse = Math.max(0, pulse - dt * 0.9);
+      logo.scale.setScalar(1 + pulse * 0.07 + hot * 0.04);
+      LG.m.uniforms.uAlpha.value = (P.add ? 0.85 : 0.9) + pulse * 0.15;
+      E.m.uniforms.uAlpha.value = 1 + hot * 0.6;
+      wireM.opacity = Math.min(1, Math.max(0, (shared.uBuild.value - 0.7) / 0.8)) * (P.add ? 0.9 : 0.85) * (1 + hot * 0.35);
+      pose(sec);
+      rig.position.z = -scroll * 3;
+      placeLabels();
+      renderer.render(scene, camera);
     }
 
-    build();
-    applyTheme();
-    var tmo = new MutationObserver(applyTheme);
-    tmo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    resize();
-    if (reduced) train(3500);
-    updateLatent(true);
-    frame = 0; status();
-    render(performance.now());
-    raf = requestAnimationFrame(tick);
+    if (reduced) {
+      for (let i = 0; i < 6; i++) stepSignals(0.4, 1);
+      stepNodes(0, 0); placeMoon(0); pose(0); placeLabels();
+      wireM.opacity = P.add ? 0.9 : 0.85;
+      renderer.render(scene, camera);
+      return cleanup;
+    }
+    raf = requestAnimationFrame(frame);
+    return cleanup;
   };
 })();

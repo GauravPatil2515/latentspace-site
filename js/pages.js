@@ -54,27 +54,39 @@
     view.innerHTML = `
     <div class="page">
       <section class="hero">
-        <div class="hero__grid bg-grid"></div>
-        <div class="wrap hero__in">
-          <div>
-            <span class="hero__tag" data-reveal>(MACHINE LEARNING · AI · STATISTICS)</span>
-            <h1 class="h-display" data-split>THE MATH UNDER MACHINE LEARNING, <span class="serif">made to run.</span></h1>
-            <p class="lede hero__sub" data-reveal><b class="accent">LATENTSPACE</b> is a channel about machine learning, AI and statistics. The reels on <b class="accent">@laatentspace</b> show the idea in a minute. This site lets you run it, read the derivation and fork the code.</p>
-            <div class="hero__cta" data-reveal>
-              <a class="btn" href="#/archive" data-magnetic data-cursor="GO">Open the archive ${ARROW}</a>
-              <a class="btn btn--ghost" href="#/systems" data-magnetic data-cursor="GO">Open-source code ${ARROW}</a>
-            </div>
+        <div class="hero__bg" id="hero3dBox">
+          <svg class="hero__rings" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1">
+              <ellipse cx="740" cy="300" rx="150" ry="52" transform="rotate(-14 740 300)"/>
+              <ellipse cx="740" cy="300" rx="260" ry="92" transform="rotate(-14 740 300)"/>
+              <ellipse cx="740" cy="300" rx="380" ry="136" transform="rotate(-14 740 300)"/>
+              <ellipse cx="740" cy="300" rx="520" ry="190" transform="rotate(-14 740 300)"/>
+              <ellipse cx="740" cy="300" rx="690" ry="256" transform="rotate(-14 740 300)"/>
+            </g>
+            <g stroke="currentColor" stroke-width="1"><path d="M0 300H1000M740 0V600" stroke-dasharray="2 7"/></g>
+          </svg>
+          <div class="hcard hcard--loss" aria-hidden="true">
+            <div class="hcard__h"><span>Reconstruction loss</span><b id="hcLossV">0.842</b></div>
+            <canvas id="hcLoss" width="440" height="150"></canvas>
+            <div class="hcard__f"><span>epoch <i id="hcEp">0</i></span><span>MSE · 12 → 1 → 12</span></div>
           </div>
-          <div class="hero__right">
-            <div class="hero__stage" id="hero3dBox" data-cursor="DRAG">
-              <canvas id="heroThreeCanvas" aria-label="A small autoencoder learning live: a 3D curved sheet of points is squeezed into a 2D latent plane"></canvas>
-              <div class="ae__ui"><button type="button" id="aeData" class="ae__b" data-cursor="SWAP">S-CURVE</button><button type="button" id="aeReinit" class="ae__b" data-cursor="RESET">RETRAIN</button></div>
-              <div class="hero__hud"><span><b>LIVE</b> autoencoder 3→2→3</span><span id="aeStat">step 0</span></div>
-            </div>
-            <p class="ae__cap">Each dot is a point on a curved sheet in 3-D. A tiny neural net is learning, live in your browser, to squeeze it into 2 numbers and rebuild it. Hover the right panel to decode.</p>
+          <div class="hcard hcard--lat" aria-hidden="true">
+            <div class="hcard__h"><span>Latent z, 2-D view</span><b>3 clusters</b></div>
+            <canvas id="hcLat" width="440" height="190"></canvas>
           </div>
+          <canvas id="heroThreeCanvas" role="img" aria-label="An autoencoder drawn in particles: layers of nodes narrow to a bottleneck holding the LATENTSPACE star, then widen again, with signals flowing from input to output"></canvas>
+          <span class="hero__lbl" data-lbl="in">input x</span>
+          <span class="hero__lbl hero__lbl--z" data-lbl="z">latent z</span>
+          <span class="hero__lbl" data-lbl="out">output x̂</span>
         </div>
-        <div class="hero__scroll" aria-hidden="true"><i></i>SCROLL</div>
+        <div class="wrap hero__in"><div class="hero__copy">
+          <h1 class="h-display hero__h" data-split>The math under machine learning, <em class="hero__em">made to run.</em></h1>
+          <p class="lede hero__sub" data-reveal>Short reels on machine learning, AI and statistics. This site has the part a reel can’t fit: a live demo, the derivation and the code for each one.</p>
+          <div class="hero__cta" data-reveal>
+            <a class="btn" href="#/archive" data-magnetic>Open the archive ${ARROW}</a>
+            <a class="hero__link" href="${IG}" target="_blank" rel="noopener">Follow @laatentspace</a>
+          </div>
+        </div></div>
       </section>
 
       <div class="marquee" aria-label="Equations from the reels"><div class="marquee__track">${eq}${eq}</div></div>
