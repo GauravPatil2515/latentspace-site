@@ -313,18 +313,7 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 /* ================= CTA + FOOTER ================= */
 .cta { text-align: center; padding-block: clamp(70px, 12vw, 170px); position: relative; overflow: hidden; }
 .cta .h-display { max-width: 14ch; margin-inline: auto; }
-.cta__row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 34px; }
-.foot { border-top: 1px solid var(--line); padding-top: clamp(40px, 6vw, 80px); overflow: hidden; position: relative; }
-.foot__cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 30px; }
-.foot h4 { font-family: var(--f-mono); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--fg-3); margin-bottom: 14px; }
-.foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.foot li a { color: var(--fg-2); transition: color .25s, padding .4s var(--ease); font-size: 14px; }
-.foot li a:hover { color: var(--accent); padding-left: 6px; }
-.foot__word { font-family: var(--f-display); font-weight: 700; letter-spacing: -.06em; line-height: .78; font-size: clamp(60px, 17.4vw, 300px); text-align: center; margin-top: clamp(30px, 5vw, 70px); margin-bottom: -.1em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px var(--line-strong); transition: -webkit-text-stroke-color .5s, color .6s; user-select: none; }
-.foot__word:hover { color: var(--accent-soft); -webkit-text-stroke-color: var(--accent); }
-.foot__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-block: 18px; border-top: 1px solid var(--line); font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; color: var(--fg-3); position: relative; background: var(--bg); }
-@media (max-width: 800px) { .foot__cols { grid-template-columns: 1fr 1fr; } .foot__cols > :first-child { grid-column: 1 / -1; } }
-
+.cta__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; justify-content: center; margin-top: 34px; }
 .empty { padding: 80px 0; text-align: center; color: var(--fg-3); font-family: var(--f-mono); }
 
 /* ================= PULL QUOTE ================= */

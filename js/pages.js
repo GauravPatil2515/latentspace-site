@@ -16,24 +16,6 @@
   const blogSlug = (r) => (r.blogPath || '').replace(/^.*\//, '').replace(/\.md$/, '') || r.keyword.toLowerCase();
   const plain = (s) => String(s || '').replace(/[`*_#]/g, '');
 
-  function foot() {
-    return `
-    <footer class="foot">
-      <div class="wrap">
-        <div class="foot__cols">
-          <div>
-            <a class="brand" href="#/" aria-label="LATENTSPACE home"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ls-logo"/></svg><span class="brand__txt"><span class="brand__name">LATENT<b>SPACE</b></span><span class="brand__tag">FOR THE TERMINALLY CURIOUS.</span></span></a>
-            <p class="lede" style="margin-top:18px;font-size:14px">Same internet. Different layer. A companion archive for every reel: runnable math, Markdown write-ups, and the code behind it.</p>
-          </div>
-          <div><h4>Explore</h4><ul><li><a href="#/archive">Archive</a></li><li><a href="#/systems">Open source</a></li><li><a href="#/numbers">Numbers</a></li><li><a href="#/architecture">Architecture</a></li></ul></div>
-          <div><h4>Labs</h4><ul>${LS.data.reels.slice(0, 5).map((r) => `<li><a href="${reelHref(r)}">${esc(r.keyword)}</a></li>`).join('')}</ul></div>
-          <div><h4>Elsewhere</h4><ul><li><a href="${IG}" target="_blank" rel="noopener">Instagram</a></li><li><a href="${GH}" target="_blank" rel="noopener">GitHub</a></li><li><a href="${SITE_REPO}" target="_blank" rel="noopener">This site’s source</a></li></ul></div>
-        </div>
-      </div>
-      <div class="foot__word" aria-hidden="true">LATENTSPACE</div>
-      <div class="wrap foot__base"><span>© ${new Date().getFullYear()} LATENTSPACE</span><span>FOR THE TERMINALLY CURIOUS.</span><span>Press <kbd>/</kbd> to search</span></div>
-    </footer>`;
-  }
   function head(eyebrow, h1, lede) {
     return `<header class="phead"><div class="bg-grid"></div><div class="wrap">
       <span class="eyebrow" data-reveal>${eyebrow}</span>
@@ -156,7 +138,7 @@
           <a class="btn btn--ghost" href="${IG}" target="_blank" rel="noopener" data-magnetic>Follow @laatentspace</a>
         </div>
       </div></section>
-      ${foot()}
+      
     </div>`;
 
     // 3D hero
@@ -185,7 +167,7 @@
         <div class="filters" role="group" aria-label="Filter by category">${cats.map((c, i) => `<button class="chip${i === 0 ? ' is-on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
         <div class="cards" id="cards"></div>
       </div></section>
-      ${foot()}
+      
     </div>`;
     const grid = $('#cards');
     function draw(cat) {
@@ -274,7 +256,7 @@
         <a href="${reelHref(prev)}"><small>← Previous</small><b>${esc(prev.title)}</b></a>
         <a href="${reelHref(next)}"><small>Next →</small><b>${esc(next.title)}</b></a>
       </nav>
-      ${foot()}
+      
     </div>`;
     $('#codeEl').textContent = r.code || '';
     $('#copyCode').addEventListener('click', () => LS.copy(r.code || '', 'Code'));
@@ -344,7 +326,7 @@
         <div class="lab-actions" style="margin-top:22px"><a class="btn" href="${reelHref(r)}" data-magnetic>Open the lab ${ARROW}</a><a class="btn btn--ghost" href="${esc(r.githubUrl)}" target="_blank" rel="noopener" data-magnetic>GitHub</a></div>
       </div></header>
       <section class="section section--tight"><div class="wrap"><div class="blog-layout"><article class="prose" id="blogEl"><p class="dim mono">Loading…</p></article><aside class="toc" id="tocEl"></aside></div></div></section>
-      ${foot()}</div>`;
+      </div>`;
     loadBlog(r, $('#blogEl'), $('#tocEl'));
     return null;
   });
@@ -374,7 +356,7 @@
             <div class="sys-row__cta"><a class="btn btn--sm" href="${esc(s.repo)}" target="_blank" rel="noopener">Repo</a><button class="btn btn--ghost btn--sm" data-clone="${esc(s.repo)}.git">Clone</button></div>
           </div>`).join('')}</div>
       </div></section>
-      ${foot()}</div>`;
+      </div>`;
     view.addEventListener('click', (e) => { const b = e.target.closest('[data-clone]'); if (b) LS.copy('git clone ' + b.dataset.clone, 'Clone command'); });
     return null;
   });
@@ -424,7 +406,7 @@
           </div>
         <p class="note" style="margin-top:16px">Parameter counts are published figures for each model (base configurations). Memory figures are arithmetic: parameters × bytes per weight.</p>
       </div></section>
-      ${foot()}</div>`;
+      </div>`;
 
     // chart
     const svg = $('#scSvg'), W = 640, H = 380, L = 54, Rr = 24, T = 20, B = 44;
