@@ -102,26 +102,6 @@
   /* ---------- cursor + magnetic ---------- */
   function cursor() {
     if (LS.touch) return;
-    document.body.classList.add('has-cursor');
-    const c = $('#cursor'), label = $('.cursor__label', c);
-    let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, shown = false;
-    addEventListener('mousemove', (e) => {
-      x = e.clientX; y = e.clientY;
-      if (!shown) { shown = true; cx = x; cy = y; }
-      const t = e.target.closest ? e.target.closest('[data-cursor],a,button,[role=button],input,.chip,.pt') : null;
-      const txt = t && t.dataset ? t.dataset.cursor : '';
-      c.classList.toggle('is-link', !!t && !txt);
-      c.classList.toggle('has-label', !!txt);
-      if (txt && label.textContent !== txt) label.textContent = txt;
-    }, { passive: true });
-    document.addEventListener('mouseleave', () => (c.style.opacity = 0));
-    document.addEventListener('mouseenter', () => (c.style.opacity = 1));
-    (function loop() {
-      cx += (x - cx) * 0.22; cy += (y - cy) * 0.22;
-      c.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0)';
-      requestAnimationFrame(loop);
-    })();
-
     // magnetic buttons (delegated)
     let mag = null;
     addEventListener('mousemove', (e) => {
@@ -226,17 +206,10 @@
 
   /* ---------- progress ring ---------- */
   function ring() {
-    const el = $('#ring'), arc = $('#ringArc'), pc = $('#ringPct');
-    const C = 2 * Math.PI * 19;
-    arc.style.strokeDasharray = C;
     function upd() {
       const max = document.documentElement.scrollHeight - innerHeight;
       const k = max > 0 ? LS.clamp(scrollY / max, 0, 1) : 0;
-      arc.style.strokeDashoffset = C * (1 - k);
-      pc.textContent = Math.round(k * 100);
-      el.classList.toggle('is-on', scrollY > 500);
       updScrub();
-      // sub-nav progress (lab pages)
       const sb = $('.subnav__bar');
       if (sb) sb.style.setProperty('--p', k.toFixed(4));
     }
@@ -244,7 +217,6 @@
     addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(() => { upd(); tk = false; }); } }, { passive: true });
     addEventListener('resize', upd);
     document.addEventListener('ls:rendered', upd);
-    el.addEventListener('click', () => LS.smooth.to(0, { duration: 1.4 }));
   }
 
   /* ---------- command palette ---------- */
@@ -262,7 +234,6 @@
         { g: 'Pages', t: 'Archive', s: 'All reels & labs', k: 'reels labs experiments', run: go('#/archive') },
         { g: 'Pages', t: 'Open source', s: 'GitHub repositories', k: 'github repos open source systems', run: go('#/systems') },
         { g: 'Pages', t: 'Numbers', s: 'Machine learning in numbers', k: 'stats parameters scale memory', run: go('#/numbers') },
-        { g: 'Pages', t: 'Architecture', s: 'How the site works', k: 'pillars how stack', run: go('#/architecture') }
       ];
       LS.data.reels.forEach((r) => items.push({ g: 'Labs', t: r.keyword, s: r.title, k: [r.id, r.category, (r.aliases || []).join(' '), (r.tags || []).join(' ')].join(' '), run: go('#/lab/' + r.keyword.toLowerCase()) }));
       LS.data.reels.forEach((r) => items.push({ g: 'Write-ups', t: r.keyword + ' — blog', s: 'Markdown write-up', k: r.title, run: go('#/blog/' + r.keyword.toLowerCase()) }));

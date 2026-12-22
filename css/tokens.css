@@ -1,9 +1,9 @@
 /* LATENTSPACE — design tokens.
    Dark is the native theme (low-glare terminal). Light is the warm archival grid.
-   Green is the brand colour; plum purple is for focus, tags and micro-labels. */
+   Mint is the single accent. */
 
 :root {
-  /* raw palette (brand): warm archival ground, celadon green, plum purple */
+  /* raw palette (brand): warm archival ground, celadon green */
   --void: #070908;
   --panel: #0C0F0D;
   --graphite: #131815;
@@ -13,7 +13,6 @@
   --silver: #B4B9B6;
   --olive: #4E5A55;
   --coral: #C26B77;
-  --amber: #B57FBB;
   --canvas-frame: #0A0D0C;
 
   /* type */
@@ -54,8 +53,6 @@
   --accent-ink: #0A0D0C;
   --accent-soft: rgba(124, 201, 164, .12);
   --accent-glow: rgba(124, 201, 164, .30);
-  --purple: #B57FBB;
-  --purple-subtle: rgba(181, 127, 187, .14);
   --canvas-frame: #0A0D0C;
   --glass: rgba(14, 20, 18, .74);
   --grid-line: rgba(237, 237, 234, .06);
@@ -64,7 +61,6 @@
   --curtain-edge: #7CC9A4;
   --danger: #C26B77;
   --warm: #B57FBB;
-  --grain-op: .06;
 }
 
 /* ---------- light (derived) ---------- */
@@ -84,8 +80,6 @@
   --accent-ink: #ECEBE3;
   --accent-soft: rgba(23, 96, 74, .08);
   --accent-glow: rgba(23, 96, 74, .22);
-  --purple: #4C244E;
-  --purple-subtle: rgba(76, 36, 78, .08);
   --canvas-frame: #131A17;
   --glass: rgba(236, 235, 227, .80);
   --grid-line: rgba(22, 25, 24, .07);
@@ -94,7 +88,6 @@
   --curtain-edge: #7CC9A4;
   --danger: #A8404F;
   --warm: #4C244E;
-  --grain-op: .045;
 }
 
 @media (max-width: 759px) {
