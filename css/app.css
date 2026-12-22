@@ -335,3 +335,15 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 
 .hero__cta { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
 .btn { white-space: nowrap; } .btn svg { width: 16px; height: 16px; flex: none; }
+
+h1, h2, h3, .h-display, .idx__q, .manifest p { text-wrap: balance; }
+p { text-wrap: pretty; }
+.skip { position: fixed; left: 12px; top: -60px; z-index: 1000; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: 8px; font-weight: 600; transition: top .2s; }
+.skip:focus { top: 12px; }
+
+/* proof strip + banded sections (add weight, build trust) */
+.proof { padding-block: clamp(28px, 4vw, 48px); background: var(--bg-2); border-block: 1px solid var(--line); }
+.proof .stats { border: 0; }
+.manifest { background: color-mix(in srgb, var(--bg-2) 55%, transparent); border-bottom: 1px solid var(--line); }
+.idx__row { transition: background .25s; }
+.idx__row:hover { background: color-mix(in srgb, var(--bg-3) 70%, transparent); }

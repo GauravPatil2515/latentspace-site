@@ -17,10 +17,10 @@
   --canvas-frame: #0A0D0C;
 
   /* type */
-  --f-display: 'Space Grotesk', system-ui, sans-serif;
-  --f-body: 'Inter', system-ui, sans-serif;
-  --f-serif: 'Instrument Serif', Georgia, serif;
-  --f-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --f-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  --f-body: 'Instrument Sans', system-ui, sans-serif;
+  --f-serif: 'Bricolage Grotesque', system-ui, sans-serif;
+  --f-mono: 'Spline Sans Mono', ui-monospace, monospace;
 
   /* layout */
   --gutter: clamp(16px, 3.2vw, 44px);
