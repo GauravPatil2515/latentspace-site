@@ -192,34 +192,6 @@ kbd {
   .menu__foot { margin-top: auto; padding-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; }
 }
 
-/* ---------- page curtain ---------- */
-.curtain { position: fixed; inset: 0; z-index: 200; display: flex; pointer-events: none; visibility: hidden; }
-.curtain.is-on { visibility: visible; pointer-events: all; }
-.curtain i {
-  flex: 1; height: 100%; background: var(--curtain); position: relative;
-  transform: scaleY(0); transform-origin: bottom; border-right: 1px solid rgba(107,163,139, .05);
-}
-.curtain i::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--curtain-edge); opacity: .75; }
-.curtain__label {
-  position: absolute; left: var(--gutter); bottom: var(--gutter); z-index: 2; font-family: var(--f-mono); font-size: 12px;
-  letter-spacing: .18em; text-transform: uppercase; color: #7CC9A4; opacity: 0;
-}
-
-/* ---------- loader ---------- */
-.loader {
-  position: fixed; inset: 0; z-index: 300; background: var(--void); color: #EDEDEA; display: grid; place-items: center;
-  transition: clip-path 1s var(--ease-in); clip-path: inset(0 0 0 0);
-}
-.loader.is-done { clip-path: inset(0 0 100% 0); pointer-events: none; }
-.loader__box { width: min(420px, 78vw); text-align: center; }
-.loader__logo { width: 76px; height: 76px; margin: 0 auto 26px; animation: spin 6s linear infinite; }
-.loader__bar { height: 1px; background: rgba(78,90,85, .5); position: relative; overflow: hidden; }
-.loader__bar i { position: absolute; inset: 0; background: #7CC9A4; transform: scaleX(0); transform-origin: left; }
-.loader__row { display: flex; justify-content: space-between; margin-top: 14px; font-family: var(--f-mono); font-size: 11px; letter-spacing: .16em; color: #B4B9B6; text-transform: uppercase; }
-.loader__row b { color: #7CC9A4; font-weight: 500; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-
 /* ---------- toast ---------- */
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--tab-h) + 26px); z-index: 500; transform: translate(-50%, 24px); opacity: 0; pointer-events: none;

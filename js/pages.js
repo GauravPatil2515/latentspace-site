@@ -49,12 +49,12 @@
             <g stroke="currentColor" stroke-width="1"><path d="M0 300H1000M740 0V600" stroke-dasharray="2 7"/></g>
           </svg>
           <div class="hcard hcard--loss" aria-hidden="true">
-            <div class="hcard__h"><span>Reconstruction loss</span><b id="hcLossV">0.842</b></div>
+            <div class="hcard__h"><span>Reconstruction loss</span><b id="hcLossV">0.000</b></div>
             <canvas id="hcLoss" width="440" height="150"></canvas>
-            <div class="hcard__f"><span>epoch <i id="hcEp">0</i></span><span>MSE · 12 → 1 → 12</span></div>
+            <div class="hcard__f"><span>step <i id="hcEp">000</i></span><span>MSE · N=120 · 2-D</span></div>
           </div>
           <div class="hcard hcard--lat" aria-hidden="true">
-            <div class="hcard__h"><span>Latent z, 2-D view</span><b>3 clusters</b></div>
+            <div class="hcard__h"><span>Latent z, 2-D projection</span><b>3 clusters</b></div>
             <canvas id="hcLat" width="440" height="190"></canvas>
           </div>
           <canvas id="heroThreeCanvas" role="img" aria-label="An autoencoder drawn in particles: layers of nodes narrow to a bottleneck holding the LATENTSPACE star, then widen again, with signals flowing from input to output"></canvas>
@@ -133,30 +133,48 @@
     }
 
 
-    // hero cards: live loss curve + latent scatter (decorative, canvas 2D)
+    // hero cards: computed 3-cluster bottleneck projection + live MSE over the batch
     (function heroCards() {
       const cl = $('#hcLoss'), ca = $('#hcLat');
       if (!cl || !ca) return;
       const L = cl.getContext('2d'), A = ca.getContext('2d');
       let col = null, frameN = 0;
-      const readCol = () => { const cs = getComputedStyle(document.documentElement); col = { fg: cs.getPropertyValue('--fg-3').trim() || '#888', ac: cs.getPropertyValue('--accent').trim() || '#7CC9A4', line: cs.getPropertyValue('--line-strong').trim() || '#333' }; };
+      const readCol = () => {
+        const cs = getComputedStyle(document.documentElement);
+        col = {
+          fg: cs.getPropertyValue('--fg').trim() || '#EDEDEA',
+          ac: cs.getPropertyValue('--accent').trim() || '#7CC9A4',
+          warm: cs.getPropertyValue('--warm').trim() || '#B57FBB',
+          line: cs.getPropertyValue('--line-strong').trim() || '#333'
+        };
+      };
       let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const N = 120, MAX = 90, noise = Array.from({ length: MAX }, () => r() - 0.5);
-      const loss = (e) => 0.06 + 0.8 * Math.exp(-e / 17) * (1 + 0.1 * noise[Math.min(MAX - 1, e)] * 2);
-      const pts = Array.from({ length: N }, (_, i) => { const c = i % 3, a = c * 2.09 + 0.4; return { c, bx: Math.cos(a) * 0.55, by: Math.sin(a) * 0.5, jx: r() - .5, jy: r() - .5, ph: r() * 6.28 }; });
-      const hues = [0.45, 0.62, 0.8];
+      const N = 120, MAX = 90;
+      const pts = Array.from({ length: N }, (_, i) => {
+        const c = i % 3, a = c * 2.09 + 0.4;
+        return { c, bx: Math.cos(a) * 0.56, by: Math.sin(a) * 0.5, jx: r() - .5, jy: r() - .5, ph: r() * 6.28 };
+      });
+      // precompute actual batch MSE at each step as dispersion shrinks toward cluster centroids
+      const losses = Array.from({ length: MAX }, (_, e) => {
+        const k = 0.25 + 0.75 * (e / (MAX - 1));
+        const disp = 0.55 * (1.2 - k * 0.85);
+        let mse = 0;
+        for (let i = 0; i < N; i++) mse += (pts[i].jx * disp) ** 2 + (pts[i].jy * disp) ** 2;
+        return (mse / N) * 8.5;
+      });
       function drawLoss(ep) {
         const w = cl.width, h = cl.height; L.clearRect(0, 0, w, h);
         L.strokeStyle = col.line; L.globalAlpha = .35; L.lineWidth = 1; L.setLineDash([2, 5]);
         for (let i = 1; i < 4; i++) { L.beginPath(); L.moveTo(0, h * i / 4); L.lineTo(w, h * i / 4); L.stroke(); }
         L.setLineDash([]); L.globalAlpha = 1;
-        const X = (e) => 6 + (e / MAX) * (w - 12), Y = (v) => h - 10 - (v / 0.95) * (h - 22);
-        L.beginPath(); for (let e = 0; e <= ep; e++) { e ? L.lineTo(X(e), Y(loss(e))) : L.moveTo(X(0), Y(loss(0))); }
+        const maxL = Math.max(0.1, losses[0] * 1.12);
+        const X = (e) => 6 + (e / (MAX - 1)) * (w - 12), Y = (v) => h - 10 - (v / maxL) * (h - 22);
+        L.beginPath(); for (let e = 0; e <= ep; e++) { e ? L.lineTo(X(e), Y(losses[e])) : L.moveTo(X(0), Y(losses[0])); }
         L.strokeStyle = col.ac; L.lineWidth = 2.2; L.lineJoin = 'round'; L.stroke();
         L.lineTo(X(ep), h); L.lineTo(X(0), h); L.closePath(); L.globalAlpha = .1; L.fillStyle = col.ac; L.fill(); L.globalAlpha = 1;
-        L.beginPath(); L.arc(X(ep), Y(loss(ep)), 4, 0, 6.28); L.fillStyle = col.ac; L.fill();
-        L.beginPath(); L.arc(X(ep), Y(loss(ep)), 9, 0, 6.28); L.strokeStyle = col.ac; L.globalAlpha = .35; L.lineWidth = 1; L.stroke(); L.globalAlpha = 1;
-        $('#hcLossV').textContent = loss(ep).toFixed(3); $('#hcEp').textContent = String(ep).padStart(3, '0');
+        L.beginPath(); L.arc(X(ep), Y(losses[ep]), 4, 0, 6.28); L.fillStyle = col.ac; L.fill();
+        L.beginPath(); L.arc(X(ep), Y(losses[ep]), 9, 0, 6.28); L.strokeStyle = col.ac; L.globalAlpha = .35; L.lineWidth = 1; L.stroke(); L.globalAlpha = 1;
+        $('#hcLossV').textContent = losses[ep].toFixed(3); $('#hcEp').textContent = String(ep).padStart(3, '0');
       }
       function drawLat(t, spread) {
         const w = ca.width, h = ca.height; A.clearRect(0, 0, w, h);
@@ -164,12 +182,12 @@
         A.beginPath(); A.moveTo(0, h / 2); A.lineTo(w, h / 2); A.moveTo(w / 2, 0); A.lineTo(w / 2, h); A.stroke(); A.globalAlpha = 1;
         const rot = t * 0.12;
         pts.forEach((p) => {
-          const k = 0.25 + 0.75 * spread; // clusters tighten as training progresses
+          const k = 0.25 + 0.75 * spread;
           const x0 = p.bx + p.jx * 0.55 * (1.2 - k * 0.85) + Math.sin(t * .8 + p.ph) * 0.015;
           const y0 = p.by + p.jy * 0.55 * (1.2 - k * 0.85) + Math.cos(t * .7 + p.ph) * 0.015;
           const x = x0 * Math.cos(rot) - y0 * Math.sin(rot), y = x0 * Math.sin(rot) + y0 * Math.cos(rot);
           A.beginPath(); A.arc(w / 2 + x * w * 0.5, h / 2 + y * h * 0.62, 3, 0, 6.28);
-          A.fillStyle = [col.ac, col.fg, col.line][p.c]; A.globalAlpha = .9; A.fill();
+          A.fillStyle = [col.ac, col.fg, col.warm][p.c]; A.globalAlpha = .88; A.fill();
         });
         A.globalAlpha = 1;
       }
@@ -333,12 +351,14 @@
     idx.addEventListener('pointermove', onMove, { passive: true });
     idx.addEventListener('pointerover', onOver, { passive: true });
     idx.addEventListener('pointerleave', hide);
+    addEventListener('scroll', hide, { passive: true });
     return () => {
       hide();
       if (raf) cancelAnimationFrame(raf);
       idx.removeEventListener('pointermove', onMove);
       idx.removeEventListener('pointerover', onOver);
       idx.removeEventListener('pointerleave', hide);
+      removeEventListener('scroll', hide);
       box.remove();
     };
   }
@@ -417,7 +437,7 @@
       <section class="lab-sec" id="sec-sandbox"><div class="wrap">
         <div class="lab-sec__h"><span>01</span><h2>Live sandbox</h2></div>
         <div class="sandbox">
-          <div class="sandbox__win"><div class="sandbox__bar"><i></i><i></i><i></i><span>${esc(r.id)} · ${esc(r.sandboxType)}</span></div><canvas id="sbCanvas" width="640" height="480" aria-label="${esc(r.title)} interactive sandbox"></canvas></div>
+          <div class="sandbox__win"><div class="sandbox__bar"><span class="sandbox__status"><i class="dot" aria-hidden="true"></i>CLIENT-SIDE · ZERO NETWORK</span><span>${esc(r.id)} · ${esc(r.sandboxType)}</span></div><canvas id="sbCanvas" width="640" height="480" aria-label="${esc(r.title)} interactive sandbox"></canvas></div>
           <div class="sandbox__ctl" id="sbCtl"></div>
           <p class="sandbox__hint">Runs entirely in your browser. No server, no tracking.</p>
         </div>

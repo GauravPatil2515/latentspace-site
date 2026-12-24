@@ -5,30 +5,16 @@
   const { $, $$, esc } = LS;
   const root = document.documentElement;
 
-  /* ---------- ready gate (reveals wait for the loader) ---------- */
+  /* ---------- ready gate ---------- */
   let readyRes; const readyP = new Promise((r) => (readyRes = r));
   LS.ready = readyP;
 
-  /* ---------- loader ---------- */
+  /* ---------- loader (instant — no fake wait) ---------- */
   function loader() {
-    const el = $('#loader'), bar = $('#loaderBar'), pct = $('#loaderPct');
-    let seen = false;
-    try { seen = sessionStorage.getItem('ls-seen') === '1'; } catch (e) {}
-    if (seen || LS.reduced || !el) { el && el.remove(); readyRes(); return; }
-    root.classList.add('is-locked');
-    const DUR = 1900, t0 = performance.now();
-    (function tick(now) {
-      const k = LS.clamp((now - t0) / DUR, 0, 1);
-      const e = 1 - Math.pow(1 - k, 3);
-      bar.style.transform = 'scaleX(' + e + ')';
-      pct.textContent = Math.round(e * 100) + '%';
-      if (k < 1) return requestAnimationFrame(tick);
-      el.classList.add('is-done');
-      root.classList.remove('is-locked');
-      try { sessionStorage.setItem('ls-seen', '1'); } catch (e2) {}
-      setTimeout(() => el.remove(), 1100);
-      readyRes();
-    })(t0);
+    const el = $('#loader');
+    if (el) el.remove();
+    root.classList.remove('is-locked');
+    readyRes();
   }
 
   /* ---------- nav / tab bar / menu ---------- */
