@@ -18,7 +18,7 @@
 
   function head(eyebrow, h1, lede) {
     return `<header class="phead"><div class="wrap">
-      <span class="eyebrow" data-reveal>${eyebrow}</span>
+      ${eyebrow ? `<span class="eyebrow" data-reveal>${eyebrow}</span>` : ''}
       <h1 class="h-display" data-split>${h1}</h1>
       ${lede ? `<p class="lede" data-reveal>${lede}</p>` : ''}
     </div></header>`;
@@ -250,7 +250,7 @@
     const cats = ['ALL'].concat(Array.from(new Set(reels.map((r) => r.category))));
     pageTitle('Archive');
     view.innerHTML = `<div class="page">
-      ${head(pad(reels.length) + ' experiments', 'Every reel, <em class="it">runnable.</em>', 'Filter by kind. Each card opens a full lab: live sandbox, source, write-up and repo.')}
+      ${head('', 'Every reel, runnable.', reels.length + ' experiments. Filter by kind; each card opens a full lab: live sandbox, source, write-up and repo.')}
       <section class="section section--tight"><div class="wrap">
         <div class="filters" role="group" aria-label="Filter by category"><div class="filters__in">${cats.map((c, i) => `<button class="chip${i === 0 ? ' is-on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="subnav__bar"></div></div>
         <div class="cards" id="cards"></div>
@@ -263,13 +263,12 @@
       const list = cat === 'ALL' ? reels : reels.filter((r) => r.category === cat);
       const dots = (d) => d ? `<span class="diff" role="img" aria-label="Difficulty ${d} of 3">${[1, 2, 3].map((n) => `<i${n <= d ? ' class="on"' : ''}></i>`).join('')}</span>` : '';
       grid.innerHTML = list.map((r) => `
-        <a class="card corner-card" href="${reelHref(r)}" data-reveal>
-          <div class="card__thumb"><canvas width="340" height="185" data-type="${esc(r.sandboxType)}"></canvas><span class="card__id">${esc(r.id)}</span></div>
+        <a class="card" href="${reelHref(r)}" data-reveal>
+          <div class="card__thumb"><canvas width="340" height="185" data-type="${esc(r.sandboxType)}"></canvas></div>
           <div class="card__body">
-            <div class="card__meta"><b>${esc(r.keyword)}</b><span>${esc(r.category)}</span></div>
+            <div class="card__meta"><span>${esc(r.category)}</span>${dots(r.difficulty)}</div>
             <h3>${esc(r.title)}</h3>
             <p>${esc(r.shortDesc)}</p>
-            <span class="card__go">Open lab →${dots(r.difficulty)}</span>
           </div>
         </a>`).join('');
       $$('canvas', grid).forEach((c) => LS.thumbs.add(c, c.dataset.type));
@@ -448,7 +447,7 @@
     const sy = LS.data.systems;
     pageTitle('Open source');
     view.innerHTML = `<div class="page">
-      ${head(pad(sy.length) + ' repositories', 'Open-source <em class="it">builds.</em>', 'Bigger projects that grew out of the reels. Each one is a public repository you can read, run and fork.')}
+      ${head('', 'Open-source builds.', sy.length + ' repositories. Bigger projects that grew out of the reels. Each one is a public repository you can read, run and fork.')}
       <section class="section section--tight"><div class="wrap">
         <div class="sys-top">${sy.slice(0, 3).map(sysCard).join('')}</div>
         <div class="sys-list">${sy.slice(3).map((s) => `
@@ -481,7 +480,7 @@
   R.add('/numbers', 'numbers', (view) => {
     pageTitle('Numbers');
     view.innerHTML = `<div class="page">
-      ${head('Numbers', 'Machine learning, in <em class="it">numbers.</em>', 'Parameter counts have grown by six orders of magnitude in 25 years. Drag the timeline, pick a model, and see what its weights cost in memory.')}
+      ${head('', 'Machine learning, in numbers.', 'Parameter counts have grown by six orders of magnitude in 25 years. Drag the timeline, pick a model, and see what its weights cost in memory.')}
       <section class="section section--tight"><div class="wrap">
         <div class="scale">
           <div class="scale__chart corner-card" data-reveal>
