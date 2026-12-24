@@ -298,8 +298,9 @@
       .map(([k, x, y]) => ({ el: box.querySelector(`[data-lbl="${k}"]`), v: new THREE.Vector3(x, y, 0) }))
       .filter((l) => l.el);
 
-    /* ---- sizing: right half on desktop, under the copy on mobile ---- */
+    /* ---- sizing: centered inside framed stage, or right half if full-bleed ---- */
     let W = 0, Hh = 0, wide = true, baseScale = 1, dpr = 1;
+    const framed = box.dataset.framed === '1';
     const SPAN = 12.6; // network width incl. node glow
     function resize() {
       const r = box.getBoundingClientRect();
@@ -310,9 +311,15 @@
       camera.aspect = W / Hh;
       wide = W > 900;
       const fov = camera.fov * Math.PI / 180, visH = 2 * Math.tan(fov / 2) * camera.position.z, visW = visH * camera.aspect;
-      baseScale = wide ? Math.min(0.95, (visW * 0.44) / SPAN) : Math.min(0.9, (visW * 0.96) / SPAN);
-      rig.scale.setScalar(baseScale);
-      rig.position.set(wide ? visW * 0.215 : 0, wide ? 0.05 : -visH * 0.27, 0);
+      if (framed) {
+        baseScale = Math.min(1.06, (visW * 0.88) / SPAN, (visH * 0.78) / 6.2);
+        rig.scale.setScalar(baseScale);
+        rig.position.set(0, 0.08, 0);
+      } else {
+        baseScale = wide ? Math.min(0.95, (visW * 0.44) / SPAN) : Math.min(0.9, (visW * 0.96) / SPAN);
+        rig.scale.setScalar(baseScale);
+        rig.position.set(wide ? visW * 0.215 : 0, wide ? 0.05 : -visH * 0.27, 0);
+      }
       shared.uScale.value = (Hh * dpr) / (2 * Math.tan(fov / 2)) * baseScale;
       dustScale.value = (Hh * dpr) / (2 * Math.tan(fov / 2));
       camera.updateProjectionMatrix();
@@ -326,8 +333,9 @@
     function onMove(e) {
       const r = box.getBoundingClientRect();
       const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
-      pxT = (u - 0.5) * 2; pyT = (v - 0.5) * 2;
-      hotT = wide ? (u > 0.45 ? 1 : 0) : 0;
+      pxT = Math.max(-1, Math.min(1, (u - 0.5) * 2));
+      pyT = Math.max(-1, Math.min(1, (v - 0.5) * 2));
+      hotT = framed ? (u >= 0 && u <= 1 && v >= 0 && v <= 1 ? 1 : 0) : (wide ? (u > 0.45 ? 1 : 0) : 0);
     }
     function onLeave() { pxT = pyT = 0; hotT = 0; }
     function onScroll() { const h = hero.offsetHeight || 1; scroll = Math.min(1, Math.max(0, window.scrollY / (h * 0.8))); }
@@ -380,8 +388,8 @@
       MOON.g.attributes.position.needsUpdate = true; MOON.g.attributes.aFrom.needsUpdate = true;
     }
     function placeLabels() {
-      if (!wide) { labels.forEach((l) => (l.el.style.opacity = '0')); return; }
-      const vis = ss((shared.uBuild.value - 1.1) / 0.6) * (1 - scroll);
+      if (!framed && !wide) { labels.forEach((l) => (l.el.style.opacity = '0')); return; }
+      const vis = ss((shared.uBuild.value - 1.1) / 0.6) * (framed ? 1 : (1 - scroll));
       labels.forEach((l) => {
         tmp.copy(l.v); rig.localToWorld(tmp); tmp.project(camera);
         l.el.style.transform = `translate(${((tmp.x + 1) / 2) * W}px, ${((1 - tmp.y) / 2) * Hh}px) translate(-50%, 0)`;

@@ -50,7 +50,7 @@ code, pre, kbd { font-family: var(--f-mono); }
   font-size: clamp(40px, 7.4vw, 108px);
 }
 .h-section { font-family: var(--f-display); font-weight: 700; letter-spacing: -.03em; line-height: 1.08; font-size: clamp(30px, 4.6vw, 64px); }
-.serif { font-style: normal; font-weight: 600; letter-spacing: -.01em; }
+.serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
 .lede { color: var(--fg-2); font-size: clamp(15px, 1.4vw, 18px); max-width: 60ch; line-height: 1.65; }
 .mono { font-family: var(--f-mono); }
 .dim { color: var(--fg-3); }
@@ -226,6 +226,7 @@ kbd {
 [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--d, 0) * 1ms); }
 [data-reveal].is-in { opacity: 1; transform: none; }
 .split-w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-block: .06em .18em; margin-block: -.06em -.18em; }
+.serif .split-w { padding-inline: .04em .12em; margin-inline: -.04em -.12em; }
 .split-w > span { display: inline-block; transform: translateY(110%); transition: transform 1s var(--ease); transition-delay: calc(var(--i) * 45ms + var(--d, 0) * 1ms); }
 .is-in .split-w > span, .split.is-in .split-w > span { transform: none; }
 .no-motion [data-reveal], .no-motion .split-w > span { opacity: 1; transform: none; transition: none; }

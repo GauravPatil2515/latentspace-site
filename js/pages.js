@@ -33,43 +33,63 @@
     const reels = LS.data.reels, systems = LS.data.systems;
     const TERMS = ["Gradient descent", "Backpropagation", "Overfitting", "Bias–variance", "Regularization", "Embeddings", "Attention", "Autoencoder", "Latent space", "Softmax", "Logistic regression", "Support vectors", "Random forest", "Cross-entropy", "Dropout", "Batch norm", "Transformers", "Bayes' theorem", "Maximum likelihood", "Confidence interval", "Cross-validation", "Feature engineering", "Linear regression", "k-means", "Decision trees", "Neural networks", "Loss function", "Activation function", "PCA", "Normal distribution", "Central limit theorem", "Hyperparameters"];
     const eq = TERMS.map((t) => `<span class="marquee__it">${esc(t)}</span>`).join('');
+    const featured = ['NEURON', 'TRANSFORMER', 'DAY3'].map((k) => reels.find((r) => r.keyword === k)).filter(Boolean);
     pageTitle('');
     view.innerHTML = `
     <div class="page">
       <section class="hero">
-        <div class="hero__bg" id="hero3dBox">
-          <svg class="hero__rings" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <g fill="none" stroke="currentColor" stroke-width="1">
-              <ellipse cx="740" cy="300" rx="150" ry="52" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="260" ry="92" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="380" ry="136" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="520" ry="190" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="690" ry="256" transform="rotate(-14 740 300)"/>
-            </g>
-            <g stroke="currentColor" stroke-width="1"><path d="M0 300H1000M740 0V600" stroke-dasharray="2 7"/></g>
-          </svg>
-          <div class="hcard hcard--loss" aria-hidden="true">
-            <div class="hcard__h"><span>Reconstruction loss</span><b id="hcLossV">0.000</b></div>
-            <canvas id="hcLoss" width="440" height="150"></canvas>
-            <div class="hcard__f"><span>step <i id="hcEp">000</i></span><span>MSE · N=120 · 2-D</span></div>
+        <div class="wrap hero__grid">
+          <div class="hero__copy">
+            <span class="hero__eyebrow" data-reveal><i aria-hidden="true"></i>Companion archive · <b>${pad(reels.length)} runnable labs</b></span>
+            <h1 class="h-display hero__h" data-split>The math under machine learning, <em class="hero__em serif">made to run.</em></h1>
+            <p class="lede hero__sub" data-reveal>Short reels on ML, AI and statistics. Every reel has a live browser sandbox, the derivation behind it, and open-source code you can inspect.</p>
+            <div class="hero__cta" data-reveal>
+              <a class="btn" href="#/archive" data-magnetic>Explore ${reels.length} labs ${ARROW}</a>
+              <a class="btn btn--ghost" href="#/systems">Open source (${pad(systems.length)})</a>
+              <a class="hero__link" href="${IG}" target="_blank" rel="noopener">@laatentspace</a>
+            </div>
+            <div class="hero__quick" data-reveal>
+              <span class="hero__qlbl">Jump to</span>
+              <a class="qpill" href="#/lab/neuron"><b>01</b>Perceptron</a>
+              <a class="qpill" href="#/lab/transformer"><b>02</b>Transformer</a>
+              <a class="qpill" href="#/lab/day3"><b>03</b>Softmax</a>
+              <a class="qpill" href="#/lab/ml"><b>04</b>ML Solvers</a>
+            </div>
           </div>
-          <div class="hcard hcard--lat" aria-hidden="true">
-            <div class="hcard__h"><span>Latent z, 2-D projection</span><b>3 clusters</b></div>
-            <canvas id="hcLat" width="440" height="190"></canvas>
+
+          <div class="hero__stage" data-reveal>
+            <div class="stage__bar">
+              <span class="stage__bar-l"><i aria-hidden="true"></i>AUTOENCODER · 12 → 2 → 12</span>
+              <span class="stage__bar-r"><span class="stage__tag">Three.js</span><span>Live 3D</span></span>
+            </div>
+            <div class="hero__bg" id="hero3dBox" data-framed="1">
+              <svg class="hero__rings" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1">
+                  <ellipse cx="400" cy="250" rx="120" ry="44" transform="rotate(-14 400 250)"/>
+                  <ellipse cx="400" cy="250" rx="220" ry="82" transform="rotate(-14 400 250)"/>
+                  <ellipse cx="400" cy="250" rx="340" ry="128" transform="rotate(-14 400 250)"/>
+                </g>
+                <g stroke="currentColor" stroke-width="1"><path d="M0 250H800M400 0V500" stroke-dasharray="2 7"/></g>
+              </svg>
+              <canvas id="heroThreeCanvas" role="img" aria-label="An autoencoder drawn in particles: layers of nodes narrow to a bottleneck holding the LATENTSPACE star, then widen again, with signals flowing from input to output"></canvas>
+              <span class="hero__lbl" data-lbl="in">input x</span>
+              <span class="hero__lbl hero__lbl--z" data-lbl="z">latent z</span>
+              <span class="hero__lbl" data-lbl="out">output x̂</span>
+            </div>
+            <div class="stage__stats" aria-hidden="true">
+              <div class="hcard">
+                <div class="hcard__h"><span>Reconstruction loss</span><b id="hcLossV">0.000</b></div>
+                <canvas id="hcLoss" width="440" height="120"></canvas>
+                <div class="hcard__f"><span>step <i id="hcEp">000</i></span><span>MSE · N=120 · 2-D</span></div>
+              </div>
+              <div class="hcard">
+                <div class="hcard__h"><span>Latent z, 2-D projection</span><b>3 clusters</b></div>
+                <canvas id="hcLat" width="440" height="120"></canvas>
+                <div class="hcard__f"><span>mint · ivory · plum</span><span>bottleneck</span></div>
+              </div>
+            </div>
           </div>
-          <canvas id="heroThreeCanvas" role="img" aria-label="An autoencoder drawn in particles: layers of nodes narrow to a bottleneck holding the LATENTSPACE star, then widen again, with signals flowing from input to output"></canvas>
-          <span class="hero__lbl" data-lbl="in">input x</span>
-          <span class="hero__lbl hero__lbl--z" data-lbl="z">latent z</span>
-          <span class="hero__lbl" data-lbl="out">output x̂</span>
         </div>
-        <div class="wrap hero__in"><div class="hero__copy">
-          <h1 class="h-display hero__h" data-split>The math under machine learning, <em class="hero__em">made to run.</em></h1>
-          <p class="lede hero__sub" data-reveal>Short reels on machine learning, AI and statistics. This site has the part a reel can’t fit: a live demo, the derivation and the code for each one.</p>
-          <div class="hero__cta" data-reveal>
-            <a class="btn" href="#/archive" data-magnetic>Open the archive ${ARROW}</a>
-            <a class="hero__link" href="${IG}" target="_blank" rel="noopener">Follow @laatentspace</a>
-          </div>
-        </div></div>
       </section>
 
       <div class="marquee" aria-label="Machine learning terms"><div class="marquee__track">${eq}${eq}</div></div>
@@ -80,6 +100,20 @@
         <div class="stat"><div class="stat__n">${systems.length}</div><div class="stat__l"><b>Open-source repos</b>code you can fork</div></div>
         <div class="stat"><div class="stat__n">0</div><div class="stat__l"><b>Sign-ups</b>no account, no tracking</div></div>
       </div></div></section>
+
+      <section class="section"><div class="wrap">
+        ${shead('Featured', 'Three labs to open <span class="serif accent">first.</span>', 'Live browser sandboxes paired with source code and step-by-step derivations.', `<a class="btn btn--ghost btn--sm" href="#/archive" data-magnetic>All ${reels.length} experiments ${ARROW}</a>`)}
+        <div class="featured" id="homeFeatured">${featured.map((r) => `
+          <a class="fcard corner-card" href="${reelHref(r)}" data-reveal>
+            <div class="fcard__thumb"><canvas width="340" height="185" data-type="${esc(r.sandboxType)}"></canvas><span class="card__id">${esc(r.id)}</span></div>
+            <div class="fcard__body">
+              <div class="fcard__meta"><b>${esc(r.keyword)}</b><span>${esc(r.language)}</span></div>
+              <h3>${esc(r.title)}</h3>
+              <p>${esc(r.shortDesc)}</p>
+              <span class="card__go">Launch lab ${ARROW}</span>
+            </div>
+          </a>`).join('')}</div>
+      </div></section>
 
       <section class="section manifest"><div class="wrap">
         <span class="eyebrow" data-reveal>About</span>
@@ -209,9 +243,14 @@
     })();
 
     LS.thumbs.clear();
+    $$('canvas[data-type]', view).forEach((c) => LS.thumbs.add(c, c.dataset.type));
     LS.ui.scan(view);
 
-    return initModelPreview($('#idx'));
+    const stopPreview = initModelPreview($('#idx'));
+    return () => {
+      stopPreview && stopPreview();
+      LS.thumbs.clear();
+    };
   });
 
   const MODEL_GRAPHS = {
