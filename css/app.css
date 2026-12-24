@@ -273,7 +273,7 @@ html.nav-hidden .subnav, html.nav-hidden .filters { top: 0; }
 @media (max-width: 600px) { .pn { grid-template-columns: 1fr; } .pn a + a { border-left: 0; border-top: 1px solid var(--line); } }
 
 /* ================= BLOG PROSE ================= */
-.prose { max-width: 74ch; color: var(--fg-2); font-size: clamp(15px, 1.25vw, 17px); line-height: 1.8; }
+.prose { min-width: 0; max-width: 74ch; color: var(--fg-2); font-size: clamp(15px, 1.25vw, 17px); line-height: 1.8; }
 .prose h1 { font-family: var(--f-display); font-size: clamp(26px, 3.4vw, 42px); letter-spacing: -.03em; line-height: 1.1; color: var(--fg); margin: 0 0 18px; }
 .prose h2 { font-family: var(--f-display); font-size: clamp(20px, 2.4vw, 30px); letter-spacing: -.02em; color: var(--accent); margin: 2.2em 0 .6em; scroll-margin-top: calc(var(--nav-h) + 64px); }
 .prose h3 { font-family: var(--f-display); font-size: 19px; color: var(--fg); margin: 1.6em 0 .4em; }
@@ -285,6 +285,12 @@ html.nav-hidden .subnav, html.nav-hidden .filters { top: 0; }
 .prose li { margin-bottom: .4em; }
 .prose li::marker { color: var(--accent); }
 .prose code { font-size: .84em; background: var(--bg-3); color: var(--accent); padding: .12em .42em; border-radius: 5px; border: 1px solid var(--line); }
+.prose .katex { color: var(--fg); }
+.prose .katex-display { margin: 0 0 1.2em; padding: 18px 16px; background: var(--bg-2); border-block: 1px solid var(--line-strong); overflow-x: auto; overflow-y: hidden; }
+.prose .tex--block { display: block; margin: 0 0 1.2em; padding: 16px 18px; overflow-x: auto; white-space: pre; }
+.prose .legend { margin: -.4em 0 1.6em; font-size: .84em; }
+.prose .legend div { display: flex; justify-content: flex-end; align-items: baseline; gap: 16px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.prose .legend dd { margin: 0; width: 26ch; text-align: right; color: var(--fg-3); }
 .prose pre { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-s); padding: 16px 18px; overflow-x: auto; margin: 0 0 1.3em; }
 .prose pre code { background: none; border: 0; padding: 0; color: var(--fg-2); }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }

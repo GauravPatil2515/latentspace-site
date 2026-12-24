@@ -480,9 +480,22 @@
       return await res.text();
     } catch (e) { return null; }
   }
+  function tex(src, display) {
+    if (window.katex) {
+      try { return window.katex.renderToString(src, { displayMode: display, throwOnError: false }); } catch (e) { /* show the source */ }
+    }
+    return `<code class="tex${display ? ' tex--block' : ''}">${esc(src)}</code>`;
+  }
+  // Math is lifted out before marked runs, so `_` and backslashes survive. Code spans and fences pass through.
+  function parseMd(md) {
+    const math = [];
+    const safe = md.replace(/(```[\s\S]*?```|`[^`\n]*`)|\$\$([\s\S]+?)\$\$|\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (m, code, block, inline) =>
+      code ? code : `@@M${math.push(tex(block || inline, !!block)) - 1}@@`);
+    return window.marked.parse(safe).replace(/@@M(\d+)@@/g, (m, i) => math[i]);
+  }
   function renderMd(md, r) {
     if (md && window.marked) {
-      try { return window.marked.parse(md); } catch (e) { /* fall through */ }
+      try { return parseMd(md); } catch (e) { /* fall through */ }
     }
     return `<h1>${esc(r.title)}</h1><p>${esc(r.shortDesc)}</p>${r.formula ? `<pre><code>${esc(r.formula)}</code></pre>` : ''}<p class="dim">The full write-up could not be loaded.</p>`;
   }

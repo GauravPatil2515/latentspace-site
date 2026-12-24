@@ -6,6 +6,15 @@
 Two virtual chemicals (`U` and `V`) diffuse and react across a ping-pong framebuffer, self-organizing into coral ridges and glowing `#7CFF9B` growth fronts.
 
 ## PDE Equations
-- `∂U/∂t = Dᵤ∇²U − UV² + f(1 − U)`
-- `∂V/∂t = Dᵥ∇²V + UV² − (f + k)V`
-- Classic coral parameters: `f = 0.0545`, `k = 0.0620`.
+$$\frac{\partial U}{\partial t} = D_u \nabla^2 U - UV^2 + f(1 - U)$$
+
+$$\frac{\partial V}{\partial t} = D_v \nabla^2 V + UV^2 - (f + k)V$$
+
+<dl class="legend">
+<div><dt>$U, V$</dt><dd>chemical concentrations</dd></div>
+<div><dt>$D_u, D_v$</dt><dd>diffusion rates</dd></div>
+<div><dt>$f$</dt><dd>feed rate</dd></div>
+<div><dt>$k$</dt><dd>kill rate</dd></div>
+</dl>
+
+Classic coral parameters: $f = 0.0545$, $k = 0.0620$.

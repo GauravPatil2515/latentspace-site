@@ -8,6 +8,12 @@ Subtracting `max(z)` prevents `exp(z)` overflow without changing any probability
 
 $$\text{softmax}(z)_i = \frac{e^{(z_i - \max(z)) / T}}{\sum_j e^{(z_j - \max(z)) / T}}$$
 
+<dl class="legend">
+<div><dt>$z_i$</dt><dd>raw logit of token i</dd></div>
+<div><dt>$T$</dt><dd>temperature</dd></div>
+<div><dt>$\max(z)$</dt><dd>largest logit, for stability</dd></div>
+</dl>
+
 ```python
 import numpy as np
 
