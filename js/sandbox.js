@@ -57,7 +57,7 @@
       let view = '', paused = false, speed = 1, turingSteps = 0;
   const argmax = (a) => a.reduce((b, v, i) => (v > a[b] ? i : b), 0);
   const TF_COORDS = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [95 + (i % 4) * 150, 180 + Math.floor(i / 4) * 120]);
-  const TREE_COLS = ['#7CC9A4', '#B57FBB', '#EDEDEA'];
+  const TREE_COLS = ['#A8CBA6', '#D6AE6C', '#F1EEE4'];
   // deterministic scatter: class follows the drawn splits, every 11th point is noise
   const TREE_POINTS = Array.from({ length: 36 }, (_, i) => {
     const x = 0.05 + ((i * 37) % 36) / 40, y = 0.08 + ((i * 17) % 36) / 42;
@@ -90,14 +90,14 @@
         if (!activeModalExp || !modalCanvas) return;
         const canvas = modalCanvas, ctx = canvas.getContext('2d');
         const w = canvas.width, h = canvas.height, t = modalT, type = activeModalExp.sandboxType;
-        ctx.fillStyle = '#0A0D0C'; ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = 'rgba(78,90,85, 0.14)'; ctx.lineWidth = 1;
+        ctx.fillStyle = '#0A1B15'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(77,106,92, 0.14)'; ctx.lineWidth = 1;
         for (let x = 40; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
         for (let y = 40; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
         if (type === 'lilies') {
           const cx = w * 0.5, cy = h * 0.46;
-          ctx.strokeStyle = '#7CC9A4'; ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#A8CBA6'; ctx.lineWidth = 2.5;
           [-85, 0, 92].forEach((ox, idx) => {
             const sway = Math.sin(t * 1.4 + idx) * 14;
             ctx.beginPath(); ctx.moveTo(cx + ox * 0.35, h - 24);
@@ -111,7 +111,7 @@
                 const u = s / 31, rad = u * (idx === 1 ? 82 : 64), sp = Math.sin(u * Math.PI) * 16;
                 const px = bx + Math.cos(ang) * rad + Math.cos(ang + 1.57) * Math.sin(s * 1.9) * sp;
                 const py = by + Math.sin(ang) * rad * 0.78 + Math.sin(ang + 1.57) * Math.sin(s * 1.9) * sp;
-                ctx.fillStyle = u > 0.65 ? '#EDEDEA' : u > 0.25 ? '#B57FBB' : '#7CC9A4';
+                ctx.fillStyle = u > 0.65 ? '#F1EEE4' : u > 0.25 ? '#D6AE6C' : '#A8CBA6';
                 if (sandboxState.liliesAscii) ctx.fillText(ramp[Math.floor(u * 8)], px, py);
                 else ctx.fillRect(px, py, 2.6, 2.6);
               }
@@ -124,13 +124,13 @@
           for (let y = 26; y < h - 38; y += 12) for (let x = w * 0.36; x < w * 0.64; x += 10) {
             const v = 0.5 + 0.5 * Math.sin(x * 0.15 + Math.cos((y - t * 95) * 0.05) * 2.2);
             const mist = Math.exp(-Math.pow((y - (h - 76)) / 58, 2)), lum = Math.min(1, v * 0.72 + mist * 0.65);
-            ctx.fillStyle = mist > 0.42 ? '#7CC9A4' : lum > 0.68 ? '#EDEDEA' : '#68AB8A';
+            ctx.fillStyle = mist > 0.42 ? '#A8CBA6' : lum > 0.68 ? '#F1EEE4' : '#7FA888';
             if (sandboxState.fallsAscii) ctx.fillText(ramp[Math.floor(lum * 9)], x, y);
             else ctx.fillRect(x, y - 9, 9, 11);
           }
           ctx.fillStyle = '#2B2520'; ctx.fillRect(142, 265, 16, 130);
           const sway = Math.sin(t * 1.4) * 14 * sandboxState.fallsWind;
-          [[150 + sway, 225, 52, '#EDEDEA'], [115 + sway * 0.8, 250, 38, '#C9CEC9'], [185 + sway * 0.85, 254, 40, '#DDE1DD']].forEach(([cx, cy, r, col]) => {
+          [[150 + sway, 225, 52, '#F1EEE4'], [115 + sway * 0.8, 250, 38, '#C9CEC9'], [185 + sway * 0.85, 254, 40, '#DDE1DD']].forEach(([cx, cy, r, col]) => {
             ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
           });
           ctx.fillStyle = '#B4E6CF';
@@ -140,14 +140,14 @@
           const { rdW, rdH, rdU, rdV } = sandboxState, cw = w / rdW, ch = h / rdH;
           for (let y = 0; y < rdH; y++) for (let x = 0; x < rdW; x++) {
             const i = y * rdW + x, u = rdU[i], v = rdV[i], front = u * v * v;
-            if (view === 'field') { if (v < 0.01) continue; ctx.fillStyle = `rgba(124,201,164,${Math.min(1, v * 2.6).toFixed(2)})`; }
-            else if (v > 0.22) ctx.fillStyle = '#EDEDEA';
-            else if (front > 0.014) ctx.fillStyle = '#7CC9A4';
+            if (view === 'field') { if (v < 0.01) continue; ctx.fillStyle = `rgba(168,203,166,${Math.min(1, v * 2.6).toFixed(2)})`; }
+            else if (v > 0.22) ctx.fillStyle = '#F1EEE4';
+            else if (front > 0.014) ctx.fillStyle = '#A8CBA6';
             else if (v > 0.08) ctx.fillStyle = '#243429';
             else continue;
             ctx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
           }
-          ctx.font = '600 13px "IBM Plex Mono", monospace'; ctx.fillStyle = '#7CC9A4';
+          ctx.font = '600 13px "IBM Plex Mono", monospace'; ctx.fillStyle = '#A8CBA6';
           ctx.fillText('CLICK OR DRAG TO SEED MORPHOGEN V', 18, h - 18);
         } else if (type === 'neuron') {
           const padX = 120, padY = 40, cell = 80, grid = sandboxState.digitGrid;
@@ -155,34 +155,34 @@
           ctx.textAlign = 'center';
           for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
             const i = r * 5 + c, active = grid[i] === 1, x = padX + c * cell, y = padY + r * cell;
-            let fill = active ? '#7CC9A4' : '#1A1F1D', label = active ? '1.0' : '0.0';
+            let fill = active ? '#A8CBA6' : '#142D24', label = active ? '1.0' : '0.0';
             if (view === 'contrib') {
               const k = (grid[i] ? 1 : -0.35) * (tpl[i] ? 1 : -0.35) * 0.65;
               const a = (0.18 + Math.min(1, Math.abs(k) / 0.65) * 0.72).toFixed(2);
-              fill = k >= 0 ? `rgba(124,201,164,${a})` : `rgba(181,127,187,${a})`;
+              fill = k >= 0 ? `rgba(168,203,166,${a})` : `rgba(214,174,108,${a})`;
               label = (k >= 0 ? '+' : '') + k.toFixed(2);
             }
             ctx.fillStyle = fill; ctx.fillRect(x + 2, y + 2, cell - 4, cell - 4);
-            ctx.strokeStyle = active ? '#B4E6CF' : '#4E5A55'; ctx.lineWidth = active ? 2.5 : 1.5; ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4);
-            ctx.fillStyle = view === 'contrib' ? '#EDEDEA' : active ? '#0A0D0C' : '#98A19D';
+            ctx.strokeStyle = active ? '#B4E6CF' : '#4D6A5C'; ctx.lineWidth = active ? 2.5 : 1.5; ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4);
+            ctx.fillStyle = view === 'contrib' ? '#F1EEE4' : active ? '#0A1B15' : '#B5C0B4';
             ctx.font = '600 15px "Spline Sans Mono", monospace'; ctx.fillText(label, x + cell / 2, y + cell / 2 + 5);
           }
           ctx.textAlign = 'left';
         } else if (type === 'ml4') {
           const names = ['01 LINEAR REGRESSION', '02 K-MEANS CLUSTERING', '03 SVM MAX-MARGIN', '04 DECISION TREE'];
           const idx = sandboxState.mlAlgoIdx;
-          ctx.font = '700 14px "IBM Plex Mono", monospace'; ctx.fillStyle = '#7CC9A4'; ctx.textAlign = 'left'; ctx.fillText(names[idx], 28, 38);
-          const px = 48, py = 62, pw = w - 96, ph = h - 104; ctx.strokeStyle = 'rgba(78,90,85,0.6)'; ctx.strokeRect(px, py, pw, ph);
+          ctx.font = '700 14px "IBM Plex Mono", monospace'; ctx.fillStyle = '#A8CBA6'; ctx.textAlign = 'left'; ctx.fillText(names[idx], 28, 38);
+          const px = 48, py = 62, pw = w - 96, ph = h - 104; ctx.strokeStyle = 'rgba(77,106,92,0.6)'; ctx.strokeRect(px, py, pw, ph);
           if (idx === 0) {
             const prog = 0.5 + 0.5 * Math.sin(t * 0.9), yL = py + ph - 50 - (1 - prog) * 140, yR = py + 55 + (1 - prog) * 120;
-            ctx.strokeStyle = '#7CC9A4'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px + 20, yL); ctx.lineTo(px + pw - 20, yR); ctx.stroke();
+            ctx.strokeStyle = '#A8CBA6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px + 20, yL); ctx.lineTo(px + pw - 20, yR); ctx.stroke();
             for (let i = 0; i < 18; i++) {
               const u = i / 17, x = px + 36 + u * (pw - 72), y = (py + ph - 55) - u * (ph - 115) + Math.sin(i * 4.3) * 26, lineY = yL + u * (yR - yL);
               ctx.strokeStyle = 'rgba(158,111,163,0.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, lineY); ctx.stroke();
-              ctx.fillStyle = '#EDEDEA'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#F1EEE4'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
             }
           } else if (idx === 1) {
-            const centers = [[px + 130, py + 115], [px + 410, py + 120], [px + 275, py + 285]], cols = ['#7CC9A4', '#C3A0C7', '#8FB3A5'];
+            const centers = [[px + 130, py + 115], [px + 410, py + 120], [px + 275, py + 285]], cols = ['#A8CBA6', '#E3C694', '#8FB6C9'];
             centers.forEach(([cx, cy], k) => {
               const ox = Math.sin(t + k * 2) * 12, oy = Math.cos(t + k * 2) * 10;
               for (let i = 0; i < 12; i++) {
@@ -190,23 +190,23 @@
                 ctx.strokeStyle = cols[k] + '44'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(cx + ox, cy + oy); ctx.stroke();
                 ctx.fillStyle = cols[k]; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
               }
-              ctx.strokeStyle = '#EDEDEA'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + ox, cy + oy, 11, 0, Math.PI * 2); ctx.stroke();
+              ctx.strokeStyle = '#F1EEE4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + ox, cy + oy, 11, 0, Math.PI * 2); ctx.stroke();
             });
           } else if (idx === 2) {
             ctx.fillStyle = 'rgba(107,163,139,0.10)'; ctx.beginPath();
             ctx.moveTo(px + 30, py + ph - 90); ctx.lineTo(px + pw - 90, py + 10); ctx.lineTo(px + pw - 10, py + 85); ctx.lineTo(px + 110, py + ph - 10);
             ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = '#EDEDEA'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px + 70, py + ph - 50); ctx.lineTo(px + pw - 50, py + 45); ctx.stroke();
+            ctx.strokeStyle = '#F1EEE4'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px + 70, py + ph - 50); ctx.lineTo(px + pw - 50, py + 45); ctx.stroke();
             for (let i = 0; i < 12; i++) {
-              ctx.fillStyle = '#7CC9A4'; ctx.beginPath(); ctx.arc(px + 80 + i * 28, py + 55 + ((i * 29) % 120), 5.5, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#B57FBB'; ctx.beginPath(); ctx.arc(px + 190 + i * 28, py + 215 + ((i * 23) % 115), 5.5, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#A8CBA6'; ctx.beginPath(); ctx.arc(px + 80 + i * 28, py + 55 + ((i * 29) % 120), 5.5, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#D6AE6C'; ctx.beginPath(); ctx.arc(px + 190 + i * 28, py + 215 + ((i * 23) % 115), 5.5, 0, Math.PI * 2); ctx.fill();
             }
           } else {
             const xCut = px + pw * 0.46, yCut = py + ph * 0.50;
             ctx.fillStyle = 'rgba(107,163,139,0.08)'; ctx.fillRect(px, py, xCut - px, ph);
             ctx.fillStyle = 'rgba(158,111,163,0.08)'; ctx.fillRect(xCut, yCut, px + pw - xCut, py + ph - yCut);
             ctx.fillStyle = 'rgba(232,164,66,0.08)'; ctx.fillRect(xCut, py, px + pw - xCut, yCut - py);
-            ctx.strokeStyle = '#EDEDEA'; ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#F1EEE4'; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.moveTo(xCut, py); ctx.lineTo(xCut, py + ph); ctx.moveTo(xCut, yCut); ctx.lineTo(px + pw, yCut); ctx.stroke();
             TREE_POINTS.forEach(([ux, uy, c]) => { ctx.fillStyle = TREE_COLS[c]; ctx.beginPath(); ctx.arc(px + ux * pw, py + uy * ph, 5, 0, Math.PI * 2); ctx.fill(); });
           }
@@ -217,9 +217,9 @@
           for (let i = 0; i < coords.length - 1; i++) { ctx.beginPath(); ctx.moveTo(coords[i][0], coords[i][1]); ctx.lineTo(coords[i + 1][0], coords[i + 1][1]); ctx.stroke(); }
           TRANSFORMER_NODES.forEach((n, idx) => {
             const [cx, cy] = coords[idx], isAct = idx === step;
-            ctx.fillStyle = isAct ? '#7CC9A4' : '#1A1F1D'; ctx.strokeStyle = isAct ? '#B4E6CF' : '#4E5A55'; ctx.lineWidth = isAct ? 2.2 : 1.4;
+            ctx.fillStyle = isAct ? '#A8CBA6' : '#142D24'; ctx.strokeStyle = isAct ? '#B4E6CF' : '#4D6A5C'; ctx.lineWidth = isAct ? 2.2 : 1.4;
             ctx.fillRect(cx - 56, cy - 26, 112, 52); ctx.strokeRect(cx - 56, cy - 26, 112, 52);
-            ctx.fillStyle = isAct ? '#0A0D0C' : '#EDEDEA'; ctx.font = '600 12px "Spline Sans Mono", monospace'; ctx.textAlign = 'center';
+            ctx.fillStyle = isAct ? '#0A1B15' : '#F1EEE4'; ctx.font = '600 12px "Spline Sans Mono", monospace'; ctx.textAlign = 'center';
             ctx.fillText(n.name, cx, cy + 4);
           });
           ctx.textAlign = 'left';
@@ -230,25 +230,25 @@
             const a = (i / 240) * Math.PI * 2 + t * 0.5;
             const r = 135 + (i % 3) * 14, rx = Math.cos(a) * r, rz = Math.sin(a) * r;
             const py = cy + rz * 0.28 + Math.sin(a * 2 + t * 0.3) * 6;
-            ctx.fillStyle = rz > 0 ? '#7CC9A4' : '#4E5A55';
+            ctx.fillStyle = rz > 0 ? '#A8CBA6' : '#4D6A5C';
             ctx.fillText(ramp[rz > 0 ? 7 : 3], cx + rx, py);
           }
           for (let y = -68; y <= 68; y += 10) {
             const hw = Math.sqrt(Math.max(0, 68 * 68 - y * y));
             for (let x = -hw; x <= hw; x += 10) {
               const lum = Math.max(0.15, Math.min(1, 0.55 + (x * Math.cos(t * 0.8) - y * 0.3) / 110));
-              ctx.fillStyle = lum > 0.72 ? '#EDEDEA' : '#B4E6CF';
+              ctx.fillStyle = lum > 0.72 ? '#F1EEE4' : '#B4E6CF';
               ctx.fillText(ramp[Math.floor(lum * 8)], cx + x, cy + y);
             }
           }
-          ctx.textAlign = 'left'; ctx.fillStyle = '#7CC9A4'; ctx.font = '700 12px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'left'; ctx.fillStyle = '#A8CBA6'; ctx.font = '700 12px "IBM Plex Mono", monospace';
           ctx.fillText('ORBITAL ASCII PROJECTION', 26, h - 22);
         } else if (type === 'shuffle') {
-          const cols = ['#7CC9A4', '#EDEDEA', '#B57FBB', '#C3A0C7', '#8FB3A5'];
+          const cols = ['#A8CBA6', '#F1EEE4', '#D6AE6C', '#E3C694', '#8FB6C9'];
           const names = ['Daft Punk', 'Fred again', 'Nujabes', 'Bonobo', 'Bicep'];
           ctx.textAlign = 'left'; ctx.font = '700 13px "IBM Plex Mono", monospace';
-          ctx.fillStyle = '#B57FBB'; ctx.fillText('01 // PURE FISHER-YATES (STREAKS FEEL BROKEN)', 36, 72);
-          ctx.fillStyle = '#7CC9A4'; ctx.fillText('02 // BALANCED DITHERING (SPOTIFY ALGORITHM)', 36, 224);
+          ctx.fillStyle = '#D6AE6C'; ctx.fillText('01 // PURE FISHER-YATES (STREAKS FEEL BROKEN)', 36, 72);
+          ctx.fillStyle = '#A8CBA6'; ctx.fillText('02 // BALANCED DITHERING (SPOTIFY ALGORITHM)', 36, 224);
           for (let i = 0; i < 15; i++) {
             const rawIdx = i >= 4 && i <= 6 ? 2 : (i * 3 + sandboxState.shuffleSeed) % 5;
             ctx.fillStyle = cols[rawIdx];
@@ -259,7 +259,7 @@
           }
           cols.forEach((c, idx) => {
             ctx.fillStyle = c; ctx.beginPath(); ctx.arc(44 + idx * 118, 376, 6, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#B4B9B6'; ctx.font = '500 11px "IBM Plex Mono", monospace';
+            ctx.fillStyle = '#B5C0B4'; ctx.font = '500 11px "IBM Plex Mono", monospace';
             ctx.fillText(names[idx], 58 + idx * 118, 380);
           });
         } else if (type === 'jelly') {
@@ -268,7 +268,7 @@
           for (let row = 0; row < 6; row++) {
             const r = (92 - row * 12) * pulse;
             for (let a = -Math.PI; a <= 0; a += 0.09) {
-              ctx.fillStyle = row < 2 ? '#EDEDEA' : '#7CC9A4';
+              ctx.fillStyle = row < 2 ? '#F1EEE4' : '#A8CBA6';
               ctx.fillText(row === 0 ? '@' : '#', cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.68);
             }
           }
@@ -276,7 +276,7 @@
             const ax = cx + (s - 3.5) * 20;
             for (let dy = 8; dy < 200; dy += 12) {
               const sx = Math.sin(dy * 0.08 - t * 3.2 + s * 0.8) * (8 + dy * 0.1);
-              ctx.fillStyle = dy < 100 ? '#B4E6CF' : '#68AB8A';
+              ctx.fillStyle = dy < 100 ? '#B4E6CF' : '#7FA888';
               ctx.fillText(dy < 90 ? '*' : ':', ax + sx, cy + dy);
             }
           }
@@ -285,15 +285,15 @@
           const words = ['dark', 'silent', 'clear', 'cold', 'loud'], raw = [4.2, 2.9, 1.4, 0.8, -0.5];
           const maxR = Math.max(...raw), exps = raw.map((z) => Math.exp((z - maxR) / temp));
           const sum = exps.reduce((a, b) => a + b, 0), probs = exps.map((e) => e / sum);
-          ctx.textAlign = 'left'; ctx.font = '700 13px "IBM Plex Mono", monospace'; ctx.fillStyle = '#7CC9A4';
+          ctx.textAlign = 'left'; ctx.font = '700 13px "IBM Plex Mono", monospace'; ctx.fillStyle = '#A8CBA6';
           ctx.fillText(`PROMPT: "THE SKY AT NIGHT IS ___"  |  T = ${temp.toFixed(1)}`, 36, 56);
           probs.forEach((p, idx) => {
             const y = 96 + idx * 62;
-            ctx.fillStyle = '#EDEDEA'; ctx.font = '600 14px "IBM Plex Mono", monospace';
+            ctx.fillStyle = '#F1EEE4'; ctx.font = '600 14px "IBM Plex Mono", monospace';
             ctx.fillText(`${words[idx].padEnd(7)} (z=${raw[idx].toFixed(1)})`, 36, y + 20);
-            ctx.fillStyle = '#1A1F1D'; ctx.fillRect(210, y + 4, 320, 22);
-            ctx.fillStyle = idx === 0 ? '#7CC9A4' : '#4E5A55'; ctx.fillRect(210, y + 4, Math.max(6, p * 320), 22);
-            ctx.fillStyle = '#B4B9B6'; ctx.fillText(`${(p * 100).toFixed(1)}%`, 542, y + 20);
+            ctx.fillStyle = '#142D24'; ctx.fillRect(210, y + 4, 320, 22);
+            ctx.fillStyle = idx === 0 ? '#A8CBA6' : '#4D6A5C'; ctx.fillRect(210, y + 4, Math.max(6, p * 320), 22);
+            ctx.fillStyle = '#B5C0B4'; ctx.fillText(`${(p * 100).toFixed(1)}%`, 542, y + 20);
           });
         }
       }

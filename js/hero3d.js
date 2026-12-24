@@ -6,7 +6,7 @@
   const LS = (window.LS = window.LS || {});
 
   const PALS = {
-    dark:  { outer: '#5C9A82', mid: '#86D0B2', inner: '#D2F6E6', star: '#EDEDEA', sig: '#E4FFF2', edge: 0.10, dust: 0.38, add: true,  bg: '#070908' },
+    dark:  { outer: '#7FA888', mid: '#A8CBA6', inner: '#D2F6E6', star: '#F1EEE4', sig: '#E4FFF2', edge: 0.10, dust: 0.38, add: true,  bg: '#070908' },
     light: { outer: '#2F6F5A', mid: '#1F7A5C', inner: '#0C4A38', star: '#16201C', sig: '#0C4A38', edge: 0.12, dust: 0.35, add: false, bg: '#ECEBE3' }
   };
   const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
