@@ -42,9 +42,10 @@
         const hide = y > 140 && dy > 0 && !$('#menu').classList.contains('is-open');
         nv.classList.toggle('is-hidden', hide);
         tb.classList.toggle('is-hidden', hide);
+        document.documentElement.classList.toggle('nav-hidden', hide);
         lastY = y;
       }
-      if (y < 40) { nv.classList.remove('is-hidden'); tb.classList.remove('is-hidden'); }
+      if (y < 40) { nv.classList.remove('is-hidden'); tb.classList.remove('is-hidden'); document.documentElement.classList.remove('nav-hidden'); }
       ticking = false;
     }
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -73,6 +74,7 @@
       $$('a', links).forEach((a) => a.classList.toggle('is-active', a.dataset.route === name));
       $$('a', tb).forEach((a) => a.classList.toggle('is-active', (a.dataset.route || 'home') === (name || 'home')));
       nv.classList.remove('is-hidden'); tb.classList.remove('is-hidden');
+      document.documentElement.classList.remove('nav-hidden');
       movePill(active());
       closeMenu();
     }
@@ -210,8 +212,7 @@
       const max = document.documentElement.scrollHeight - innerHeight;
       const k = max > 0 ? LS.clamp(scrollY / max, 0, 1) : 0;
       updScrub();
-      const sb = $('.subnav__bar');
-      if (sb) sb.style.setProperty('--p', k.toFixed(4));
+      $$('.subnav__bar').forEach((sb) => sb.style.setProperty('--p', k.toFixed(4)));
     }
     let tk = false;
     addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(() => { upd(); tk = false; }); } }, { passive: true });

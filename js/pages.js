@@ -355,7 +355,7 @@
     view.innerHTML = `<div class="page">
       ${head(pad(reels.length) + ' experiments', 'Every reel, runnable.', 'Filter by kind. Each card opens a full lab: live sandbox, source, write-up and repo.')}
       <section class="section section--tight"><div class="wrap">
-        <div class="filters" role="group" aria-label="Filter by category">${cats.map((c, i) => `<button class="chip${i === 0 ? ' is-on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+        <div class="filters" role="group" aria-label="Filter by category"><div class="filters__in">${cats.map((c, i) => `<button class="chip${i === 0 ? ' is-on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="subnav__bar"></div></div>
         <div class="cards" id="cards"></div>
       </div></section>
       
