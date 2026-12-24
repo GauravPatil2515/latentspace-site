@@ -71,7 +71,7 @@
       document.documentElement.setAttribute('data-theme', t);
       try { localStorage.setItem('ls-theme', t); } catch (e) {}
       const m = document.querySelector('meta[name=theme-color]');
-      if (m) m.content = t === 'light' ? '#F5F3EC' : '#0E231C';
+      if (m) m.content = t === 'light' ? '#ECEBE3' : '#070908';
       window.dispatchEvent(new CustomEvent('ls:theme', { detail: t }));
     },
     toggle(origin) {

@@ -1,7 +1,6 @@
 [
   {
     "id": "EXP_001",
-    "difficulty": 2,
     "keyword": "PLANET",
     "aliases": ["COSMOS", "GALAXY", "ASTRO"],
     "category": "CODE-ART",
@@ -20,7 +19,6 @@
   },
   {
     "id": "EXP_002",
-    "difficulty": 1,
     "keyword": "SHUFFLE",
     "aliases": ["SPOTIFY", "RANDOM", "DITHER"],
     "category": "RESEARCH BREAKDOWN",
@@ -39,7 +37,6 @@
   },
   {
     "id": "EXP_003",
-    "difficulty": 1,
     "keyword": "JELLY",
     "aliases": ["JELLYFISH", "BIOLUMINESCENCE"],
     "category": "CODE-ART",
@@ -58,7 +55,6 @@
   },
   {
     "id": "EXP_004",
-    "difficulty": 1,
     "keyword": "DAY3",
     "aliases": ["SOFTMAX", "TEMPERATURE"],
     "category": "RESEARCH BREAKDOWN",
@@ -77,7 +73,6 @@
   },
   {
     "id": "EXP_005",
-    "difficulty": 3,
     "keyword": "FLOWER",
     "aliases": ["LILIES", "WEBGL"],
     "category": "CODE-ART",
@@ -96,7 +91,6 @@
   },
   {
     "id": "EXP_006",
-    "difficulty": 2,
     "keyword": "NEURON",
     "aliases": ["DAY1", "DAY2", "100", "PERCEPTRON", "RELU"],
     "category": "RESEARCH BREAKDOWN",
@@ -115,7 +109,6 @@
   },
   {
     "id": "EXP_007",
-    "difficulty": 3,
     "keyword": "TURING",
     "aliases": ["REACTION", "DIFFUSION", "GLSL"],
     "category": "CODE-ART",
@@ -134,7 +127,6 @@
   },
   {
     "id": "EXP_008",
-    "difficulty": 2,
     "keyword": "FALLS",
     "aliases": ["WATERFALL", "ASCII"],
     "category": "CODE-ART",
@@ -153,9 +145,8 @@
   },
   {
     "id": "EXP_009",
-    "difficulty": 2,
     "keyword": "ML",
-    "aliases": ["REGRESSION", "KMEANS", "SVM", "TREE"],
+    "aliases": ["REGRESSION", "KMEANS", "SVM"],
     "category": "RESEARCH BREAKDOWN",
     "title": "4 Basic ML Algorithms — Live Solvers",
     "shortDesc": "Linear Regression (MSE Trap), K-Means Voronoi Clustering, Max-Margin SVM, and Gini Decision Trees computed live from first principles.",
@@ -172,7 +163,6 @@
   },
   {
     "id": "EXP_010",
-    "difficulty": 3,
     "keyword": "TRANSFORMER",
     "aliases": ["ATTENTION", "LLM"],
     "category": "AI DISCOVERY",
