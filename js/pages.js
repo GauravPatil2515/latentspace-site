@@ -89,12 +89,12 @@
       <section class="section"><div class="wrap">
         ${shead('Foundations', 'Basic models. One <em class="it">line</em> each.', 'The core algorithms that built modern ML — why they were invented and why they still matter.', `<a class="btn btn--ghost btn--sm" href="#/numbers" data-magnetic>ML in numbers ${ARROW}</a>`)}
         <div class="idx" id="idx">${[
-          { id: 'linreg', tag: 'OLS', name: 'Linear Regression', swap: 'ŷ = wᵀx + b', era: '1805 · REGRESSION', quote: 'Born to track asteroids in 1805; still the baseline every forecasting model has to beat.', href: '#/lab/ml' },
+          { id: 'linreg', tag: 'OLS', name: 'Linear Regression', swap: 'ŷ = wᵀx + b', era: '1805 · REGRESSION', quote: 'Born to track asteroids in 1805; still the baseline every forecasting model has to beat.', href: '#/lab/regression' },
           { id: 'logreg', tag: 'SIGMOID', name: 'Logistic Regression', swap: 'P(y=1|x) = σ(wᵀx + b)', era: '1958 · CLASSIFICATION', quote: 'Bends a straight line into a calibrated probability — the workhorse of medicine, credit, and ranking.', href: '#/lab/ml' },
           { id: 'knn', tag: 'k-NN', name: 'k-Nearest Neighbors', swap: 'ŷ = mode({ yᵢ : xᵢ ∈ Nₖ(x) })', era: '1951 · NON-PARAMETRIC', quote: 'No training loop at all: it remembers the dataset and lets your closest neighbors cast the vote.', href: '#/lab/ml' },
-          { id: 'tree', tag: 'TREE', name: 'Decision Trees', swap: 'IG = H(S) − Σ (|Sᵥ|/|S|)·H(Sᵥ)', era: '1963 · TABULAR', quote: 'Turns messy tables into human-readable if-else rules — the root of every gradient-boosted champion.', href: '#/lab/ml' },
-          { id: 'kmeans', tag: 'k-MEANS', name: 'k-Means Clustering', swap: 'min Σₖ Σₓ∈Cₖ ‖x − μₖ‖²', era: '1957 · UNSUPERVISED', quote: 'Conceived at Bell Labs to quantize signals; still the fastest way to find structure without labels.', href: '#/lab/ml' },
-          { id: 'svm', tag: 'SVM', name: 'Support Vector Machine', swap: 'min ½‖w‖²  s.t.  yᵢ(wᵀxᵢ + b) ≥ 1', era: '1995 · MARGIN', quote: 'Doesn’t just separate classes — it carves the widest possible street between them.', href: '#/numbers' },
+          { id: 'tree', tag: 'TREE', name: 'Decision Trees', swap: 'IG = H(S) − Σ (|Sᵥ|/|S|)·H(Sᵥ)', era: '1963 · TABULAR', quote: 'Turns messy tables into human-readable if-else rules — the root of every gradient-boosted champion.', href: '#/lab/tree' },
+          { id: 'kmeans', tag: 'k-MEANS', name: 'k-Means Clustering', swap: 'min Σₖ Σₓ∈Cₖ ‖x − μₖ‖²', era: '1957 · UNSUPERVISED', quote: 'Conceived at Bell Labs to quantize signals; still the fastest way to find structure without labels.', href: '#/lab/kmeans' },
+          { id: 'svm', tag: 'SVM', name: 'Support Vector Machine', swap: 'min ½‖w‖²  s.t.  yᵢ(wᵀxᵢ + b) ≥ 1', era: '1995 · MARGIN', quote: 'Doesn’t just separate classes — it carves the widest possible street between them.', href: '#/lab/svm' },
           { id: 'mlp', tag: 'MLP', name: 'Perceptron & MLP', swap: 'ŷ = φ(W₂·σ(W₁x + b₁) + b₂)', era: '1958 · NEURAL NETS', quote: 'Wired in 1958 to recognize shapes; stack it with backprop and it becomes a universal approximator.', href: '#/lab/neuron' },
           { id: 'attn', tag: 'ATTN', name: 'Transformer', swap: 'Attention(Q,K,V) = softmax(QKᵀ / √dₖ)V', era: '2017 · ATTENTION', quote: 'Replaced recurrence with parallel self-attention — letting every token read every other token at once.', href: '#/lab/transformer' },
         ].map((m, i) => `
@@ -329,15 +329,15 @@
     function hide() { on = false; box.classList.remove('is-on'); }
 
     const onMove = (e) => { const r = e.target.closest('.idx__row'); if (r) show(r, e); };
-    const onOver = (e) => { const r = e.target.closest('.idx__row'); if (r) show(r, e); };
     idx.addEventListener('pointermove', onMove, { passive: true });
-    idx.addEventListener('pointerover', onOver, { passive: true });
     idx.addEventListener('pointerleave', hide);
+    // Only real pointer movement reopens it, so scrolling never leaves a stale card behind.
+    addEventListener('scroll', hide, { passive: true });
     return () => {
+      removeEventListener('scroll', hide);
       hide();
       if (raf) cancelAnimationFrame(raf);
       idx.removeEventListener('pointermove', onMove);
-      idx.removeEventListener('pointerover', onOver);
       idx.removeEventListener('pointerleave', hide);
       box.remove();
     };
@@ -364,6 +364,7 @@
     function draw(cat) {
       LS.thumbs.clear();
       const list = cat === 'ALL' ? reels : reels.filter((r) => r.category === cat);
+      const dots = (d) => d ? `<span class="diff" role="img" aria-label="Difficulty ${d} of 3">${[1, 2, 3].map((n) => `<i${n <= d ? ' class="on"' : ''}></i>`).join('')}</span>` : '';
       grid.innerHTML = list.map((r) => `
         <a class="card corner-card" href="${reelHref(r)}" data-reveal>
           <div class="card__thumb"><canvas width="340" height="185" data-type="${esc(r.sandboxType)}"></canvas><span class="card__id">${esc(r.id)}</span></div>
@@ -371,7 +372,7 @@
             <div class="card__meta"><b>${esc(r.keyword)}</b><span>${esc(r.category)}</span></div>
             <h3>${esc(r.title)}</h3>
             <p>${esc(r.shortDesc)}</p>
-            <span class="card__go"><span class="swap"><span>Open lab</span><span>Run it →</span></span></span>
+            <span class="card__go">Open lab →${dots(r.difficulty)}</span>
           </div>
         </a>`).join('');
       $$('canvas', grid).forEach((c) => LS.thumbs.add(c, c.dataset.type));
@@ -555,14 +556,14 @@
 
   /* ================= NUMBERS ================= */
   const MODELS = [
-    { n: 'LeNet-5', y: 1998, p: 6e4, note: 'Handwritten digits on a bank-cheque budget. The ancestor of every conv-net.' },
-    { n: 'AlexNet', y: 2012, p: 6e7, note: 'Two GPUs, 60M parameters, and the ImageNet moment.' },
-    { n: 'ResNet-50', y: 2015, p: 2.56e7, note: 'Skip connections made depth trainable. Smaller than AlexNet, far stronger.' },
-    { n: 'Transformer', y: 2017, p: 6.5e7, note: '“Attention is all you need” — the base model, 65M parameters.' },
-    { n: 'BERT-base', y: 2018, p: 1.1e8, note: 'Bidirectional pre-training became the default for language understanding.' },
-    { n: 'GPT-2', y: 2019, p: 1.5e9, note: '1.5B parameters. Judged too dangerous to release at first.' },
-    { n: 'GPT-3', y: 2020, p: 1.75e11, note: '175B parameters: the first scale that made few-shot prompting work.' },
-    { n: 'Llama 2 70B', y: 2023, p: 7e10, note: 'Open weights at 70B. Within reach of one multi-GPU box once quantised.' }
+    { n: 'LeNet-5', at: [10, -12, 'start'], y: 1998, p: 6e4, note: 'Handwritten digits on a bank-cheque budget. The ancestor of every conv-net.' },
+    { n: 'AlexNet', at: [-12, -6, 'end'], y: 2012, p: 6e7, note: 'Two GPUs, 60M parameters, and the ImageNet moment.' },
+    { n: 'ResNet-50', at: [4, 36, 'start', 1], y: 2015, p: 2.56e7, note: 'Skip connections made depth trainable. Smaller than AlexNet, far stronger.' },
+    { n: 'Transformer', at: [-6, -40, 'end', 1], y: 2017, p: 6.5e7, note: '“Attention is all you need” — the base model, 65M parameters.' },
+    { n: 'BERT-base', at: [20, 30, 'start', 1], y: 2018, p: 1.1e8, note: 'Bidirectional pre-training became the default for language understanding.' },
+    { n: 'GPT-2', at: [-12, -8, 'end'], y: 2019, p: 1.5e9, note: '1.5B parameters. Judged too dangerous to release at first.' },
+    { n: 'GPT-3', at: [-14, -4, 'end'], y: 2020, p: 1.75e11, note: '175B parameters: the first scale that made few-shot prompting work.' },
+    { n: 'Llama 2 70B', at: [0, 30, 'middle', 1], y: 2023, p: 7e10, note: 'Open weights at 70B. Within reach of one multi-GPU box once quantised.' }
   ];
   const fmtP = (p) => (p >= 1e9 ? (p / 1e9).toFixed(p >= 1e11 ? 0 : 1).replace(/\.0$/, '') + 'B' : p >= 1e6 ? (p / 1e6).toFixed(p >= 1e8 ? 0 : 1).replace(/\.0$/, '') + 'M' : (p / 1e3).toFixed(0) + 'K');
   const fmtB = (b) => (b >= 1e12 ? (b / 1e12).toFixed(2) + ' TB' : b >= 1e9 ? (b / 1e9).toFixed(b >= 1e11 ? 0 : 1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : (b / 1e3).toFixed(0) + ' KB');
@@ -611,8 +612,11 @@
     const sorted = MODELS.slice().sort((a, b) => a.y - b.y);
     g += `<polyline class="ln" points="${sorted.map((m) => X(m.y) + ',' + Y(m.p)).join(' ')}"/>`;
     MODELS.forEach((m, i) => {
-      const x = X(m.y), y = Y(m.p), anchor = x > W - 120 ? 'end' : 'start', dx = anchor === 'end' ? -12 : 12;
-      g += `<g class="pt" data-i="${i}" tabindex="0" role="button" aria-label="${esc(m.n)}, ${m.y}, ${fmtP(m.p)} parameters"><circle class="halo" cx="${x}" cy="${y}" r="15"/><circle class="dot" cx="${x}" cy="${y}" r="5"/><text x="${x + dx}" y="${y - 10}" text-anchor="${anchor}">${esc(m.n)}</text></g>`;
+      const x = X(m.y), y = Y(m.p), [dx, dy, anchor, leader] = m.at;
+      // Hand-placed offsets keep the crowded 2015–2023 cluster readable; a leader ties displaced labels to their dot.
+      const lx = x + dx, ly = y + dy;
+      const line = leader ? `<line class="lead" x1="${x}" y1="${y + (dy > 0 ? 7 : -7)}" x2="${anchor === 'middle' ? lx : lx + (dx < 0 ? 4 : dx > 10 ? -3 : 6)}" y2="${dy > 0 ? ly - 11 : ly + 4}"/>` : '';
+      g += `<g class="pt" data-i="${i}" tabindex="0" role="button" aria-label="${esc(m.n)}, ${m.y}, ${fmtP(m.p)} parameters"><circle class="halo" cx="${x}" cy="${y}" r="15"/>${line}<circle class="dot" cx="${x}" cy="${y}" r="5"/><text x="${lx}" y="${ly}" text-anchor="${anchor}">${esc(m.n)}</text></g>`;
     });
     svg.innerHTML = g;
     function sup(n) { return String(n).split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join(''); }

@@ -79,7 +79,9 @@
 .pt { cursor: pointer; outline: none; }
 .pt circle.dot { fill: var(--bg); stroke: var(--accent); stroke-width: 2; transition: r .4s var(--ease), fill .3s; }
 .pt circle.halo { fill: var(--accent-soft); stroke: none; opacity: 0; transition: opacity .3s, r .4s var(--ease); }
-.pt text { font-family: var(--f-mono); font-size: 11px; fill: var(--fg-2); transition: fill .3s; }
+.pt text { font-family: var(--f-mono); font-size: 11px; fill: var(--fg-2); paint-order: stroke fill; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; transition: fill .3s; }
+.pt .lead { stroke: var(--line-strong); stroke-width: 1; }
+@media (max-width: 600px) { .pt text, .ax text { font-size: 17px; } .pt:not(.is-sel) text, .pt:not(.is-sel) .lead { display: none; } .pt[data-i="0"] text, .pt[data-i="6"] text { display: block; } }
 .pt:hover circle.dot, .pt:focus-visible circle.dot, .pt.is-sel circle.dot { fill: var(--accent); }
 .pt:hover circle.halo, .pt:focus-visible circle.halo, .pt.is-sel circle.halo { opacity: 1; }
 .pt.is-sel text { fill: var(--fg); font-weight: 600; }
@@ -184,6 +186,9 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .card h3 { font-family: var(--f-display); font-size: 21px; letter-spacing: -.02em; line-height: 1.15; }
 .card p { color: var(--fg-2); font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .card__go { margin-top: auto; padding-top: 6px; font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.diff { display: inline-flex; gap: 4px; margin-left: auto; }
+.diff i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--line-strong); }
+.diff i.on { background: var(--accent); border-color: var(--accent); }
 
 /* ================= LAB DETAIL ================= */
 .crumbs { font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); display: flex; flex-wrap: wrap; gap: 8px; }
