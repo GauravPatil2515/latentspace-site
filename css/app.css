@@ -214,7 +214,7 @@ html.nav-hidden .subnav, html.nav-hidden .filters { top: 0; }
 .lab-sec { padding-block: clamp(36px, 6vw, 80px); scroll-margin-top: calc(var(--nav-h) + 56px); border-bottom: 1px solid var(--line); }
 .lab-sec__h { display: flex; align-items: baseline; gap: 16px; margin-bottom: 24px; }
 .lab-sec__h h2 { font-family: var(--f-display); font-size: clamp(24px, 3.2vw, 42px); letter-spacing: -.03em; }
-.lab-sec__h span { font-family: var(--f-display); font-weight: 700; font-size: clamp(40px, 6vw, 72px); line-height: 1; letter-spacing: -.02em; color: transparent; -webkit-text-stroke: 1px var(--accent); }
+.lab-sec__h span { font-family: var(--f-display); font-weight: 700; font-size: clamp(40px, 6vw, 72px); line-height: 1; letter-spacing: -.02em; color: var(--bg); paint-order: stroke fill; -webkit-text-stroke: 2px var(--accent); }
 .bento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: stretch; }
 .bento > * { min-width: 0; }
 .sandbox__win { position: relative; background: #0A0D0C; border: 1px solid var(--line-strong); border-radius: var(--r-m); overflow: hidden; }
@@ -356,3 +356,14 @@ p { text-wrap: pretty; }
 .manifest { background: color-mix(in srgb, var(--bg-2) 55%, transparent); border-bottom: 1px solid var(--line); }
 .idx__row { transition: background .25s; }
 .idx__row:hover { background: color-mix(in srgb, var(--bg-3) 70%, transparent); }
+
+/* ---------- footer ---------- */
+.foot { position: relative; z-index: 1; border-top: 1px solid var(--line-strong); background: var(--bg); padding-block: clamp(40px, 6vw, 72px) 24px; }
+.foot__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px var(--gutter); }
+.foot__cols h2 { font-family: var(--f-mono); font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.foot__cols a { display: flex; align-items: center; min-height: 32px; width: fit-content; font-size: 14px; color: var(--text); transition: color .2s; }
+.foot__cols a:hover { color: var(--accent); }
+.foot__mark { display: block; width: 100%; height: auto; margin-top: clamp(36px, 6vw, 72px); overflow: visible; }
+.foot__mark text { font-family: var(--f-display); font-weight: 700; font-size: 150px; fill: var(--bg); paint-order: stroke fill; stroke: var(--line-strong); stroke-width: 2px; vector-effect: non-scaling-stroke; transition: stroke .4s; }
+.foot__mark:hover text { stroke: var(--accent); }
+@media (max-width: 759px) { .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foot__cols a { min-height: 40px; } }
