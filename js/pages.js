@@ -94,7 +94,7 @@
           { id: 'knn', tag: 'k-NN', name: 'k-Nearest Neighbors', swap: 'ŷ = mode({ yᵢ : xᵢ ∈ Nₖ(x) })', era: '1951 · NON-PARAMETRIC', quote: 'No training loop at all: it remembers the dataset and lets your closest neighbors cast the vote.', href: '#/lab/ml' },
           { id: 'tree', tag: 'TREE', name: 'Decision Trees', swap: 'IG = H(S) − Σ (|Sᵥ|/|S|)·H(Sᵥ)', era: '1963 · TABULAR', quote: 'Turns messy tables into human-readable if-else rules — the root of every gradient-boosted champion.', href: '#/lab/ml' },
           { id: 'kmeans', tag: 'k-MEANS', name: 'k-Means Clustering', swap: 'min Σₖ Σₓ∈Cₖ ‖x − μₖ‖²', era: '1957 · UNSUPERVISED', quote: 'Conceived at Bell Labs to quantize signals; still the fastest way to find structure without labels.', href: '#/lab/ml' },
-          { id: 'svm', tag: 'SVM', name: 'Support Vector Machine', swap: 'min ½‖w‖²  s.t.  yᵢ(wᵀxᵢ + b) ≥ 1', era: '1995 · MARGIN', quote: 'Doesn’t just separate classes — it carves the widest possible street between them.', href: '#/numbers' },
+          { id: 'svm', tag: 'SVM', name: 'Support Vector Machine', swap: 'min ½‖w‖²  s.t.  yᵢ(wᵀxᵢ + b) ≥ 1', era: '1995 · MARGIN', quote: 'Doesn’t just separate classes — it carves the widest possible street between them.', href: '#/lab/ml' },
           { id: 'mlp', tag: 'MLP', name: 'Perceptron & MLP', swap: 'ŷ = φ(W₂·σ(W₁x + b₁) + b₂)', era: '1958 · NEURAL NETS', quote: 'Wired in 1958 to recognize shapes; stack it with backprop and it becomes a universal approximator.', href: '#/lab/neuron' },
           { id: 'attn', tag: 'ATTN', name: 'Transformer', swap: 'Attention(Q,K,V) = softmax(QKᵀ / √dₖ)V', era: '2017 · ATTENTION', quote: 'Replaced recurrence with parallel self-attention — letting every token read every other token at once.', href: '#/lab/transformer' },
         ].map((m, i) => `
@@ -554,14 +554,14 @@
 
   /* ================= NUMBERS ================= */
   const MODELS = [
-    { n: 'LeNet-5', y: 1998, p: 6e4, note: 'Handwritten digits on a bank-cheque budget. The ancestor of every conv-net.' },
-    { n: 'AlexNet', y: 2012, p: 6e7, note: 'Two GPUs, 60M parameters, and the ImageNet moment.' },
-    { n: 'ResNet-50', y: 2015, p: 2.56e7, note: 'Skip connections made depth trainable. Smaller than AlexNet, far stronger.' },
-    { n: 'Transformer', y: 2017, p: 6.5e7, note: '“Attention is all you need” — the base model, 65M parameters.' },
-    { n: 'BERT-base', y: 2018, p: 1.1e8, note: 'Bidirectional pre-training became the default for language understanding.' },
-    { n: 'GPT-2', y: 2019, p: 1.5e9, note: '1.5B parameters. Judged too dangerous to release at first.' },
-    { n: 'GPT-3', y: 2020, p: 1.75e11, note: '175B parameters: the first scale that made few-shot prompting work.' },
-    { n: 'Llama 2 70B', y: 2023, p: 7e10, note: 'Open weights at 70B. Within reach of one multi-GPU box once quantised.' }
+    { n: 'LeNet-5', y: 1998, p: 6e4, dx: 10, dy: -10, a: 'start', note: 'Handwritten digits on a bank-cheque budget. The ancestor of every conv-net.' },
+    { n: 'AlexNet', y: 2012, p: 6e7, dx: -12, dy: -10, a: 'end', note: 'Two GPUs, 60M parameters, and the ImageNet moment.' },
+    { n: 'ResNet-50', y: 2015, p: 2.56e7, dx: -10, dy: 20, a: 'end', note: 'Skip connections made depth trainable. Smaller than AlexNet, far stronger.' },
+    { n: 'Transformer', y: 2017, p: 6.5e7, dx: 12, dy: 18, a: 'start', note: '“Attention is all you need” — the base model, 65M parameters.' },
+    { n: 'BERT-base', y: 2018, p: 1.1e8, dx: -12, dy: -14, a: 'end', note: 'Bidirectional pre-training became the default for language understanding.' },
+    { n: 'GPT-2', y: 2019, p: 1.5e9, dx: -12, dy: 4, a: 'end', note: '1.5B parameters. Judged too dangerous to release at first.' },
+    { n: 'GPT-3', y: 2020, p: 1.75e11, dx: -12, dy: -6, a: 'end', note: '175B parameters: the first scale that made few-shot prompting work.' },
+    { n: 'Llama 2 70B', y: 2023, p: 7e10, dx: -10, dy: 22, a: 'end', note: 'Open weights at 70B. Within reach of one multi-GPU box once quantised.' }
   ];
   const fmtP = (p) => (p >= 1e9 ? (p / 1e9).toFixed(p >= 1e11 ? 0 : 1).replace(/\.0$/, '') + 'B' : p >= 1e6 ? (p / 1e6).toFixed(p >= 1e8 ? 0 : 1).replace(/\.0$/, '') + 'M' : (p / 1e3).toFixed(0) + 'K');
   const fmtB = (b) => (b >= 1e12 ? (b / 1e12).toFixed(2) + ' TB' : b >= 1e9 ? (b / 1e9).toFixed(b >= 1e11 ? 0 : 1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : (b / 1e3).toFixed(0) + ' KB');
@@ -593,7 +593,7 @@
           <div class="stat" data-reveal><div class="stat__n"><span data-count="${LS.data.systems.length}"><span class="cnt">0</span></span></div><div class="stat__l"><b>GitHub repos</b>open source</div></div>
           <div class="stat" data-reveal><div class="stat__n"><span data-count="${LS.data.reels.length}"><span class="cnt">0</span></span></div><div class="stat__l"><b>Write-ups</b>Markdown</div></div>
           <div class="stat" data-reveal><div class="stat__n"><span data-count="0"><span class="cnt">0</span></span></div><div class="stat__l"><b>Build steps</b>plain HTML, CSS, JS</div></div>
-          <div class="stat" data-reveal><div class="stat__n"><span data-count="2"><span class="cnt">0</span></span></div><div class="stat__l"><b>Libraries</b>Three.js, marked</div></div>
+          <div class="stat" data-reveal><div class="stat__n"><span data-count="3"><span class="cnt">0</span></span></div><div class="stat__l"><b>Libraries</b>Three.js, marked, Lenis</div></div>
           </div>
         <p class="note" style="margin-top:16px">Parameter counts are published figures for each model (base configurations). Memory figures are arithmetic: parameters × bytes per weight.</p>
       </div></section>
@@ -610,8 +610,8 @@
     const sorted = MODELS.slice().sort((a, b) => a.y - b.y);
     g += `<polyline class="ln" points="${sorted.map((m) => X(m.y) + ',' + Y(m.p)).join(' ')}"/>`;
     MODELS.forEach((m, i) => {
-      const x = X(m.y), y = Y(m.p), anchor = x > W - 120 ? 'end' : 'start', dx = anchor === 'end' ? -12 : 12;
-      g += `<g class="pt" data-i="${i}" tabindex="0" role="button" aria-label="${esc(m.n)}, ${m.y}, ${fmtP(m.p)} parameters"><circle class="halo" cx="${x}" cy="${y}" r="15"/><circle class="dot" cx="${x}" cy="${y}" r="5"/><text x="${x + dx}" y="${y - 10}" text-anchor="${anchor}">${esc(m.n)}</text></g>`;
+      const x = X(m.y), y = Y(m.p);
+      g += `<g class="pt" data-i="${i}" tabindex="0" role="button" aria-label="${esc(m.n)}, ${m.y}, ${fmtP(m.p)} parameters"><circle class="halo" cx="${x}" cy="${y}" r="15"/><line class="leader" x1="${x}" y1="${y}" x2="${x + m.dx}" y2="${y + m.dy - 3}"/><circle class="dot" cx="${x}" cy="${y}" r="5"/><text x="${x + m.dx}" y="${y + m.dy}" text-anchor="${m.a}">${esc(m.n)}</text></g>`;
     });
     svg.innerHTML = g;
     function sup(n) { return String(n).split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join(''); }

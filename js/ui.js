@@ -42,9 +42,10 @@
         const hide = y > 140 && dy > 0 && !$('#menu').classList.contains('is-open');
         nv.classList.toggle('is-hidden', hide);
         tb.classList.toggle('is-hidden', hide);
+        root.style.setProperty('--sub-top', hide ? '0px' : 'var(--nav-h)');
         lastY = y;
       }
-      if (y < 40) { nv.classList.remove('is-hidden'); tb.classList.remove('is-hidden'); }
+      if (y < 40) { nv.classList.remove('is-hidden'); tb.classList.remove('is-hidden'); root.style.setProperty('--sub-top', 'var(--nav-h)'); }
       ticking = false;
     }
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -73,6 +74,7 @@
       $$('a', links).forEach((a) => a.classList.toggle('is-active', a.dataset.route === name));
       $$('a', tb).forEach((a) => a.classList.toggle('is-active', (a.dataset.route || 'home') === (name || 'home')));
       nv.classList.remove('is-hidden'); tb.classList.remove('is-hidden');
+      root.style.setProperty('--sub-top', 'var(--nav-h)');
       movePill(active());
       closeMenu();
     }
@@ -84,6 +86,8 @@
     function openMenu() { menu.classList.add('is-open'); menu.setAttribute('aria-hidden', 'false'); mbtn.setAttribute('aria-expanded', 'true'); mbtn.classList.add('is-active'); root.classList.add('is-locked'); }
     function closeMenu() { if (!menu.classList.contains('is-open')) return; menu.classList.remove('is-open'); menu.setAttribute('aria-hidden', 'true'); mbtn.setAttribute('aria-expanded', 'false'); mbtn.classList.remove('is-active'); root.classList.remove('is-locked'); }
     mbtn.addEventListener('click', () => (menu.classList.contains('is-open') ? closeMenu() : openMenu()));
+    const mclose = $('#menuClose');
+    mclose && mclose.addEventListener('click', closeMenu);
     $$('a', menu).forEach((a) => a.addEventListener('click', closeMenu));
     addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
     mq(LS.mq.mobile, (m) => { if (!m) closeMenu(); });
@@ -131,7 +135,7 @@
           if (el.hasAttribute('data-count')) countUp(el);
         });
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.02, rootMargin: '0px' });
     return io;
   }
   function splitText(el) {
@@ -160,7 +164,7 @@
     const target = $('.cnt', el) || el;
     const fmt = (v) => dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US');
     if (LS.reduced) { target.textContent = fmt(to); return; }
-    const t0 = performance.now(), D = 1600;
+    const t0 = performance.now(), D = 650;
     (function tick(now) {
       const k = LS.clamp((now - t0) / D, 0, 1), e = 1 - Math.pow(1 - k, 4);
       target.textContent = fmt(to * e);
@@ -230,7 +234,7 @@
       const go = (h) => () => (location.hash = h);
       const ext = (u) => () => window.open(u, '_blank', 'noopener');
       items = [
-        { g: 'Pages', t: 'Home', s: 'Layer 02', k: 'home start', run: go('#/') },
+        { g: 'Pages', t: 'Home', s: 'Overview & labs', k: 'home start', run: go('#/') },
         { g: 'Pages', t: 'Archive', s: 'All reels & labs', k: 'reels labs experiments', run: go('#/archive') },
         { g: 'Pages', t: 'Open source', s: 'GitHub repositories', k: 'github repos open source systems', run: go('#/systems') },
         { g: 'Pages', t: 'Numbers', s: 'Machine learning in numbers', k: 'stats parameters scale memory', run: go('#/numbers') },
