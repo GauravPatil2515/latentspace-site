@@ -31,7 +31,7 @@
   const R = LS.router;
   R.add('/', 'home', (view) => {
     const reels = LS.data.reels, systems = LS.data.systems;
-    const TERMS = ["Gradient descent", "Backpropagation", "Overfitting", "Bias–variance", "Regularisation", "Embeddings", "Attention", "Autoencoder", "Latent space", "Softmax", "Logistic regression", "Support vectors", "Random forest", "Cross-entropy", "Dropout", "Batch norm", "Transformers", "Bayes' theorem", "Maximum likelihood", "Confidence interval", "Cross-validation", "Feature engineering", "Linear regression", "k-means", "Decision trees", "Neural networks", "Loss function", "Activation function", "PCA", "Normal distribution", "Central limit theorem", "Hyperparameters"];
+    const TERMS = ["Gradient descent", "Backpropagation", "Overfitting", "Bias–variance", "Regularization", "Embeddings", "Attention", "Autoencoder", "Latent space", "Softmax", "Logistic regression", "Support vectors", "Random forest", "Cross-entropy", "Dropout", "Batch norm", "Transformers", "Bayes' theorem", "Maximum likelihood", "Confidence interval", "Cross-validation", "Feature engineering", "Linear regression", "k-means", "Decision trees", "Neural networks", "Loss function", "Activation function", "PCA", "Normal distribution", "Central limit theorem", "Hyperparameters"];
     const eq = TERMS.map((t) => `<span class="marquee__it">${esc(t)}</span>`).join('');
     pageTitle('');
     view.innerHTML = `
@@ -76,14 +76,14 @@
 
       <section class="proof"><div class="wrap"><div class="stats">
         <div class="stat"><div class="stat__n">${reels.length}</div><div class="stat__l"><b>Reels with a lab</b>each one runs in your browser</div></div>
-        <div class="stat"><div class="stat__n">${reels.filter((r) => r.blogPath).length}</div><div class="stat__l"><b>Written derivations</b>the maths behind each reel</div></div>
+        <div class="stat"><div class="stat__n">${reels.filter((r) => r.blogPath).length}</div><div class="stat__l"><b>Written derivations</b>the math behind each reel</div></div>
         <div class="stat"><div class="stat__n">${systems.length}</div><div class="stat__l"><b>Open-source repos</b>code you can fork</div></div>
         <div class="stat"><div class="stat__n">0</div><div class="stat__l"><b>Sign-ups</b>no account, no tracking</div></div>
       </div></div></section>
 
       <section class="section manifest"><div class="wrap">
         <span class="eyebrow" data-reveal>About</span>
-        <p data-scrub>Machine learning is <span class="hl">statistics with a GPU budget</span>: a loss to minimise, a distribution to estimate, a space to compress. Every topic here is a live solver, a written derivation and a repo, so you can <span class="hl">watch the numbers move.</span></p>
+        <p data-scrub>Machine learning is <span class="hl">statistics with a GPU budget</span>: a loss to minimize, a distribution to estimate, a space to compress. Every topic here is a live solver, a written derivation and a repo, so you can <span class="hl">watch the numbers move.</span></p>
       </div></section>
 
       <section class="section"><div class="wrap">
@@ -391,7 +391,7 @@
             <div class="card__meta"><b>${esc(r.keyword)}</b><span>${esc(r.category)}</span></div>
             <h3>${esc(r.title)}</h3>
             <p>${esc(r.shortDesc)}</p>
-            <span class="card__go"><span class="swap"><span>Open lab</span><span>Run it →</span></span></span>
+            <span class="card__go">Open lab ${ARROW}</span>
           </div>
         </a>`).join('');
       $$('canvas', grid).forEach((c) => LS.thumbs.add(c, c.dataset.type));
@@ -562,9 +562,9 @@
         <div class="sys-list">${sy.slice(3).map((s) => `
           <div class="sys-row" data-reveal>
             <span class="sys-row__n">${pad(s.rank)}</span>
-            <div><h3>${esc(s.name)}</h3><small>${esc(s.tag)} · ${esc(s.metric)}</small></div>
+            <div><h3>${esc(s.name)}</h3><small>${esc(s.id)} · ${esc(s.tag)} · ${esc(s.metric)}</small></div>
             <p>${esc(s.desc)}</p>
-            <div class="sys-row__cta"><a class="btn btn--sm" href="${esc(s.repo)}" target="_blank" rel="noopener">Repo</a><button class="btn btn--ghost btn--sm" data-clone="${esc(s.repo)}.git">Clone</button></div>
+            <div class="sys-row__cta"><a class="btn btn--sm" href="${esc(s.repo)}" target="_blank" rel="noopener">${GHI} Repo</a><button class="btn btn--ghost btn--sm" data-clone="${esc(s.repo)}.git">Copy clone</button></div>
           </div>`).join('')}</div>
       </div></section>
       </div>`;
@@ -581,7 +581,7 @@
     { n: 'BERT-base', y: 2018, p: 1.1e8, dx: -12, dy: -14, a: 'end', note: 'Bidirectional pre-training became the default for language understanding.' },
     { n: 'GPT-2', y: 2019, p: 1.5e9, dx: -12, dy: 4, a: 'end', note: '1.5B parameters. Judged too dangerous to release at first.' },
     { n: 'GPT-3', y: 2020, p: 1.75e11, dx: -12, dy: -6, a: 'end', note: '175B parameters: the first scale that made few-shot prompting work.' },
-    { n: 'Llama 2 70B', y: 2023, p: 7e10, dx: -10, dy: 22, a: 'end', note: 'Open weights at 70B. Within reach of one multi-GPU box once quantised.' }
+    { n: 'Llama 2 70B', y: 2023, p: 7e10, dx: -10, dy: 22, a: 'end', note: 'Open weights at 70B. Within reach of one multi-GPU box once quantized.' }
   ];
   const fmtP = (p) => (p >= 1e9 ? (p / 1e9).toFixed(p >= 1e11 ? 0 : 1).replace(/\.0$/, '') + 'B' : p >= 1e6 ? (p / 1e6).toFixed(p >= 1e8 ? 0 : 1).replace(/\.0$/, '') + 'M' : (p / 1e3).toFixed(0) + 'K');
   const fmtB = (b) => (b >= 1e12 ? (b / 1e12).toFixed(2) + ' TB' : b >= 1e9 ? (b / 1e9).toFixed(b >= 1e11 ? 0 : 1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : (b / 1e3).toFixed(0) + ' KB');
