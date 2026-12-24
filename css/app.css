@@ -378,3 +378,18 @@ p { text-wrap: pretty; }
 .foot__mark text { font-family: var(--f-display); font-weight: 700; font-size: 150px; fill: var(--bg); paint-order: stroke fill; stroke: var(--line-strong); stroke-width: 2px; vector-effect: non-scaling-stroke; transition: stroke .4s; }
 .foot__mark:hover text { stroke: var(--accent); }
 @media (max-width: 759px) { .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foot__cols a { min-height: 40px; } }
+
+/* ---------- hover / focus micro-states ---------- */
+.card { transition: opacity .9s var(--ease), transform .45s var(--ease), border-color .35s; transition-delay: calc(var(--d, 0) * 1ms), 0s, 0s; }
+.card:hover, .card:focus-visible, .card:focus-within { transform: translateY(-4px); border-color: var(--accent); }
+.card__go { transition: gap .35s var(--ease); }
+.card:hover .card__go, .card:focus-visible .card__go, .card:focus-within .card__go { gap: 14px; }
+.sys-row { position: relative; }
+.sys-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent); transform: scaleY(0); transition: transform .35s var(--ease); }
+.sys-row:hover::before, .sys-row:focus-within::before { transform: none; }
+.sys:focus-within, .sys-row:focus-within, .pn a:focus-visible { background: var(--bg-2); }
+.btn:active { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .card:hover, .card:focus-visible, .card:focus-within, .btn:hover, .card:hover .card__thumb canvas, .toc a:hover, .toc a.is-on, .idx__row:hover .idx__a, .brand:hover svg { transform: none; }
+  .idx__row:hover { padding-left: 0; }
+}
