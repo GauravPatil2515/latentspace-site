@@ -50,6 +50,9 @@ code, pre, kbd { font-family: var(--f-mono); }
   font-size: clamp(40px, 7.4vw, 108px);
 }
 .h-section { font-family: var(--f-display); font-weight: 700; letter-spacing: -.03em; line-height: 1; font-size: clamp(30px, 4.6vw, 64px); }
+/* one italic serif word per heading */
+.it { font-family: var(--f-accent); font-style: italic; font-weight: 400; letter-spacing: -.01em; font-size: 1.08em; }
+.it .split-w { padding-inline: .06em; margin-inline: -.06em; }
 .serif { font-style: normal; font-weight: 600; letter-spacing: -.01em; }
 .lede { color: var(--fg-2); font-size: clamp(15px, 1.4vw, 18px); max-width: 60ch; line-height: 1.65; }
 .mono { font-family: var(--f-mono); }

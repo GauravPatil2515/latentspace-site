@@ -19,6 +19,7 @@
   --f-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
   --f-body: 'Instrument Sans', system-ui, sans-serif;
   --f-serif: 'Bricolage Grotesque', system-ui, sans-serif;
+  --f-accent: 'Instrument Serif', Georgia, serif;
   --f-mono: 'Spline Sans Mono', ui-monospace, monospace;
 
   /* layout */

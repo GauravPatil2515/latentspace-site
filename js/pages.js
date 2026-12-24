@@ -63,7 +63,7 @@
           <span class="hero__lbl" data-lbl="out">output x̂</span>
         </div>
         <div class="wrap hero__in"><div class="hero__copy">
-          <h1 class="h-display hero__h" data-split>The math under machine learning, <em class="hero__em">made to run.</em></h1>
+          <h1 class="h-display hero__h" data-split>The math under machine learning, <em class="hero__em">made to <em class="it">run.</em></em></h1>
           <p class="lede hero__sub" data-reveal>Short reels on machine learning, AI and statistics. This site has the part a reel can’t fit: a live demo, the derivation and the code for each one.</p>
           <div class="hero__cta" data-reveal>
             <a class="btn" href="#/archive" data-magnetic>Open the archive ${ARROW}</a>
@@ -87,7 +87,7 @@
       </div></section>
 
       <section class="section"><div class="wrap">
-        ${shead('Foundations', 'Basic models. One line each.', 'The core algorithms that built modern ML — why they were invented and why they still matter.', `<a class="btn btn--ghost btn--sm" href="#/numbers" data-magnetic>ML in numbers ${ARROW}</a>`)}
+        ${shead('Foundations', 'Basic models. One <em class="it">line</em> each.', 'The core algorithms that built modern ML — why they were invented and why they still matter.', `<a class="btn btn--ghost btn--sm" href="#/numbers" data-magnetic>ML in numbers ${ARROW}</a>`)}
         <div class="idx" id="idx">${[
           { id: 'linreg', tag: 'OLS', name: 'Linear Regression', swap: 'ŷ = wᵀx + b', era: '1805 · REGRESSION', quote: 'Born to track asteroids in 1805; still the baseline every forecasting model has to beat.', href: '#/lab/ml' },
           { id: 'logreg', tag: 'SIGMOID', name: 'Logistic Regression', swap: 'P(y=1|x) = σ(wᵀx + b)', era: '1958 · CLASSIFICATION', quote: 'Bends a straight line into a calibrated probability — the workhorse of medicine, credit, and ranking.', href: '#/lab/ml' },
@@ -115,7 +115,7 @@
 
       <section class="cta"><div class="wrap">
         <span class="eyebrow" data-reveal>Next</span>
-        <h2 class="h-display" data-split>Every reel has a lab.</h2>
+        <h2 class="h-display" data-split>Every reel has a <em class="it">lab.</em></h2>
         <div class="cta__row">
           <a class="btn" href="#/archive" data-magnetic>Open the archive ${ARROW}</a>
           <a class="hero__link" href="${IG}" target="_blank" rel="noopener">Follow @laatentspace</a>
@@ -353,7 +353,7 @@
     const cats = ['ALL'].concat(Array.from(new Set(reels.map((r) => r.category))));
     pageTitle('Archive');
     view.innerHTML = `<div class="page">
-      ${head(pad(reels.length) + ' experiments', 'Every reel, runnable.', 'Filter by kind. Each card opens a full lab: live sandbox, source, write-up and repo.')}
+      ${head(pad(reels.length) + ' experiments', 'Every reel, <em class="it">runnable.</em>', 'Filter by kind. Each card opens a full lab: live sandbox, source, write-up and repo.')}
       <section class="section section--tight"><div class="wrap">
         <div class="filters" role="group" aria-label="Filter by category"><div class="filters__in">${cats.map((c, i) => `<button class="chip${i === 0 ? ' is-on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="subnav__bar"></div></div>
         <div class="cards" id="cards"></div>
@@ -537,7 +537,7 @@
     const sy = LS.data.systems;
     pageTitle('Open source');
     view.innerHTML = `<div class="page">
-      ${head(pad(sy.length) + ' repositories', 'Open-source builds.', 'Bigger projects that grew out of the reels. Each one is a public repository you can read, run and fork.')}
+      ${head(pad(sy.length) + ' repositories', 'Open-source <em class="it">builds.</em>', 'Bigger projects that grew out of the reels. Each one is a public repository you can read, run and fork.')}
       <section class="section section--tight"><div class="wrap">
         <div class="sys-top">${sy.slice(0, 3).map(sysCard).join('')}</div>
         <div class="sys-list">${sy.slice(3).map((s) => `
@@ -570,7 +570,7 @@
   R.add('/numbers', 'numbers', (view) => {
     pageTitle('Numbers');
     view.innerHTML = `<div class="page">
-      ${head('Numbers', 'Machine learning, in numbers.', 'Parameter counts have grown by six orders of magnitude in 25 years. Drag the timeline, pick a model, and see what its weights cost in memory.')}
+      ${head('Numbers', 'Machine learning, in <em class="it">numbers.</em>', 'Parameter counts have grown by six orders of magnitude in 25 years. Drag the timeline, pick a model, and see what its weights cost in memory.')}
       <section class="section section--tight"><div class="wrap">
         <div class="scale">
           <div class="scale__chart corner-card" data-reveal>
