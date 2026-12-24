@@ -323,6 +323,7 @@
       shared.uScale.value = (Hh * dpr) / (2 * Math.tan(fov / 2)) * baseScale;
       dustScale.value = (Hh * dpr) / (2 * Math.tan(fov / 2));
       camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
     }
     resize();
     const ro = new ResizeObserver(resize); ro.observe(box);

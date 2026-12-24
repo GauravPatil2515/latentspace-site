@@ -226,10 +226,15 @@
         A.globalAlpha = 1;
       }
       readCol();
+      const themeMo = new MutationObserver(() => {
+        readCol();
+        if (LS.reduced) { drawLoss(MAX - 1); drawLat(2, 1); }
+      });
+      themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       if (LS.reduced) { drawLoss(MAX - 1); drawLat(2, 1); return; }
       let ep = 0, acc = 0, last = performance.now();
       const tick = (now) => {
-        if (!cl.isConnected) return;
+        if (!cl.isConnected) { themeMo.disconnect(); return; }
         requestAnimationFrame(tick);
         if (document.hidden) { last = now; return; }
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
