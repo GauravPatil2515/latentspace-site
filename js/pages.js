@@ -416,11 +416,12 @@
 
       <section class="lab-sec" id="sec-sandbox"><div class="wrap">
         <div class="lab-sec__h"><span>01</span><h2>Live sandbox</h2></div>
-        <div class="sandbox">
-          <div class="sandbox__win"><div class="sandbox__bar"><i></i><i></i><i></i><span>${esc(r.id)} · ${esc(r.sandboxType)}</span></div><canvas id="sbCanvas" width="640" height="480" aria-label="${esc(r.title)} interactive sandbox"></canvas></div>
-          <div class="sandbox__ctl" id="sbCtl"></div>
-          <p class="sandbox__hint">Runs entirely in your browser. No server, no tracking.</p>
+        <div class="bento">
+          <aside class="panel bento__ctl" aria-label="Controls"><p class="panel__h">Parameters</p><div id="sbCtl"></div></aside>
+          <div class="sandbox__win bento__view"><div class="sandbox__bar"><i></i><i></i><i></i><span>${esc(r.id)} · ${esc(r.sandboxType)}</span><div id="sbViews" class="sandbox__views"></div></div><canvas id="sbCanvas" width="640" height="480" aria-label="${esc(r.title)} interactive sandbox"></canvas></div>
+          <aside class="panel bento__read" aria-label="Live readout"><p class="panel__h">Readout</p><div id="sbRead"></div></aside>
         </div>
+        <p class="sandbox__hint">Runs entirely in your browser. No server, no tracking.</p>
       </div></section>
 
       <section class="lab-sec" id="sec-source"><div class="wrap">
@@ -454,7 +455,7 @@
     $('#copyClone').addEventListener('click', () => LS.copy(clone, 'Clone command'));
     $('#shareBtn').addEventListener('click', () => LS.copy(location.origin + location.pathname + '?kw=' + r.keyword, 'Share link'));
 
-    try { LS.sandbox.mount($('#sbCanvas'), $('#sbCtl'), r); } catch (e) { console.warn('sandbox', e); }
+    try { LS.sandbox.mount($('#sbCanvas'), $('#sbCtl'), r, { read: $('#sbRead'), views: $('#sbViews'), algo: String(p.id).toLowerCase() }); } catch (e) { console.warn('sandbox', e); }
     loadBlog(r, $('#blogEl'), $('#tocEl'));
 
     // sub-nav scrollspy
