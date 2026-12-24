@@ -438,8 +438,18 @@
         <div class="lab-sec__h"><span>01</span><h2>Live sandbox</h2></div>
         <div class="sandbox">
           <div class="sandbox__win"><div class="sandbox__bar"><span class="sandbox__status"><i class="dot" aria-hidden="true"></i>CLIENT-SIDE · ZERO NETWORK</span><span>${esc(r.id)} · ${esc(r.sandboxType)}</span></div><canvas id="sbCanvas" width="640" height="480" aria-label="${esc(r.title)} interactive sandbox"></canvas></div>
-          <div class="sandbox__ctl" id="sbCtl"></div>
-          <p class="sandbox__hint">Runs entirely in your browser. No server, no tracking.</p>
+          <aside class="sandbox__side" aria-label="Sandbox controls and specs">
+            <div class="sandbox__group">
+              <span class="sandbox__lbl">Interactive controls</span>
+              <div class="sandbox__ctl" id="sbCtl"></div>
+            </div>
+            <dl class="sandbox__specs">
+              <div class="sandbox__spec"><dt>Runtime</dt><dd>${esc(r.language)}</dd></div>
+              <div class="sandbox__spec"><dt>Experiment</dt><dd>${esc(r.id)} · ${esc(r.keyword)}</dd></div>
+              ${r.reelSpec ? `<div class="sandbox__spec"><dt>Reel spec</dt><dd>${esc(r.reelSpec)}</dd></div>` : ''}
+            </dl>
+            <p class="sandbox__hint">Runs entirely in your browser canvas. Click or drag directly on the canvas where supported, or toggle presets above.</p>
+          </aside>
         </div>
       </div></section>
 
