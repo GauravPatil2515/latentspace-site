@@ -24,81 +24,41 @@
     </div></header>`;
   }
   function shead(eyebrow, title, lede, right) {
-    return `<div class="shead"><div class="shead__l"><span class="eyebrow" data-reveal>${eyebrow}</span><h2 class="h-section" data-split>${title}</h2>${lede ? `<p class="lede" data-reveal>${lede}</p>` : ''}</div>${right || ''}</div>`;
+    return `<div class="shead"><div class="shead__l">${eyebrow ? `<span class="eyebrow" data-reveal>${eyebrow}</span>` : ''}<h2 class="h-section" data-split>${title}</h2>${lede ? `<p class="lede" data-reveal>${lede}</p>` : ''}</div>${right || ''}</div>`;
   }
 
   /* ================= HOME ================= */
   const R = LS.router;
   R.add('/', 'home', (view) => {
     const reels = LS.data.reels, systems = LS.data.systems;
-    const TERMS = ["Gradient descent", "Backpropagation", "Overfitting", "Bias–variance", "Regularisation", "Embeddings", "Attention", "Autoencoder", "Latent space", "Softmax", "Logistic regression", "Support vectors", "Random forest", "Cross-entropy", "Dropout", "Batch norm", "Transformers", "Bayes' theorem", "Maximum likelihood", "Confidence interval", "Cross-validation", "Feature engineering", "Linear regression", "k-means", "Decision trees", "Neural networks", "Loss function", "Activation function", "PCA", "Normal distribution", "Central limit theorem", "Hyperparameters"];
-    const eq = TERMS.map((t) => `<span class="marquee__it">${esc(t)}</span>`).join('');
-    pageTitle('');
+    const first = reels.find((r) => r.blogPath);
     view.innerHTML = `
     <div class="page">
-      <section class="hero">
-        <div class="hero__bg" id="hero3dBox">
-          <svg class="hero__rings" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <g fill="none" stroke="currentColor" stroke-width="1">
-              <ellipse cx="740" cy="300" rx="150" ry="52" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="260" ry="92" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="380" ry="136" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="520" ry="190" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="690" ry="256" transform="rotate(-14 740 300)"/>
-            </g>
-            <g stroke="currentColor" stroke-width="1"><path d="M0 300H1000M740 0V600" stroke-dasharray="2 7"/></g>
-          </svg>
-          <div class="hcard hcard--loss" aria-hidden="true">
-            <div class="hcard__h"><span>Reconstruction loss</span><b id="hcLossV">0.842</b></div>
-            <canvas id="hcLoss" width="440" height="150"></canvas>
-            <div class="hcard__f"><span>epoch <i id="hcEp">0</i></span><span>MSE · 12 → 1 → 12</span></div>
-          </div>
-          <div class="hcard hcard--lat" aria-hidden="true">
-            <div class="hcard__h"><span>Latent z, 2-D view</span><b>3 clusters</b></div>
-            <canvas id="hcLat" width="440" height="190"></canvas>
-          </div>
-          <canvas id="heroThreeCanvas" role="img" aria-label="Particles that begin as an autoencoder and reshape into a neuron, softmax bars, an attention grid, a lily and the Turing planet; the caption below names the shape and links to its lab"></canvas>
-          <span class="hero__lbl" data-lbl="in">input x</span>
-          <span class="hero__lbl hero__lbl--z" data-lbl="z">latent z</span>
-          <span class="hero__lbl" data-lbl="out">output x̂</span>
-        </div>
-        <div class="mcap" id="mcap">
-          <div class="mcap__row"><b class="mcap__name">Autoencoder</b><a class="mcap__link" href="#/archive"><i class="livedot" aria-hidden="true" hidden></i><span>All labs</span></a></div>
-          <div class="mcap__segs">
-            <button type="button" class="mcap__seg" aria-label="Show the autoencoder"></button>
-            <button type="button" class="mcap__seg" aria-label="Show the neuron"></button>
-            <button type="button" class="mcap__seg" aria-label="Show softmax"></button>
-            <button type="button" class="mcap__seg" aria-label="Show attention"></button>
-            <button type="button" class="mcap__seg" aria-label="Show the living lily"></button>
-            <button type="button" class="mcap__seg" aria-label="Show the Turing planet"></button>
+      <section class="home-hero"><div class="wrap home-hero__grid">
+        <div>
+          <h1 class="h-display home-hero__h">The math under machine learning, made to run.</h1>
+          <p class="lede">Short reels on machine learning, AI and statistics. Each one has a live demo, the derivation and the code here.</p>
+          <div class="home-hero__cta">
+            <a class="btn" href="#/archive">Browse the labs ${ARROW}</a>
+            ${first ? `<a class="hero__link" href="#/blog/${blogSlug(first)}">Read a derivation</a>` : ''}
           </div>
         </div>
-        <div class="wrap hero__in"><div class="hero__copy">
-          <h1 class="h-display hero__h" data-split>The math under machine learning, <em class="hero__em">made to <em class="it">run.</em></em></h1>
-          <p class="lede hero__sub" data-reveal>Short reels on machine learning, AI and statistics. This site has the part a reel can’t fit: a live demo, the derivation and the code for each one.</p>
-          <div class="hero__cta" data-reveal>
-            <a class="btn" href="#/archive" data-magnetic>Open the archive ${ARROW}</a>
-            <a class="hero__link" href="${IG}" target="_blank" rel="noopener">Follow @laatentspace</a>
-          </div>
-        </div></div>
-      </section>
-
-      <div class="marquee" aria-label="Machine learning terms"><div class="marquee__track">${eq}${eq}</div></div>
-
-      <section class="proof"><div class="wrap"><div class="stats">
-        <div class="stat"><div class="stat__n">${reels.length}</div><div class="stat__l"><b>Reels with a lab</b>each one runs in your browser</div></div>
-        <div class="stat"><div class="stat__n">${reels.filter((r) => r.blogPath).length}</div><div class="stat__l"><b>Written derivations</b>the maths behind each reel</div></div>
-        <div class="stat"><div class="stat__n">${systems.length}</div><div class="stat__l"><b>Open-source repos</b>code you can fork</div></div>
-        <div class="stat"><div class="stat__n">0</div><div class="stat__l"><b>Sign-ups</b>no account, no tracking</div></div>
-      </div></div></section>
-
-      <section class="section manifest"><div class="wrap">
-        <span class="eyebrow" data-reveal>About</span>
-        <p data-scrub>Machine learning is <span class="hl">statistics with a GPU budget</span>: a loss to minimise, a distribution to estimate, a space to compress. Every topic here is a live solver, a written derivation and a repo, so you can <span class="hl">watch the numbers move.</span></p>
+        ${LS.figure.html}
       </div></section>
 
       <section class="section"><div class="wrap">
-        ${shead('Foundations', 'Basic models. One <em class="it">line</em> each.', 'The core algorithms that built modern ML — why they were invented and why they still matter.', `<a class="btn btn--ghost btn--sm" href="#/numbers" data-magnetic>ML in numbers ${ARROW}</a>`)}
+        ${shead('', 'Labs', 'Every reel, with something to run.', `<a class="hero__link" href="#/archive">All ${reels.length} labs</a>`)}
+        <div class="labs">${reels.slice(0, 5).map((r) => `
+          <a class="labs__row" href="${reelHref(r)}">
+            <span class="labs__n">${esc(r.id.replace(/\D+/g, ''))}</span>
+            <span class="labs__t">${esc(r.title)}</span>
+            <span class="labs__c">${esc(r.category.charAt(0) + r.category.slice(1).toLowerCase())}</span>
+            <span class="labs__d">Level ${esc(r.difficulty)}</span>
+          </a>`).join('')}</div>
+      </div></section>
+
+      <section class="section"><div class="wrap">
+        ${shead('Foundations', 'Basic models, one line each.', 'The core algorithms that built modern ML — why they were invented and why they still matter.', `<a class="btn btn--ghost btn--sm" href="#/numbers" data-magnetic>ML in numbers ${ARROW}</a>`)}
         <div class="idx" id="idx">${[
           { id: 'linreg', tag: 'OLS', name: 'Linear Regression', swap: 'ŷ = wᵀx + b', era: '1805 · REGRESSION', quote: 'Born to track asteroids in 1805; still the baseline every forecasting model has to beat.', href: '#/lab/regression' },
           { id: 'logreg', tag: 'SIGMOID', name: 'Logistic Regression', swap: 'P(y=1|x) = σ(wᵀx + b)', era: '1958 · CLASSIFICATION', quote: 'Bends a straight line into a calibrated probability — the workhorse of medicine, credit, and ranking.', href: '#/lab/ml' },
@@ -124,84 +84,9 @@
         </figure>
       </div></section>
 
-      <section class="cta"><div class="wrap">
-        <span class="eyebrow" data-reveal>Next</span>
-        <h2 class="h-display" data-split>Every reel has a <em class="it">lab.</em></h2>
-        <div class="cta__row">
-          <a class="btn" href="#/archive" data-magnetic>Open the archive ${ARROW}</a>
-          <a class="hero__link" href="${IG}" target="_blank" rel="noopener">Follow @laatentspace</a>
-        </div>
-      </div></section>
-      
     </div>`;
 
-    // 3D hero
-    const lite = LS.mobile || LS.touch;
-    if (window.THREE && LS.initHero) {
-      try { LS.initHero({ lite, reduced: LS.reduced, paused: () => document.hidden }); } catch (e) { console.warn('hero3d', e); }
-    } else {
-      $('#hero3dBox').style.display = 'none';
-      $('#mcap').hidden = true;
-    }
-
-
-    // hero cards: live loss curve + latent scatter (decorative, canvas 2D)
-    (function heroCards() {
-      const cl = $('#hcLoss'), ca = $('#hcLat');
-      if (!cl || !ca) return;
-      const L = cl.getContext('2d'), A = ca.getContext('2d');
-      let col = null, frameN = 0;
-      const readCol = () => { const cs = getComputedStyle(document.documentElement); col = { fg: cs.getPropertyValue('--fg-3').trim() || '#888', ac: cs.getPropertyValue('--accent').trim() || '#A8CBA6', line: cs.getPropertyValue('--line-strong').trim() || '#333' }; };
-      let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const N = 120, MAX = 90, noise = Array.from({ length: MAX }, () => r() - 0.5);
-      const loss = (e) => 0.06 + 0.8 * Math.exp(-e / 17) * (1 + 0.1 * noise[Math.min(MAX - 1, e)] * 2);
-      const pts = Array.from({ length: N }, (_, i) => { const c = i % 3, a = c * 2.09 + 0.4; return { c, bx: Math.cos(a) * 0.55, by: Math.sin(a) * 0.5, jx: r() - .5, jy: r() - .5, ph: r() * 6.28 }; });
-      const hues = [0.45, 0.62, 0.8];
-      function drawLoss(ep) {
-        const w = cl.width, h = cl.height; L.clearRect(0, 0, w, h);
-        L.strokeStyle = col.line; L.globalAlpha = .35; L.lineWidth = 1; L.setLineDash([2, 5]);
-        for (let i = 1; i < 4; i++) { L.beginPath(); L.moveTo(0, h * i / 4); L.lineTo(w, h * i / 4); L.stroke(); }
-        L.setLineDash([]); L.globalAlpha = 1;
-        const X = (e) => 6 + (e / MAX) * (w - 12), Y = (v) => h - 10 - (v / 0.95) * (h - 22);
-        L.beginPath(); for (let e = 0; e <= ep; e++) { e ? L.lineTo(X(e), Y(loss(e))) : L.moveTo(X(0), Y(loss(0))); }
-        L.strokeStyle = col.ac; L.lineWidth = 2.2; L.lineJoin = 'round'; L.stroke();
-        L.lineTo(X(ep), h); L.lineTo(X(0), h); L.closePath(); L.globalAlpha = .1; L.fillStyle = col.ac; L.fill(); L.globalAlpha = 1;
-        L.beginPath(); L.arc(X(ep), Y(loss(ep)), 4, 0, 6.28); L.fillStyle = col.ac; L.fill();
-        L.beginPath(); L.arc(X(ep), Y(loss(ep)), 9, 0, 6.28); L.strokeStyle = col.ac; L.globalAlpha = .35; L.lineWidth = 1; L.stroke(); L.globalAlpha = 1;
-        $('#hcLossV').textContent = loss(ep).toFixed(3); $('#hcEp').textContent = String(ep).padStart(3, '0');
-      }
-      function drawLat(t, spread) {
-        const w = ca.width, h = ca.height; A.clearRect(0, 0, w, h);
-        A.strokeStyle = col.line; A.globalAlpha = .45; A.lineWidth = 1;
-        A.beginPath(); A.moveTo(0, h / 2); A.lineTo(w, h / 2); A.moveTo(w / 2, 0); A.lineTo(w / 2, h); A.stroke(); A.globalAlpha = 1;
-        const rot = t * 0.12;
-        pts.forEach((p) => {
-          const k = 0.25 + 0.75 * spread; // clusters tighten as training progresses
-          const x0 = p.bx + p.jx * 0.55 * (1.2 - k * 0.85) + Math.sin(t * .8 + p.ph) * 0.015;
-          const y0 = p.by + p.jy * 0.55 * (1.2 - k * 0.85) + Math.cos(t * .7 + p.ph) * 0.015;
-          const x = x0 * Math.cos(rot) - y0 * Math.sin(rot), y = x0 * Math.sin(rot) + y0 * Math.cos(rot);
-          A.beginPath(); A.arc(w / 2 + x * w * 0.5, h / 2 + y * h * 0.62, 3, 0, 6.28);
-          A.fillStyle = [col.ac, col.fg, col.line][p.c]; A.globalAlpha = .9; A.fill();
-        });
-        A.globalAlpha = 1;
-      }
-      readCol();
-      if (LS.reduced) { drawLoss(MAX - 1); drawLat(2, 1); return; }
-      let ep = 0, acc = 0, last = performance.now();
-      const tick = (now) => {
-        if (!cl.isConnected) return;
-        requestAnimationFrame(tick);
-        if (document.hidden) { last = now; return; }
-        const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        if (++frameN % 120 === 0) readCol();
-        acc += dt * 14; if (acc >= 1) { ep += Math.floor(acc); acc %= 1; }
-        if (ep >= MAX + 14) ep = 0;
-        const e = Math.min(ep, MAX - 1);
-        drawLoss(e); drawLat(now / 1000, e / (MAX - 1));
-      };
-      requestAnimationFrame(tick);
-    })();
-
+    LS.figure.init(view);
     LS.thumbs.clear();
     LS.ui.scan(view);
 
@@ -620,7 +505,7 @@
           <div class="stat" data-reveal><div class="stat__n"><span data-count="${LS.data.systems.length}"><span class="cnt">0</span></span></div><div class="stat__l"><b>GitHub repos</b>open source</div></div>
           <div class="stat" data-reveal><div class="stat__n"><span data-count="${LS.data.reels.length}"><span class="cnt">0</span></span></div><div class="stat__l"><b>Write-ups</b>Markdown</div></div>
           <div class="stat" data-reveal><div class="stat__n"><span data-count="0"><span class="cnt">0</span></span></div><div class="stat__l"><b>Build steps</b>plain HTML, CSS, JS</div></div>
-          <div class="stat" data-reveal><div class="stat__n"><span data-count="2"><span class="cnt">0</span></span></div><div class="stat__l"><b>Libraries</b>Three.js, marked</div></div>
+          <div class="stat" data-reveal><div class="stat__n"><span data-count="3"><span class="cnt">0</span></span></div><div class="stat__l"><b>Libraries</b>marked, KaTeX, Lenis</div></div>
           </div>
         <p class="note" style="margin-top:16px">Parameter counts are published figures for each model (base configurations). Memory figures are arithmetic: parameters × bytes per weight.</p>
       </div></section>

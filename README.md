@@ -7,7 +7,7 @@ Plain HTML, CSS and JS. No build step. Three.js r128 and marked are loaded from 
 ## Layout
 - `index.html` — shell (nav, tab bar, palette, loader).
 - `css/` — `tokens.css` (palette, fonts), `base.css` (nav, buttons, cursor, overlays), `app.css` (pages).
-- `js/` — `core.js` (router, data, helpers), `pages.js` (all routes), `ui.js` (palette, cursor, theme), `hero3d.js` + `ae.js` (live autoencoder), `sandbox.js` / `thumbs.js` (lab demos).
+- `js/` — `core.js` (router, data, helpers), `pages.js` (all routes), `ui.js` (palette, cursor, theme), `figure.js` (home autoencoder figure), `sandbox.js` / `thumbs.js` (lab demos).
 - `data/reels.json`, `data/systems.json`, `blogs/<keyword>.md`.
 
 ## Routes (hash-based)
