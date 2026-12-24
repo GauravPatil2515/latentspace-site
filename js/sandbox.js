@@ -3,7 +3,7 @@
       let activeModalExp = null, modalRaf = 0, modalT = 0, controlsEl = null;
       const sandboxState = {
         liliesAscii: false, fallsWind: 1.0, fallsAscii: true, mlAlgoIdx: 0, transformerStep: 0,
-        softmaxTemp: 0.7, shuffleSeed: 1,
+        softmaxTemp: 0.7, shuffleSeed: 1, neuronPreset: '7',
         digitGrid: [1,1,1,1,1, 0,0,0,1,0, 0,0,1,0,0, 0,1,0,0,0, 0,1,0,0,0],
         rdW: 64, rdH: 48, rdU: new Float32Array(64 * 48), rdV: new Float32Array(64 * 48),
         rdU2: new Float32Array(64 * 48), rdV2: new Float32Array(64 * 48), rdPainting: false,
@@ -342,9 +342,9 @@
         } else if (exp.sandboxType === 'turing') {
           addBtn('↻ Re-Seed Morphogens', () => { resetTuringSandbox(); LS.toast('Re-seeded Gray-Scott grid'); }, true);
         } else if (exp.sandboxType === 'neuron') {
-          addBtn('Load Digit "7"', () => { sandboxState.digitGrid = [...TEMPLATES_5X5[7]]; }, true);
-          addBtn('Load Digit "3"', () => { sandboxState.digitGrid = [...TEMPLATES_5X5[3]]; });
-          addBtn('Clear Grid', () => { sandboxState.digitGrid = new Array(25).fill(0); });
+          addBtn('Load Digit "7"', () => { sandboxState.digitGrid = [...TEMPLATES_5X5[7]]; sandboxState.neuronPreset = '7'; buildSandboxControls(exp); }, sandboxState.neuronPreset === '7');
+          addBtn('Load Digit "3"', () => { sandboxState.digitGrid = [...TEMPLATES_5X5[3]]; sandboxState.neuronPreset = '3'; buildSandboxControls(exp); }, sandboxState.neuronPreset === '3');
+          addBtn('Clear Grid', () => { sandboxState.digitGrid = new Array(25).fill(0); sandboxState.neuronPreset = 'clear'; buildSandboxControls(exp); }, sandboxState.neuronPreset === 'clear');
         } else if (exp.sandboxType === 'ml4') {
           ['01 LinReg', '02 K-Means', '03 SVM', '04 Tree'].forEach((lbl, i) => {
             addBtn(lbl, () => { sandboxState.mlAlgoIdx = i; buildSandboxControls(exp); }, i === sandboxState.mlAlgoIdx);

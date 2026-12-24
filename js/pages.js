@@ -331,8 +331,8 @@
       raf = on ? requestAnimationFrame(tick) : 0;
     }
     function place(e) {
-      const w = 244, h = 158;
-      tx = Math.min(innerWidth - w - 16, Math.max(16, e.clientX + 24));
+      const w = 244, h = 158, ir = idx.getBoundingClientRect();
+      tx = Math.min(innerWidth - w - 20, Math.max(e.clientX + 36, ir.right - w - 20));
       ty = Math.min(innerHeight - h - 16, Math.max(16, e.clientY - h * 0.55));
       if (!on) { cx = tx; cy = ty; }
     }
