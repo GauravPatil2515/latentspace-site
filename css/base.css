@@ -13,16 +13,6 @@ body {
   -webkit-font-smoothing: antialiased; overflow-x: hidden;
   padding-bottom: calc(var(--tab-h) + 28px);
 }
-/* ambient depth so the page never reads as a flat void */
-body::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(900px 520px at 85% -8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
-    radial-gradient(700px 480px at -5% 55%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
-    radial-gradient(color-mix(in srgb, var(--fg) 9%, transparent) 1px, transparent 1.3px) 0 0 / 28px 28px;
-  -webkit-mask-image: linear-gradient(#000 40%, rgba(0,0,0,.55));
-  mask-image: linear-gradient(#000 40%, rgba(0,0,0,.55));
-}
 ::selection { background: var(--accent-glow); color: var(--fg); }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
