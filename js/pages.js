@@ -59,33 +59,22 @@
 
           <div class="hero__stage" data-reveal>
             <div class="stage__bar">
-              <span class="stage__bar-l"><i aria-hidden="true"></i>AUTOENCODER · 12 → 2 → 12</span>
-              <span class="stage__bar-r"><span class="stage__tag">Three.js</span><span>Live 3D</span></span>
+              <span class="stage__bar-l"><i aria-hidden="true"></i>Loss surface · 3 optimizers</span>
+              <span class="stage__bar-r">Computed in your browser</span>
             </div>
-            <div class="hero__bg" id="hero3dBox" data-framed="1">
-              <svg class="hero__rings" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                <g fill="none" stroke="currentColor" stroke-width="1">
-                  <ellipse cx="400" cy="250" rx="120" ry="44" transform="rotate(-14 400 250)"/>
-                  <ellipse cx="400" cy="250" rx="220" ry="82" transform="rotate(-14 400 250)"/>
-                  <ellipse cx="400" cy="250" rx="340" ry="128" transform="rotate(-14 400 250)"/>
-                </g>
-                <g stroke="currentColor" stroke-width="1"><path d="M0 250H800M400 0V500" stroke-dasharray="2 7"/></g>
-              </svg>
-              <canvas id="heroThreeCanvas" role="img" aria-label="An autoencoder drawn in particles: layers of nodes narrow to a bottleneck holding the LATENTSPACE star, then widen again, with signals flowing from input to output"></canvas>
-              <span class="hero__lbl" data-lbl="in">input x</span>
-              <span class="hero__lbl hero__lbl--z" data-lbl="z">latent z</span>
-              <span class="hero__lbl" data-lbl="out">output x̂</span>
+            <div class="hero__bg" id="hero3dBox">
+              <canvas id="heroThreeCanvas" role="img" aria-label="A 3D loss surface with gradient descent, momentum and Adam descending from the same start point"></canvas>
+              <span class="hero__hint">Drag to rotate · click the surface to set a start</span>
             </div>
-            <div class="stage__stats" aria-hidden="true">
-              <div class="hcard">
-                <div class="hcard__h"><span>Reconstruction loss</span><b id="hcLossV">0.000</b></div>
-                <canvas id="hcLoss" width="440" height="120"></canvas>
-                <div class="hcard__f"><span>step <i id="hcEp">000</i></span><span>MSE · N=120 · 2-D</span></div>
-              </div>
-              <div class="hcard">
-                <div class="hcard__h"><span>Latent z, 2-D projection</span><b>3 clusters</b></div>
-                <canvas id="hcLat" width="440" height="120"></canvas>
-                <div class="hcard__f"><span>mint · ivory · plum</span><span>bottleneck</span></div>
+            <div class="stage__panel">
+              <table class="opt">
+                <thead><tr><th scope="col">Optimizer</th><th scope="col">Step</th><th scope="col">Loss</th></tr></thead>
+                <tbody id="heroOpt"></tbody>
+              </table>
+              <div class="stage__ctl">
+                <label class="stage__lr">Learning rate <input id="heroLr" type="range" min="0.01" max="0.3" step="0.01" value="0.06"><output id="heroLrV" for="heroLr">0.06</output></label>
+                <button type="button" class="qpill" id="heroRun">Run again</button>
+                <button type="button" class="qpill" id="heroRand">Random start</button>
               </div>
             </div>
           </div>
@@ -159,93 +148,15 @@
     </div>`;
 
     // 3D hero
-    const lite = LS.mobile || LS.touch;
-    if (window.THREE && LS.initHero) {
-      try { LS.initHero({ lite, reduced: LS.reduced, paused: () => document.hidden }); } catch (e) { console.warn('hero3d', e); }
-    } else {
-      $('#hero3dBox').style.display = 'none';
+    let stopHero = null;
+    try {
+      if (!window.THREE || !LS.initHero) throw new Error('three.js not loaded');
+      stopHero = LS.initHero({ lite: LS.mobile || LS.touch, reduced: LS.reduced, paused: () => document.hidden });
+    } catch (e) {
+      console.warn('hero3d', e);
+      $('.hero__stage', view).hidden = true;
+      $('.hero__grid', view).classList.add('hero__grid--solo');
     }
-
-
-    // hero cards: computed 3-cluster bottleneck projection + live MSE over the batch
-    (function heroCards() {
-      const cl = $('#hcLoss'), ca = $('#hcLat');
-      if (!cl || !ca) return;
-      const L = cl.getContext('2d'), A = ca.getContext('2d');
-      let col = null, frameN = 0;
-      const readCol = () => {
-        const cs = getComputedStyle(document.documentElement);
-        col = {
-          fg: cs.getPropertyValue('--fg').trim() || '#EDEDEA',
-          ac: cs.getPropertyValue('--accent').trim() || '#7CC9A4',
-          warm: cs.getPropertyValue('--warm').trim() || '#B57FBB',
-          line: cs.getPropertyValue('--line-strong').trim() || '#333'
-        };
-      };
-      let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const N = 120, MAX = 90;
-      const pts = Array.from({ length: N }, (_, i) => {
-        const c = i % 3, a = c * 2.09 + 0.4;
-        return { c, bx: Math.cos(a) * 0.56, by: Math.sin(a) * 0.5, jx: r() - .5, jy: r() - .5, ph: r() * 6.28 };
-      });
-      // precompute actual batch MSE at each step as dispersion shrinks toward cluster centroids
-      const losses = Array.from({ length: MAX }, (_, e) => {
-        const k = 0.25 + 0.75 * (e / (MAX - 1));
-        const disp = 0.55 * (1.2 - k * 0.85);
-        let mse = 0;
-        for (let i = 0; i < N; i++) mse += (pts[i].jx * disp) ** 2 + (pts[i].jy * disp) ** 2;
-        return (mse / N) * 8.5;
-      });
-      function drawLoss(ep) {
-        const w = cl.width, h = cl.height; L.clearRect(0, 0, w, h);
-        L.strokeStyle = col.line; L.globalAlpha = .35; L.lineWidth = 1; L.setLineDash([2, 5]);
-        for (let i = 1; i < 4; i++) { L.beginPath(); L.moveTo(0, h * i / 4); L.lineTo(w, h * i / 4); L.stroke(); }
-        L.setLineDash([]); L.globalAlpha = 1;
-        const maxL = Math.max(0.1, losses[0] * 1.12);
-        const X = (e) => 6 + (e / (MAX - 1)) * (w - 12), Y = (v) => h - 10 - (v / maxL) * (h - 22);
-        L.beginPath(); for (let e = 0; e <= ep; e++) { e ? L.lineTo(X(e), Y(losses[e])) : L.moveTo(X(0), Y(losses[0])); }
-        L.strokeStyle = col.ac; L.lineWidth = 2.2; L.lineJoin = 'round'; L.stroke();
-        L.lineTo(X(ep), h); L.lineTo(X(0), h); L.closePath(); L.globalAlpha = .1; L.fillStyle = col.ac; L.fill(); L.globalAlpha = 1;
-        L.beginPath(); L.arc(X(ep), Y(losses[ep]), 4, 0, 6.28); L.fillStyle = col.ac; L.fill();
-        L.beginPath(); L.arc(X(ep), Y(losses[ep]), 9, 0, 6.28); L.strokeStyle = col.ac; L.globalAlpha = .35; L.lineWidth = 1; L.stroke(); L.globalAlpha = 1;
-        $('#hcLossV').textContent = losses[ep].toFixed(3); $('#hcEp').textContent = String(ep).padStart(3, '0');
-      }
-      function drawLat(t, spread) {
-        const w = ca.width, h = ca.height; A.clearRect(0, 0, w, h);
-        A.strokeStyle = col.line; A.globalAlpha = .45; A.lineWidth = 1;
-        A.beginPath(); A.moveTo(0, h / 2); A.lineTo(w, h / 2); A.moveTo(w / 2, 0); A.lineTo(w / 2, h); A.stroke(); A.globalAlpha = 1;
-        const rot = t * 0.12;
-        pts.forEach((p) => {
-          const k = 0.25 + 0.75 * spread;
-          const x0 = p.bx + p.jx * 0.55 * (1.2 - k * 0.85) + Math.sin(t * .8 + p.ph) * 0.015;
-          const y0 = p.by + p.jy * 0.55 * (1.2 - k * 0.85) + Math.cos(t * .7 + p.ph) * 0.015;
-          const x = x0 * Math.cos(rot) - y0 * Math.sin(rot), y = x0 * Math.sin(rot) + y0 * Math.cos(rot);
-          A.beginPath(); A.arc(w / 2 + x * w * 0.5, h / 2 + y * h * 0.62, 3, 0, 6.28);
-          A.fillStyle = [col.ac, col.fg, col.warm][p.c]; A.globalAlpha = .88; A.fill();
-        });
-        A.globalAlpha = 1;
-      }
-      readCol();
-      const themeMo = new MutationObserver(() => {
-        readCol();
-        if (LS.reduced) { drawLoss(MAX - 1); drawLat(2, 1); }
-      });
-      themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      if (LS.reduced) { drawLoss(MAX - 1); drawLat(2, 1); return; }
-      let ep = 0, acc = 0, last = performance.now();
-      const tick = (now) => {
-        if (!cl.isConnected) { themeMo.disconnect(); return; }
-        requestAnimationFrame(tick);
-        if (document.hidden) { last = now; return; }
-        const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        if (++frameN % 120 === 0) readCol();
-        acc += dt * 14; if (acc >= 1) { ep += Math.floor(acc); acc %= 1; }
-        if (ep >= MAX + 14) ep = 0;
-        const e = Math.min(ep, MAX - 1);
-        drawLoss(e); drawLat(now / 1000, e / (MAX - 1));
-      };
-      requestAnimationFrame(tick);
-    })();
 
     LS.thumbs.clear();
     $$('canvas[data-type]', view).forEach((c) => LS.thumbs.add(c, c.dataset.type));
@@ -253,6 +164,7 @@
 
     const stopPreview = initModelPreview($('#idx'));
     return () => {
+      stopHero && stopHero();
       stopPreview && stopPreview();
       LS.thumbs.clear();
     };
