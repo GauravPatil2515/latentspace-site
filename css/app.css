@@ -393,3 +393,26 @@ p { text-wrap: pretty; }
   .card:hover, .card:focus-visible, .card:focus-within, .btn:hover, .card:hover .card__thumb canvas, .toc a:hover, .toc a.is-on, .idx__row:hover .idx__a, .brand:hover svg { transform: none; }
   .idx__row:hover { padding-left: 0; }
 }
+
+/* hero morph caption */
+.mcap { position: absolute; z-index: 3; right: var(--gutter, 32px); bottom: 14px; width: 250px; }
+.mcap[hidden] { display: none; }
+.mcap__row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 500 10px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
+.mcap__name { font-weight: 500; color: var(--fg); white-space: nowrap; }
+.mcap__link { display: inline-flex; align-items: center; gap: 7px; padding: 6px 0; color: var(--accent); white-space: nowrap; }
+.mcap__link:hover, .mcap__link:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.mcap__segs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.mcap__seg { height: 24px; padding: 0; border: 0; cursor: pointer; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 2px no-repeat; }
+.mcap__seg:hover { background-image: linear-gradient(var(--fg-3), var(--fg-3)); }
+.mcap__seg[aria-current="true"] { background-image: linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--line-strong), var(--line-strong)); background-position: left center; background-size: calc(var(--p, 0) * 100%) 2px, 100% 2px; }
+.no-motion .mcap__seg[aria-current="true"] { --p: 1 !important; }
+.livedot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: livedot 2s ease-out infinite; }
+.livedot[hidden] { display: none; }
+@keyframes livedot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+.hcard { transition: opacity .5s; }
+.hcard--lat { bottom: 78px; }
+.hero.is-morphed .hcard { opacity: 0; }
+@media (max-width: 900px) { .mcap { left: var(--gutter, 20px); right: auto; } }
+@media (max-width: 759px) { .mcap { bottom: calc(var(--tab-h) + 8px); } }
+@media (prefers-reduced-motion: reduce) { .livedot { animation: none; } }
+.no-motion .livedot { animation: none; }

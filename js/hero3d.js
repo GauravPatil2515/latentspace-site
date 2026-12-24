@@ -19,13 +19,15 @@
   /* soft round glow for every point cloud */
   const VERT = `
     attribute float aSize; attribute float aA; attribute vec3 aFrom; attribute float aDelay;
-    uniform float uScale, uBuild, uTime, uDrift;
+    uniform float uScale, uBuild, uTime, uDrift, uMouseOn, uMouseR; uniform vec2 uMouse;
     varying vec3 vC; varying float vA;
     void main(){
       float b = clamp((uBuild - aDelay) / 0.55, 0.0, 1.0); b = b * b * (3.0 - 2.0 * b);
       vec3 p = mix(aFrom, position, b);
       p += uDrift * vec3(sin(uTime * 0.21 + position.y * 1.7 + aDelay * 9.0), cos(uTime * 0.17 + position.x * 1.3), sin(uTime * 0.13 + position.z)) * 0.35;
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      vec2 md = mv.xy - uMouse;
+      mv.xy += normalize(md + 0.0001) * smoothstep(uMouseR, 0.0, length(md)) * uMouseOn * uMouseR * 0.45;
       gl_Position = projectionMatrix * mv;
       gl_PointSize = max(1.0, aSize * uScale / -mv.z);
       float depth = clamp(1.0 - (-mv.z - 12.5) / 9.0, 0.25, 1.0);
@@ -75,6 +77,7 @@
     const dustG = new THREE.Group(); scene.add(dustG);
 
     const shared = { uScale: { value: 1 }, uBuild: { value: reduced ? 2 : 0 }, uTime: { value: 0 } };
+    const mouse = { uMouse: { value: new THREE.Vector2() }, uMouseOn: { value: 0 }, uMouseR: { value: 1.5 } };
     const disposables = [];
     function cloud(n, add, opt) {
       opt = opt || {};
@@ -88,7 +91,7 @@
       g.setAttribute('aA', new THREE.BufferAttribute(a, 1));
       g.setAttribute('aDelay', new THREE.BufferAttribute(delay, 1));
       const m = new THREE.ShaderMaterial({
-        uniforms: { uScale: opt.scale || shared.uScale, uBuild: shared.uBuild, uTime: shared.uTime, uAlpha: { value: 1 }, uDrift: { value: opt.drift || 0 } },
+        uniforms: { uScale: opt.scale || shared.uScale, uBuild: shared.uBuild, uTime: shared.uTime, uAlpha: { value: 1 }, uDrift: { value: opt.drift || 0 }, uMouse: mouse.uMouse, uMouseOn: mouse.uMouseOn, uMouseR: mouse.uMouseR },
         vertexShader: VERT, fragmentShader: opt.frag || FRAG, vertexColors: true, transparent: true, depthWrite: false
       });
       const p = new THREE.Points(g, m); p.frustumCulled = false; add.add(p);
@@ -249,6 +252,17 @@
 
     /* ---- theme ---- */
     let P = PALS.dark;
+    /* ---- the morph cloud: autoencoder first, then shapes from the labs ---- */
+    let morph = null, ae = 1, redraw = null;
+    if (LS.createMorph) {
+      morph = LS.createMorph({
+        THREE, count: lite ? 4500 : 9000, sources: [E.pos, N.pos], reduced,
+        uniforms: Object.assign({ uScale: shared.uScale, uTime: shared.uTime }, mouse),
+        onJump: () => redraw && redraw(),
+      });
+      rig.add(morph.points);
+      disposables.push(morph);
+    }
     function applyTheme() {
       const light = document.documentElement.getAttribute('data-theme') === 'light';
       P = light ? PALS.light : PALS.dark;
@@ -287,6 +301,8 @@
         c.m.blending = P.add ? THREE.AdditiveBlending : THREE.NormalBlending; c.m.needsUpdate = true;
       }
       LG.m.uniforms.uAlpha.value = light ? 0.95 : 1;
+      if (morph) morph.theme(P);
+      if (redraw) redraw();
     }
     for (const c of [E, N, S, LG, MOON, D]) { c.g.attributes.position.needsUpdate = true; }
     applyTheme();
@@ -312,24 +328,28 @@
       const fov = camera.fov * Math.PI / 180, visH = 2 * Math.tan(fov / 2) * camera.position.z, visW = visH * camera.aspect;
       baseScale = wide ? Math.min(0.95, (visW * 0.44) / SPAN) : Math.min(0.9, (visW * 0.96) / SPAN);
       rig.scale.setScalar(baseScale);
-      rig.position.set(wide ? visW * 0.215 : 0, wide ? 0.05 : -visH * 0.27, 0);
+      rig.position.set(wide ? visW * 0.215 : 0, wide ? 0.05 : -visH * (W < 760 ? 0.23 : 0.27), 0);
       shared.uScale.value = (Hh * dpr) / (2 * Math.tan(fov / 2)) * baseScale;
       dustScale.value = (Hh * dpr) / (2 * Math.tan(fov / 2));
+      mouse.uMouseR.value = Math.max(0.9, 1.7 * baseScale);
+      if (morph) morph.points.scale.setScalar(wide ? 1 : 1.25);
       camera.updateProjectionMatrix();
+      if (redraw) redraw();
     }
     resize();
     const ro = new ResizeObserver(resize); ro.observe(box);
 
     /* ---- interaction ---- */
-    let px = 0, py = 0, pxT = 0, pyT = 0, hot = 0, hotT = 0, scroll = 0, last = performance.now(), t0 = last, visible = true;
+    let px = 0, py = 0, pxT = 0, pyT = 0, hot = 0, hotT = 0, over = 0, nx = 0, ny = 0, scroll = 0, last = performance.now(), t0 = last, visible = true;
     const hero = box.closest('.hero') || box;
     function onMove(e) {
       const r = box.getBoundingClientRect();
       const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
       pxT = (u - 0.5) * 2; pyT = (v - 0.5) * 2;
       hotT = wide ? (u > 0.45 ? 1 : 0) : 0;
+      nx = u * 2 - 1; ny = 1 - v * 2; over = 1;
     }
-    function onLeave() { pxT = pyT = 0; hotT = 0; }
+    function onLeave() { pxT = pyT = 0; hotT = 0; over = 0; }
     function onScroll() { const h = hero.offsetHeight || 1; scroll = Math.min(1, Math.max(0, window.scrollY / (h * 0.8))); }
     if (!LS.touch) { hero.addEventListener('pointermove', onMove); hero.addEventListener('pointerleave', onLeave); }
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -381,7 +401,7 @@
     }
     function placeLabels() {
       if (!wide) { labels.forEach((l) => (l.el.style.opacity = '0')); return; }
-      const vis = ss((shared.uBuild.value - 1.1) / 0.6) * (1 - scroll);
+      const vis = ss((shared.uBuild.value - 1.1) / 0.6) * (1 - scroll) * ae;
       labels.forEach((l) => {
         tmp.copy(l.v); rig.localToWorld(tmp); tmp.project(camera);
         l.el.style.transform = `translate(${((tmp.x + 1) / 2) * W}px, ${((1 - tmp.y) / 2) * Hh}px) translate(-50%, 0)`;
@@ -421,9 +441,14 @@
       placeMoon(sec);
       pulse = Math.max(0, pulse - dt * 0.9);
       logo.scale.setScalar(1 + pulse * 0.07 + hot * 0.04);
-      LG.m.uniforms.uAlpha.value = (P.add ? 0.85 : 0.9) + pulse * 0.15;
-      E.m.uniforms.uAlpha.value = 1 + hot * 0.6;
-      wireM.opacity = Math.min(1, Math.max(0, (shared.uBuild.value - 0.7) / 0.8)) * (P.add ? 0.9 : 0.85) * (1 + hot * 0.35);
+      if (morph) ae = morph.update(dt, scroll);
+      const half = Math.tan(camera.fov * Math.PI / 360) * (camera.position.z + scroll * 3);
+      mouse.uMouse.value.set(nx * half * camera.aspect, ny * half);
+      mouse.uMouseOn.value += (over - mouse.uMouseOn.value) * Math.min(1, dt * 6);
+      LG.m.uniforms.uAlpha.value = ((P.add ? 0.85 : 0.9) + pulse * 0.15) * ae;
+      E.m.uniforms.uAlpha.value = (1 + hot * 0.6) * ae;
+      N.m.uniforms.uAlpha.value = S.m.uniforms.uAlpha.value = MOON.m.uniforms.uAlpha.value = ae;
+      wireM.opacity = Math.min(1, Math.max(0, (shared.uBuild.value - 0.7) / 0.8)) * (P.add ? 0.9 : 0.85) * (1 + hot * 0.35) * ae;
       pose(sec);
       rig.position.z = -scroll * 3;
       placeLabels();
@@ -433,8 +458,16 @@
     if (reduced) {
       for (let i = 0; i < 6; i++) stepSignals(0.4, 1);
       stepNodes(0, 0); placeMoon(0); pose(0); placeLabels();
-      wireM.opacity = P.add ? 0.9 : 0.85;
-      renderer.render(scene, camera);
+      // no loop: redraw once after a caption click, theme change or resize
+      redraw = () => {
+        if (morph) ae = morph.update(0, 0);
+        LG.m.uniforms.uAlpha.value = (P.add ? 0.85 : 0.9) * ae;
+        E.m.uniforms.uAlpha.value = N.m.uniforms.uAlpha.value = S.m.uniforms.uAlpha.value = MOON.m.uniforms.uAlpha.value = ae;
+        wireM.opacity = (P.add ? 0.9 : 0.85) * ae;
+        placeLabels();
+        renderer.render(scene, camera);
+      };
+      redraw();
       return cleanup;
     }
     raf = requestAnimationFrame(frame);

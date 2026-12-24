@@ -57,10 +57,21 @@
             <div class="hcard__h"><span>Latent z, 2-D view</span><b>3 clusters</b></div>
             <canvas id="hcLat" width="440" height="190"></canvas>
           </div>
-          <canvas id="heroThreeCanvas" role="img" aria-label="An autoencoder drawn in particles: layers of nodes narrow to a bottleneck holding the LATENTSPACE star, then widen again, with signals flowing from input to output"></canvas>
+          <canvas id="heroThreeCanvas" role="img" aria-label="Particles that begin as an autoencoder and reshape into a neuron, softmax bars, an attention grid, a lily and the Turing planet; the caption below names the shape and links to its lab"></canvas>
           <span class="hero__lbl" data-lbl="in">input x</span>
           <span class="hero__lbl hero__lbl--z" data-lbl="z">latent z</span>
           <span class="hero__lbl" data-lbl="out">output x̂</span>
+        </div>
+        <div class="mcap" id="mcap">
+          <div class="mcap__row"><b class="mcap__name">Autoencoder</b><a class="mcap__link" href="#/archive"><i class="livedot" aria-hidden="true" hidden></i><span>All labs</span></a></div>
+          <div class="mcap__segs">
+            <button type="button" class="mcap__seg" aria-label="Show the autoencoder"></button>
+            <button type="button" class="mcap__seg" aria-label="Show the neuron"></button>
+            <button type="button" class="mcap__seg" aria-label="Show softmax"></button>
+            <button type="button" class="mcap__seg" aria-label="Show attention"></button>
+            <button type="button" class="mcap__seg" aria-label="Show the living lily"></button>
+            <button type="button" class="mcap__seg" aria-label="Show the Turing planet"></button>
+          </div>
         </div>
         <div class="wrap hero__in"><div class="hero__copy">
           <h1 class="h-display hero__h" data-split>The math under machine learning, <em class="hero__em">made to <em class="it">run.</em></em></h1>
@@ -130,6 +141,7 @@
       try { LS.initHero({ lite, reduced: LS.reduced, paused: () => document.hidden }); } catch (e) { console.warn('hero3d', e); }
     } else {
       $('#hero3dBox').style.display = 'none';
+      $('#mcap').hidden = true;
     }
 
 
