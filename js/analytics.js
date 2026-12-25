@@ -17,6 +17,26 @@
     document.head.appendChild(script);
   }
 
+  // Umami (open source, cookieless). Inert until UMAMI_WEBSITE_ID is set to the
+  // website ID from your Umami dashboard; then the script loads and every event
+  // is mirrored to it. Set UMAMI_SRC to your own host if self-hosting.
+  var UMAMI_WEBSITE_ID = '';
+  var UMAMI_SRC = 'https://cloud.umami.is/script.js';
+  if (UMAMI_WEBSITE_ID && !local) {
+    var umami = document.createElement('script');
+    umami.defer = true;
+    umami.src = UMAMI_SRC;
+    umami.setAttribute('data-website-id', UMAMI_WEBSITE_ID);
+    document.head.appendChild(umami);
+  }
+
+  function emit(name, data) {
+    window.va('event', { name: name, data: data });
+    if (window.umami && typeof window.umami.track === 'function') {
+      window.umami.track(name, data);
+    }
+  }
+
   var MAX_LABEL = 60;
 
   function cleanLabel(el) {
@@ -53,7 +73,7 @@
     if (!(target instanceof Element)) return;
     var el = target.closest(INTERACTIVE);
     if (!el) return;
-    window.va('event', { name: 'click', data: describe(el) });
+    emit('click', describe(el));
   }, true);
 
   var lastRoute = null;
@@ -61,7 +81,7 @@
     var route = location.hash || '#/';
     if (route === lastRoute) return;
     lastRoute = route;
-    window.va('event', { name: 'route', data: { route: route } });
+    emit('route', { route: route });
   }
   window.addEventListener('hashchange', trackRoute);
   trackRoute();
