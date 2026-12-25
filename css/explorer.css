@@ -1,11 +1,12 @@
 .explorer {
   display: grid; height: 100svh; min-height: 620px;
-  grid-template: "intro" auto "quote" auto "scene" minmax(0,1fr) "controls" auto / minmax(0,1fr);
+  grid-template: "intro" auto "scene" minmax(0,1fr) "controls" auto / minmax(0,1fr);
   padding: clamp(32px, 5vh, 64px) 0 clamp(28px, 4vh, 40px);
   border-top: 1px solid var(--divider);
   background: var(--background-secondary);
 }
 .intro { grid-area: intro; padding-inline: var(--edge); }
+.intro__link { display: inline-block; margin-top: 18px; color: var(--foreground); font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .intro h2 { font-size: clamp(38px, 4.3vw, 76px); line-height: 1.04; letter-spacing: -.05em; font-weight: 620; }
 .intro p { color: var(--foreground-secondary); font-size: clamp(17px, 1.45vw, 24px); line-height: 1.35; letter-spacing: -.017em; margin-top: 14px; max-width: 54ch; text-wrap: balance; }
 .stage { grid-area: scene; display: grid; grid-template-columns: auto minmax(0,1fr) auto; grid-template-rows: minmax(0,1fr); min-height: 0; }
@@ -51,7 +52,13 @@
 }
 
 /* Quote under the explorer heading */
-.quote-band { grid-area: quote; margin: 0; padding: clamp(14px, 1.6vw, 24px) var(--edge); border-block: 1px solid var(--line); }
-.quote-band__text { margin: 0; max-width: 62ch; }
-.quote-band__text p { margin: 0; color: var(--foreground); font-size: clamp(17px, 1.5vw, 24px); line-height: 1.4; letter-spacing: -.017em; text-wrap: pretty; }
-.quote-band__text cite { display: block; margin-top: 12px; color: var(--foreground-muted); font-size: 14px; font-style: normal; letter-spacing: .01em; }
+
+/* Dedicated quote page (#/quote) */
+.quote-page { padding-block: clamp(56px, 10vh, 140px); }
+.quote-page .wrap { max-width: 980px; }
+.quote-page__figure { margin: 24px 0 0; }
+.quote-page__text { margin: 0; }
+.quote-page__text p { margin: 0; color: var(--foreground); font-size: clamp(28px, 3.6vw, 56px); line-height: 1.16; letter-spacing: -.035em; font-weight: 520; text-wrap: balance; }
+.quote-page__cite { display: block; margin-top: 28px; color: var(--foreground-muted); font-size: 16px; }
+.quote-page__back { margin-top: 56px; }
+.quote-page__back a { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
