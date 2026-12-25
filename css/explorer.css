@@ -62,3 +62,20 @@
 .quote-page__cite { display: block; margin-top: 28px; color: var(--foreground-muted); font-size: 16px; }
 .quote-page__back { margin-top: 56px; }
 .quote-page__back a { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Quote page: E / T / P cards and related definitions */
+.quote-page__epT { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
+.quote-page__card { display: grid; gap: 8px; padding: 22px; border: 1px solid var(--divider); border-radius: 14px; color: var(--foreground); text-decoration: none; transition: border-color .2s, transform .2s var(--ease); }
+.quote-page__card:hover, .quote-page__card:focus-visible { border-color: var(--accent-purple-light); transform: translateY(-2px); }
+.quote-page__card > span:not(.quote-page__letter) { color: var(--foreground-muted); font-size: 14px; line-height: 1.45; }
+.quote-page__letter { color: var(--accent-purple-light); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.quote-page__defs { margin-top: 72px; }
+.quote-page__list { margin: 16px 0 0; display: grid; gap: 0; border-top: 1px solid var(--divider); }
+.quote-page__list > div { padding: 24px 0; border-bottom: 1px solid var(--divider); }
+.quote-page__list dt { font-size: 18px; font-weight: 600; color: var(--foreground); }
+.quote-page__list dd { margin: 10px 0 0; }
+.quote-page__list dd p { margin: 0; color: var(--foreground); font-size: 17px; line-height: 1.5; }
+.quote-page__list dd small { display: block; margin-top: 8px; color: var(--foreground-muted); font-size: 13px; line-height: 1.5; }
+.quote-page__list dd a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.quote-page__tag { margin-left: 8px; padding: 2px 8px; border: 1px solid var(--divider); border-radius: 999px; color: var(--foreground-muted); font-size: 11px; font-weight: 500; vertical-align: middle; }
+@media (max-width: 759px) { .quote-page__epT { grid-template-columns: 1fr; } }

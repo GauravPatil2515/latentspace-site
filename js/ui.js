@@ -83,6 +83,7 @@
         { g: 'Labs', t: 'Autoencoder', s: 'Train in the browser', k: 'compression', run: go('#/autoencoder') },
         { g: 'Labs', t: 'Loss surface', s: 'Compare optimizers', k: 'gradient descent', run: go('#/optimizers') },
         { g: 'Pages', t: 'Numbers', s: 'Machine learning in numbers', k: 'stats parameters scale memory', run: go('#/numbers') },
+        { g: 'Pages', t: 'Definition', s: 'What does it mean to learn?', k: 'quote definition learning mitchell experience tasks performance samuel representation', run: go('#/quote') },
       ];
       LS.data.reels.forEach((r) => items.push({ g: 'Labs', t: r.keyword, s: r.title, k: [r.id, r.category, (r.aliases || []).join(' '), (r.tags || []).join(' ')].join(' '), run: go('#/lab/' + r.keyword.toLowerCase()) }));
       LS.data.reels.forEach((r) => items.push({ g: 'Write-ups', t: r.keyword + ' — blog', s: 'Markdown write-up', k: r.title, run: go('#/blog/' + r.keyword.toLowerCase()) }));

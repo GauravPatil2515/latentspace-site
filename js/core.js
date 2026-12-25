@@ -18,6 +18,28 @@
   LS.$$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   LS.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   LS.clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /* ---------- share metadata (per route) ---------- */
+  // Defaults come from index.html; a route may set LS.pageMeta = { description } during render.
+  const metaDefaults = {
+    title: 'LATENTSPACE — Same Internet. Different Layer.',
+    description: (document.querySelector('meta[name="description"]') || {}).content || '',
+  };
+  function setMetaTag(sel, content) {
+    const el = document.querySelector(sel);
+    if (el && content) el.setAttribute('content', content);
+  }
+  LS.applyMeta = (pageTitle) => {
+    const meta = LS.pageMeta || {};
+    const title = pageTitle ? pageTitle + ' — LATENTSPACE' : metaDefaults.title;
+    const desc = meta.description || metaDefaults.description;
+    setMetaTag('meta[name="description"]', desc);
+    setMetaTag('meta[property="og:title"]', title);
+    setMetaTag('meta[property="og:description"]', desc);
+    setMetaTag('meta[name="twitter:title"]', title);
+    setMetaTag('meta[name="twitter:description"]', desc);
+    LS.pageMeta = null;
+  };
   LS.pad = (n, w) => String(n).padStart(w || 2, '0');
 
   let toastTimer = 0;
@@ -141,6 +163,7 @@
       const params = hit.params;
 
       const animate = !first && !LS.reduced;
+      LS.pageMeta = null;
       if (typeof teardown === 'function') { try { teardown(); } catch (e) { console.error(e); } }
       teardown = null;
       view.innerHTML = '';
@@ -162,6 +185,7 @@
         view.innerHTML = '<section class="section"><div class="wrap empty"><h2 class="h-section">Signal lost.</h2><p class="lede">Something failed to load. <a href="#/">Back to start</a>.</p></div></section>';
       }
       document.title = (LS.pageTitle ? LS.pageTitle + ' — ' : '') + 'LATENTSPACE';
+      LS.applyMeta(LS.pageTitle);
       LS.pageTitle = '';
       document.dispatchEvent(new CustomEvent('ls:rendered', { detail: LS.route }));
       if (!first) view.focus({ preventScroll: true });

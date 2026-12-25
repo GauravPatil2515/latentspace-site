@@ -258,6 +258,21 @@ function renderJournal(section) {
         </div>
       </details>
     </div>`).join('');
+  // Reveal rows as they scroll into view (skipped for reduced motion / no IntersectionObserver).
+  if (!LS.reduced && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.2 });
+    list.classList.add('is-reveal-ready');
+    list.querySelectorAll('.algorithm-row').forEach((row, i) => {
+      row.style.transitionDelay = (i % 6) * 60 + 'ms';
+      io.observe(row);
+    });
+  }
   const links = list.querySelectorAll('.algorithm-item');
   let active;
   function show(index) {

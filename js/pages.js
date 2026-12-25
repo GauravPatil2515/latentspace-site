@@ -113,6 +113,7 @@
     const i = reels.indexOf(r), prev = reels[(i - 1 + reels.length) % reels.length], next = reels[(i + 1) % reels.length];
     const clone = r.githubUrl ? 'git clone ' + r.githubUrl + '.git' : '';
     pageTitle(r.keyword + ' — ' + r.title);
+    LS.pageMeta = { description: r.title + '. Interactive machine learning lab, runs in your browser.' };
     view.innerHTML = `<div class="page">
       <header class="lab-hero"><div class="bg-grid"></div><div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a> <span>/</span> <a href="#/archive">Archive</a> <span>/</span> ${esc(r.keyword)}</nav>
@@ -274,6 +275,7 @@
     const r = LS.findReel(p.slug) || LS.data.reels.find((x) => blogSlug(x) === p.slug.toLowerCase());
     if (!r) { view.innerHTML = `<div class="page"><section class="section"><div class="wrap empty"><h2 class="h-section">No write-up called “${esc(p.slug)}”.</h2><p style="margin:18px"><a class="btn" href="#/archive">Back to archive</a></p></div></section></div>`; return null; }
     pageTitle(r.title + ' — write-up');
+    LS.pageMeta = { description: 'Write-up: ' + r.title + '.' };
     view.innerHTML = `<div class="page">
       <header class="phead"><div class="bg-grid"></div><div class="wrap">
         <nav class="crumbs"><a href="#/">Home</a> <span>/</span> <a href="#/journal">Journal</a> <span>/</span> <a href="${reelHref(r)}">${esc(r.keyword)}</a> <span>/</span> Write-up</nav>
