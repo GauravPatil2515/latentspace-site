@@ -1,6 +1,6 @@
 .explorer {
   display: grid; height: 100svh; min-height: 620px;
-  grid-template: "intro" auto "scene" minmax(0,1fr) "controls" auto / minmax(0,1fr);
+  grid-template: "intro" auto "quote" auto "scene" minmax(0,1fr) "controls" auto / minmax(0,1fr);
   padding: clamp(32px, 5vh, 64px) 0 clamp(28px, 4vh, 40px);
   border-top: 1px solid var(--divider);
   background: var(--background-secondary);
@@ -49,3 +49,9 @@
   .segment button { width: 52px; }
   .probe canvas { width: 54px; height: 54px; }
 }
+
+/* Quote under the explorer heading */
+.quote-band { grid-area: quote; margin: 0; padding: clamp(14px, 1.6vw, 24px) var(--edge); border-block: 1px solid var(--line); }
+.quote-band__text { margin: 0; max-width: 62ch; }
+.quote-band__text p { margin: 0; color: var(--foreground); font-size: clamp(17px, 1.5vw, 24px); line-height: 1.4; letter-spacing: -.017em; text-wrap: pretty; }
+.quote-band__text cite { display: block; margin-top: 12px; color: var(--foreground-muted); font-size: 14px; font-style: normal; letter-spacing: .01em; }

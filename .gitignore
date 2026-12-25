@@ -1,0 +1,4 @@
+# Local tool output and editor/agent scratch folders
+.playwright-mcp/
+.impeccable/
+__pycache__/

@@ -60,7 +60,7 @@ def run(browser):
         p.wait_for_selector('#surface[data-renderer=webgl]')
         assert p.locator('html').get_attribute('data-theme') == 'dark'
         assert p.locator('.scene canvas').count() == 1  # only the empty thumbnail
-        assert p.locator('.topics > *').count() == 5
+        assert p.locator('.topics__group:not([aria-hidden]) > *').count() == 9
         assert p.locator('#headline').inner_text().splitlines() == ['The shape of','machine','learning.']
         assert p.evaluate("document.querySelector('#latent-explorer').getBoundingClientRect().top >= innerHeight-1")
         fits(p)
@@ -75,6 +75,7 @@ def run(browser):
         print(w,h,'OK')
     p.set_viewport_size(dict(width=1440,height=900))
     p.goto(url,wait_until='networkidle')
+    p.add_style_tag(content='.topics__track{animation-play-state:paused!important}')  # freeze marquee so clicks are stable
     p.wait_for_selector('#surface[data-renderer=webgl]')
     print('Local initial navigation', p.evaluate('window.vitals'))
     p.click('#themeBtn')
@@ -83,14 +84,14 @@ def run(browser):
     p.mouse.move(0,0)
     p.screenshot(path='screenshots/landing-light.png')
     p.click('#themeBtn')
-    p.click('[data-focus="#rate"]')
+    p.click('.topics__group:not([aria-hidden]) [data-focus="#rate"]', force=True)
     assert p.evaluate("document.activeElement.id==='rate'")
     p.keyboard.press('Home')
     assert p.locator('.optimizer output').inner_text() == '0.01'
     p.keyboard.press('End')
     assert p.locator('.optimizer output').inner_text() == '0.30'
     p.locator('#rate').fill('0.08')
-    p.click('[data-focus="#surface"]')
+    p.click('.topics__group:not([aria-hidden]) [data-focus="#surface"]', force=True)
     assert p.evaluate("document.activeElement.id==='surface'")
     p.keyboard.press('ArrowLeft')
     p.keyboard.press('Home')
@@ -113,7 +114,7 @@ def run(browser):
     p.wait_for_timeout(240)
     assert paused == p.evaluate('draws.surface')
     p.click('#replay')
-    p.click('[data-focus="#latent-explorer"]')
+    p.click('.topics__group:not([aria-hidden]) [data-focus="#latent-explorer"]', force=True)
     p.wait_for_function("document.querySelector('#latent-explorer').getBoundingClientRect().top<1")
     home(p)
     p.wait_for_timeout(400)
@@ -240,13 +241,14 @@ def run(browser):
         return t.startsWith('webgl') ? null : context.call(this,t,...args);
       }""")
     p.goto(url,wait_until='networkidle')
+    p.add_style_tag(content='.topics__track{animation-play-state:paused!important}')  # freeze marquee so clicks are stable
     p.wait_for_selector('#surface[data-renderer=canvas]')
     p.locator('#rate').fill('0.01')
     p.tap('#replay')
     assert p.locator('#replay').get_attribute('aria-pressed')=='true'
     p.tap('#replay')
     p.locator('#rate').fill('0.08')
-    p.tap('[data-focus="#latent-explorer"]')
+    p.tap('.topics__group:not([aria-hidden]) [data-focus="#latent-explorer"]', force=True)
     p.wait_for_selector('.scene[data-renderer=canvas]')
     p.wait_for_timeout(350)
     assert p.evaluate("""document.querySelector('.scene canvas').getContext('2d')

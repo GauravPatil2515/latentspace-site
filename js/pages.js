@@ -55,7 +55,7 @@
           <nav class="exp__links" aria-label="Links for ${esc(names[r.keyword] || r.title)}">
             <a href="${reelHref(r)}">Open the lab ${ARROW}</a>
             ${r.blogPath ? `<a href="#/blog/${esc(blogSlug(r))}">Write-up ${ARROW}</a>` : ''}
-            <a href="${esc(r.githubUrl)}" target="_blank" rel="noopener">Source ↗</a>
+            ${r.githubUrl ? `<a href="${esc(r.githubUrl)}" target="_blank" rel="noopener">Source ↗</a>` : ''}
             <a href="${esc(r.reelUrl)}" target="_blank" rel="noopener">Reel ↗</a>
           </nav>
         </div>
@@ -111,7 +111,7 @@
     const r = LS.findReel(p.id);
     if (!r) { view.innerHTML = `<div class="page"><section class="section"><div class="wrap empty"><h2 class="h-section">No lab called “${esc(p.id)}”.</h2><p class="lede" style="margin:18px auto">Try one of: ${reels.map((x) => esc(x.keyword)).join(', ')}.</p><a class="btn" href="#/archive">Open the archive</a></div></section></div>`; return null; }
     const i = reels.indexOf(r), prev = reels[(i - 1 + reels.length) % reels.length], next = reels[(i + 1) % reels.length];
-    const clone = 'git clone ' + r.githubUrl + '.git';
+    const clone = r.githubUrl ? 'git clone ' + r.githubUrl + '.git' : '';
     pageTitle(r.keyword + ' — ' + r.title);
     view.innerHTML = `<div class="page">
       <header class="lab-hero"><div class="bg-grid"></div><div class="wrap">
@@ -121,14 +121,14 @@
         <p class="lede">${esc(r.shortDesc)}</p>
         ${r.formula ? `<div class="formula mono">${esc(r.formula)}</div>` : ''}
         <div class="lab-actions">
-          <a class="btn" href="${esc(r.githubUrl)}" target="_blank" rel="noopener">${GHI} GitHub repo</a>
+          ${r.githubUrl ? `<a class="btn" href="${esc(r.githubUrl)}" target="_blank" rel="noopener">${GHI} GitHub repo</a>` : ''}
           ${r.reelUrl ? `<a class="btn btn--ghost" href="${esc(r.reelUrl)}" target="_blank" rel="noopener">Watch the reel</a>` : ''}
           <button class="btn btn--ghost" id="shareBtn">Copy share link</button>
         </div>
       </div></header>
 
       <nav class="subnav" aria-label="Lab sections"><div class="wrap subnav__in">
-        <a href="#sec-sandbox" data-sec="sec-sandbox" class="is-on">Sandbox</a><a href="#sec-source" data-sec="sec-source">Source</a><a href="#sec-blog" data-sec="sec-blog">Blog</a><a href="#sec-repo" data-sec="sec-repo">Repo</a>
+        <a href="#sec-sandbox" data-sec="sec-sandbox" class="is-on">Sandbox</a><a href="#sec-source" data-sec="sec-source">Source</a><a href="#sec-blog" data-sec="sec-blog">Blog</a>${r.githubUrl ? `<a href="#sec-repo" data-sec="sec-repo">Repo</a>` : ''}
         <span class="subnav__sp"></span><span class="tag">${esc(r.keyword)}</span>
         <div class="subnav__bar"></div>
       </div></nav>
@@ -155,7 +155,7 @@
       <section class="lab-sec" id="sec-source"><div class="wrap">
         <div class="lab-sec__h"><span>02</span><h2>Source</h2></div>
         <div class="codebox"><div class="codebox__bar"><b>${esc(r.fileName)}</b><span>${esc(r.language)}</span><button class="btn btn--ghost btn--sm" id="copyCode">Copy code</button></div><pre><code id="codeEl"></code></pre></div>
-        <div class="clone"><code class="mono">${esc(clone)}</code><button class="btn btn--ghost btn--sm" id="copyClone">Copy</button></div>
+        ${clone ? `<div class="clone"><code class="mono">${esc(clone)}</code><button class="btn btn--ghost btn--sm" id="copyClone">Copy</button></div>` : ''}
         ${r.reelSpec ? `<p class="note" style="margin-top:14px">Reel spec: ${esc(r.reelSpec)}</p>` : ''}
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px">${(r.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
       </div></section>
@@ -166,11 +166,11 @@
         <p style="margin-top:18px"><a class="btn btn--ghost btn--sm" href="#/blog/${esc(blogSlug(r))}">Open as a full page ${ARROW}</a></p>
       </div></section>
 
-      <section class="lab-sec" id="sec-repo"><div class="wrap">
+      ${r.githubUrl ? `<section class="lab-sec" id="sec-repo"><div class="wrap">
         <div class="lab-sec__h"><span>04</span><h2>Repo</h2></div>
         <p class="lede">Everything above lives in one repository: code, assets and the Markdown source of the write-up. Clone it, fork it, ship something stranger.</p>
         <div class="lab-actions" style="margin-top:20px"><a class="btn" href="${esc(r.githubUrl)}" target="_blank" rel="noopener">${GHI} Open on GitHub</a></div>
-      </div></section>
+      </div></section>` : ''}
 
       <nav class="pn" aria-label="Previous and next lab">
         <a href="${reelHref(prev)}"><small>← Previous</small><b>${esc(prev.title)}</b></a>
@@ -183,7 +183,7 @@
     code.className = 'language-' + r.fileName.split('.').pop();
     highlight(code);
     $('#copyCode').addEventListener('click', () => LS.copy(r.code || '', 'Code'));
-    $('#copyClone').addEventListener('click', () => LS.copy(clone, 'Clone command'));
+    $('#copyClone')?.addEventListener('click', () => LS.copy(clone, 'Clone command'));
     $('#shareBtn').addEventListener('click', () => LS.copy(location.origin + location.pathname + '?kw=' + r.keyword, 'Share link'));
 
     try { LS.sandbox.mount($('#sbCanvas'), $('#sbCtl'), r); } catch (e) { console.warn('sandbox', e); }
@@ -200,7 +200,7 @@
       const t = document.getElementById(a.dataset.sec);
       t && t.scrollIntoView({ behavior: LS.reduced ? 'auto' : 'smooth', block: 'start' });
     }));
-    return () => { stopArticle(); spy.disconnect(); try { LS.sandbox.unmount(); } catch (e) {} };
+    return () => { stopArticle(); spy.disconnect(); try { LS.sandbox.unmount(); } catch (e) { console.warn('sandbox unmount', e); } };
   });
 
   async function fetchMd(r) {
@@ -208,11 +208,11 @@
       const res = await fetch(r.blogPath.replace(/^\.\//, ''));
       if (!res.ok) throw new Error(res.status);
       return await res.text();
-    } catch (e) { return null; }
+    } catch (e) { console.warn('article fetch failed', r.blogPath, e); return null; }
   }
   function renderMd(md, r) {
     if (md && window.marked) {
-      try { return window.marked.parse(md); } catch (e) { /* fall through */ }
+      try { return window.marked.parse(md); } catch (e) { console.warn('marked failed, showing fallback', e); }
     }
     return `<h1>${esc(r.title)}</h1><p>${esc(r.shortDesc)}</p>${r.formula ? `<pre><code>${esc(r.formula)}</code></pre>` : ''}<p class="dim">The full write-up could not be loaded.</p>`;
   }
@@ -278,13 +278,13 @@
       <header class="phead"><div class="bg-grid"></div><div class="wrap">
         <nav class="crumbs"><a href="#/">Home</a> <span>/</span> <a href="#/journal">Journal</a> <span>/</span> <a href="${reelHref(r)}">${esc(r.keyword)}</a> <span>/</span> Write-up</nav>
         <h1 class="h-display">${esc(r.title)}</h1>
-        <div class="lab-actions" style="margin-top:22px"><a class="btn" href="${reelHref(r)}">Open the lab ${ARROW}</a><a class="btn btn--ghost" href="${esc(r.githubUrl)}" target="_blank" rel="noopener">GitHub</a></div>
+        <div class="lab-actions" style="margin-top:22px"><a class="btn" href="${reelHref(r)}">Open the lab ${ARROW}</a>${r.githubUrl ? `<a class="btn btn--ghost" href="${esc(r.githubUrl)}" target="_blank" rel="noopener">GitHub</a>` : ''}</div>
       </div></header>
       <section class="section section--tight"><div class="wrap"><div class="blog-layout"><article class="prose" id="blogEl"><p class="dim mono">Loading…</p></article><aside class="toc" id="tocEl"></aside></div></div></section>
       <section class="wrap inline-demo"><h2>Try the experiment</h2>
         <div class="sandbox"><div class="sandbox__win"><canvas width="640" height="480" aria-label="${esc(r.title)}"></canvas></div>
         <div class="sandbox__ctl"></div></div>
-        <a href="${esc(r.githubUrl)}" target="_blank" rel="noopener">Source on GitHub ↗</a>
+        ${r.githubUrl ? `<a href="${esc(r.githubUrl)}" target="_blank" rel="noopener">Source on GitHub ↗</a>` : ''}
       </section></div>`;
     LS.sandbox.mount($('.inline-demo canvas'), $('.inline-demo .sandbox__ctl'), r);
     const stopArticle = loadBlog(r, $('#blogEl'), $('#tocEl'));

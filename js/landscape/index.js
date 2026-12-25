@@ -6,8 +6,23 @@ const topics = [
   ['Neural Networks','M4 4h20v20H4Z','#/lab/neuron'],
   ['Loss Landscapes','M25 14a11 11 0 1 1-22 0 11 11 0 1 1 22 0','#surface'],
   ['Representation','M14 1 27 14 14 27 1 14Z','#latent-explorer'],
-  ['Generative Models','M8 4h12l6 10-6 10H8L2 14Z','#/lab/transformer']
+  ['Generative Models','M8 4h12l6 10-6 10H8L2 14Z','#/lab/transformer'],
+  ['Backpropagation','M4 22 12 6l4 9 8-11','#/architecture'],
+  ['Embeddings','M4 4h4v4H4zM20 20h4v4h-4zM8 6l12 16','#latent-explorer'],
+  ['Attention','M14 3a11 11 0 1 1 0 22 11 11 0 0 1 0-22M14 9a5 5 0 1 0 0 10 5 5 0 0 0 0-10','#/lab/transformer'],
+  ['Optimization','M2 22 9 13l5 5 12-14','#/optimizers']
 ];
+
+// Topic strip items. The strip is rendered twice for the seamless marquee;
+// the copy is hidden from assistive tech and removed from the tab order.
+function topicItems(copy) {
+  const hidden = copy ? ' tabindex="-1"' : '';
+  return topics.map(([name,path,target]) => {
+    const content = `<svg viewBox="0 0 28 28" aria-hidden="true"><path d="${path}"/></svg>${name}`;
+    return target.startsWith('#/') ? `<a href="${target}"${hidden}>${content}</a>` :
+      `<button type="button" data-focus="${target}"${hidden}>${content}</button>`;
+  }).join('');
+}
 
 const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 
@@ -262,7 +277,7 @@ export function home(view) {
   view.innerHTML = `<section id="loss-landscape" aria-labelledby="headline">
     <div class="composition">
       <div class="statement">
-        <h1 id="headline">The shape of<br>machine<br>learning.</h1>
+        <h1 id="headline">The shape of<br>machine<br><span class="accent">learning.</span></h1>
         <p>Interactive experiments in machine<br> learning, mathematics and code art.</p>
       </div>
       <a class="follow" href="https://instagram.com/laatentspace" target="_blank" rel="noopener">Follow LATENTSPACE on Instagram
@@ -285,11 +300,10 @@ export function home(view) {
       </div>
     </div>
     <nav class="topics" aria-label="Mathematical topics">
-      ${topics.map(([name,path,target]) => {
-        const content = `<svg viewBox="0 0 28 28" aria-hidden="true"><path d="${path}"/></svg>${name}`;
-        return target.startsWith('#/') ? `<a href="${target}">${content}</a>` :
-          `<button type="button" data-focus="${target}">${content}</button>`;
-      }).join('')}
+      <div class="topics__track">
+        <div class="topics__group">${topicItems(false)}</div>
+        <div class="topics__group" aria-hidden="true">${topicItems(true)}</div>
+      </div>
     </nav>
   </section>
   <section id="latent-explorer" class="explorer" tabindex="-1" aria-labelledby="digits-title"></section>

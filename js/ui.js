@@ -44,7 +44,9 @@
           root.dataset.theme = name === 'home' || matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           sync();
         }
-      } catch {}
+      } catch {
+        /* Storage can be blocked (private mode); fall back to the default theme. */
+      }
     });
   }
 

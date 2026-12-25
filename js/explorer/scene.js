@@ -13,7 +13,11 @@ const icon = id => '<svg class="icon" aria-hidden="true"><use href="#' + id + '"
 export function explorer(view) {
   view.innerHTML = `
     <header class="intro"><h2 id="digits-title">Explore latent space.</h2>
-      <p>See how a machine learning model organizes handwritten digits in a lower-dimensional space.</p></header>
+      <p>See how a machine learning model organizes handwritten digits in a lower-dimensional space.</p>
+    </header>
+    <figure class="quote-band">
+      <blockquote class="quote-band__text"><p>&ldquo;A computer program is said to learn from experience E with respect to some class of tasks T and performance measure P, if its performance at tasks in T, as measured by P, improves with experience E.&rdquo;</p><cite>Tom M. Mitchell, <em>Machine Learning</em> (1997)</cite></blockquote>
+    </figure>
     <div class="stage">
     <div class="digit-strip digit-strip--left" aria-hidden="true">${LEFT_DIGITS.map(digitTile).join('')}</div>
     <div class="scene" tabindex="0" role="group" aria-label="Handwritten MNIST digits, projected with UMAP. Nearby points often share handwriting features." aria-describedby="help">
