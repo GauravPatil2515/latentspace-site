@@ -1,196 +1,51 @@
-/* LATENTSPACE — UI furniture: loader, nav, tab bar, menu, cursor, magnetic, reveal/split/scrub/count-up, palette, progress ring */
 (function () {
   'use strict';
-  const LS = (window.LS = window.LS || {});
+  const LS = window.LS;
   const { $, $$, esc } = LS;
   const root = document.documentElement;
-
-  /* ---------- ready gate ---------- */
-  let readyRes; const readyP = new Promise((r) => (readyRes = r));
-  LS.ready = readyP;
-
-  /* ---------- loader (instant — no fake wait) ---------- */
-  function loader() {
-    const el = $('#loader');
-    if (el) el.remove();
-    root.classList.remove('is-locked');
-    readyRes();
-  }
-
-  /* ---------- nav / tab bar / menu ---------- */
   function nav() {
-    const nv = $('#nav'), tb = $('#tabbar'), links = $('#navLinks'), pill = $('#navPill');
-    let lastY = scrollY, ticking = false;
-    function onScroll() {
-      const y = scrollY, dy = y - lastY;
-      nv.classList.toggle('is-solid', y > 12);
-      if (Math.abs(dy) > 6) {
-        const hide = y > 140 && dy > 0 && !$('#menu').classList.contains('is-open');
-        nv.classList.toggle('is-hidden', hide);
-        tb.classList.toggle('is-hidden', hide);
-        root.style.setProperty('--sub-top', hide ? '0px' : 'var(--nav-h)');
-        lastY = y;
+    const menu = $('#menuBtn'), theme = $('#themeBtn');
+    function expand(open) {
+      menu.setAttribute('aria-expanded', String(open));
+    }
+    menu.onclick = () => expand(menu.getAttribute('aria-expanded') !== 'true');
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.sidebar') || e.target.closest('a')) expand(false);
+    });
+    document.addEventListener('focusin', e => {
+      if (!e.target.closest('.sidebar')) expand(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+        expand(false);
+        menu.focus();
       }
-      if (y < 40) { nv.classList.remove('is-hidden'); tb.classList.remove('is-hidden'); root.style.setProperty('--sub-top', 'var(--nav-h)'); }
-      ticking = false;
-    }
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-    onScroll();
-
-    // sliding pill
-    function movePill(a) {
-      if (!a) { pill.style.opacity = 0; return; }
-      const lr = links.getBoundingClientRect(), r = a.getBoundingClientRect();
-      pill.style.width = r.width + 'px';
-      pill.style.transform = 'translateX(' + (r.left - lr.left) + 'px)';
-      pill.style.opacity = 1;
-    }
-    const active = () => $('a.is-active', links);
-    $$('a', links).forEach((a) => {
-      a.addEventListener('mouseenter', () => movePill(a));
-      a.addEventListener('focus', () => movePill(a));
     });
-    links.addEventListener('mouseleave', () => movePill(active()));
-    links.addEventListener('focusout', () => movePill(active()));
-    addEventListener('resize', () => movePill(active()));
-
-    // active state per route
-    function mark() {
-      const name = LS.route.name === 'lab' || LS.route.name === 'blog' ? 'archive' : LS.route.name;
-      $$('a', links).forEach((a) => a.classList.toggle('is-active', a.dataset.route === name));
-      $$('a', tb).forEach((a) => a.classList.toggle('is-active', (a.dataset.route || 'home') === (name || 'home')));
-      nv.classList.remove('is-hidden'); tb.classList.remove('is-hidden');
-      root.style.setProperty('--sub-top', 'var(--nav-h)');
-      movePill(active());
-      closeMenu();
-    }
-    document.addEventListener('ls:route', mark);
-    document.fonts && document.fonts.ready.then(() => movePill(active()));
-
-    // overlay menu
-    const menu = $('#menu'), mbtn = $('#menuBtn');
-    function openMenu() { menu.classList.add('is-open'); menu.setAttribute('aria-hidden', 'false'); mbtn.setAttribute('aria-expanded', 'true'); mbtn.classList.add('is-active'); root.classList.add('is-locked'); }
-    function closeMenu() { if (!menu.classList.contains('is-open')) return; menu.classList.remove('is-open'); menu.setAttribute('aria-hidden', 'true'); mbtn.setAttribute('aria-expanded', 'false'); mbtn.classList.remove('is-active'); root.classList.remove('is-locked'); }
-    mbtn.addEventListener('click', () => (menu.classList.contains('is-open') ? closeMenu() : openMenu()));
-    const mclose = $('#menuClose');
-    mclose && mclose.addEventListener('click', closeMenu);
-    $$('a', menu).forEach((a) => a.addEventListener('click', closeMenu));
-    addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
-    mq(LS.mq.mobile, (m) => { if (!m) closeMenu(); });
-
-    // theme buttons
-    $('#themeBtn').addEventListener('click', (e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      LS.theme.toggle({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-    });
-    $('#menuTheme').addEventListener('click', (e) => {
-      LS.theme.toggle({ x: e.clientX, y: e.clientY });
-    });
-  }
-  function mq(m, fn) { m.addEventListener ? m.addEventListener('change', (e) => fn(e.matches)) : m.addListener((e) => fn(e.matches)); }
-
-  /* ---------- cursor + magnetic ---------- */
-  function cursor() {
-    if (LS.touch) return;
-    // magnetic buttons (delegated)
-    let mag = null;
-    addEventListener('mousemove', (e) => {
-      if (LS.reduced) return;
-      const t = e.target.closest ? e.target.closest('[data-magnetic]') : null;
-      if (mag && mag !== t) { mag.style.transform = ''; mag = null; }
-      if (!t) return;
-      mag = t;
-      const r = t.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width / 2)) * 0.25;
-      const dy = (e.clientY - (r.top + r.height / 2)) * 0.25;
-      t.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-    }, { passive: true });
-  }
-
-  /* ---------- reveal / split / count-up / scrub ---------- */
-  let io = null;
-  function ensureIO() {
-    if (io) return io;
-    io = new IntersectionObserver((ents) => {
-      ents.forEach((en) => {
-        if (!en.isIntersecting) return;
-        io.unobserve(en.target);
-        const el = en.target;
-        readyP.then(() => {
-          el.classList.add('is-in');
-          if (el.hasAttribute('data-count')) countUp(el);
-        });
+    $('.skip').onclick = e => {
+      e.preventDefault();
+      $('#view').focus();
+      window.scrollTo(0, 0);
+    };
+    const sync = () => theme.setAttribute('aria-checked', String(LS.theme.get() === 'dark'));
+    theme.onclick = LS.theme.toggle;
+    addEventListener('ls:theme', sync);
+    sync();
+    document.addEventListener('ls:route', () => {
+      expand(false);
+      const { name } = LS.route;
+      const active = ({ lab: 'archive', numbers: 'archive', blog: 'journal' })[name] || name;
+      $$('[data-route]').forEach(a => {
+        if (a.dataset.route === active) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
       });
-    }, { threshold: 0.02, rootMargin: '0px' });
-    return io;
-  }
-  function splitText(el) {
-    if (el.dataset.splitDone) return;
-    el.dataset.splitDone = '1';
-    let i = 0;
-    (function walk(node) {
-      Array.from(node.childNodes).forEach((n) => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach((w) => {
-            if (!w) return;
-            if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(' ')); return; }
-            const o = document.createElement('span'); o.className = 'split-w';
-            const s = document.createElement('span'); s.style.setProperty('--i', i++); s.textContent = w;
-            o.appendChild(s); frag.appendChild(o);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1 && !n.matches('svg,canvas')) walk(n);
-      });
-    })(el);
-    el.classList.add('split');
-  }
-  function countUp(el) {
-    const to = parseFloat(el.dataset.count), dec = +el.dataset.dec || 0;
-    const target = $('.cnt', el) || el;
-    const fmt = (v) => dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US');
-    if (LS.reduced) { target.textContent = fmt(to); return; }
-    const t0 = performance.now(), D = 650;
-    (function tick(now) {
-      const k = LS.clamp((now - t0) / D, 0, 1), e = 1 - Math.pow(1 - k, 4);
-      target.textContent = fmt(to * e);
-      if (k < 1) requestAnimationFrame(tick);
-    })(t0);
-  }
-  LS.ui = {
-    scan(scope) {
-      scope = scope || document;
-      const obs = ensureIO();
-      $$('[data-split]', scope).forEach(splitText);
-      $$('[data-reveal],[data-split],[data-count]', scope).forEach((el) => {
-        if (LS.reduced) { el.classList.add('is-in'); if (el.hasAttribute('data-count')) countUp(el); }
-        else obs.observe(el);
-      });
-      scrubInit(scope);
-    },
-    countUp
-  };
-
-  // scroll-scrubbed manifest: words light up with scroll progress
-  let scrubs = [];
-  function scrubInit(scope) {
-    $$('[data-scrub]', scope).forEach((p) => {
-      if (!p.dataset.done) {
-        p.dataset.done = '1';
-        const html = p.innerHTML.replace(/(<[^>]+>)|([^<\s]+)/g, (m, tag, word) => tag ? tag : '<span class="mw">' + word + '</span>');
-        p.innerHTML = html;
-      }
-      scrubs.push({ el: p, words: $$('.mw', p) });
-    });
-    scrubs = scrubs.filter((s) => s.el.isConnected);
-    updScrub();
-  }
-  function updScrub() {
-    scrubs.forEach((s) => {
-      const r = s.el.getBoundingClientRect();
-      const k = LS.reduced ? 1 : LS.clamp((innerHeight * 0.86 - r.top) / (r.height + innerHeight * 0.34), 0, 1);
-      const n = Math.round(k * s.words.length);
-      s.words.forEach((w, i) => w.classList.toggle('on', i < n));
+      $('#footer').hidden = name === 'home';
+      root.classList.toggle('landing', name === 'home');
+      try {
+        if (!localStorage.getItem('ls-theme')) {
+          root.dataset.theme = name === 'home' || matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          sync();
+        }
+      } catch {}
     });
   }
 
@@ -199,7 +54,7 @@
     function upd() {
       const max = document.documentElement.scrollHeight - innerHeight;
       const k = max > 0 ? LS.clamp(scrollY / max, 0, 1) : 0;
-      updScrub();
+
       const sb = $('.subnav__bar');
       if (sb) sb.style.setProperty('--p', k.toFixed(4));
     }
@@ -221,8 +76,11 @@
       const ext = (u) => () => window.open(u, '_blank', 'noopener');
       items = [
         { g: 'Pages', t: 'Home', s: 'Overview & labs', k: 'home start', run: go('#/') },
-        { g: 'Pages', t: 'Archive', s: 'All reels & labs', k: 'reels labs experiments', run: go('#/archive') },
-        { g: 'Pages', t: 'Open source', s: 'GitHub repositories', k: 'github repos open source systems', run: go('#/systems') },
+        { g: 'Pages', t: 'Experiments', s: 'All reels & labs', k: 'archive reels labs experiments', run: go('#/archive') },
+        { g: 'Pages', t: 'Projects', s: 'GitHub repositories', k: 'github repos open source systems', run: go('#/systems') },
+        { g: 'Pages', t: 'Journal', s: 'All write-ups', k: 'blog', run: go('#/journal') },
+        { g: 'Labs', t: 'Autoencoder', s: 'Train in the browser', k: 'compression', run: go('#/autoencoder') },
+        { g: 'Labs', t: 'Loss surface', s: 'Compare optimizers', k: 'gradient descent', run: go('#/optimizers') },
         { g: 'Pages', t: 'Numbers', s: 'Machine learning in numbers', k: 'stats parameters scale memory', run: go('#/numbers') },
       ];
       LS.data.reels.forEach((r) => items.push({ g: 'Labs', t: r.keyword, s: r.title, k: [r.id, r.category, (r.aliases || []).join(' '), (r.tags || []).join(' ')].join(' '), run: go('#/lab/' + r.keyword.toLowerCase()) }));
@@ -247,30 +105,35 @@
       const q = input.value.trim().toLowerCase();
       shown = (q ? items.map((it) => ({ it, sc: score(it, q) })).filter((x) => x.sc >= 0).sort((a, b) => a.sc - b.sc).map((x) => x.it) : items).slice(0, 40);
       if (sel >= shown.length) sel = 0;
+      input.removeAttribute('aria-activedescendant');
       if (!shown.length) { list.innerHTML = '<div class="pal__empty">Nothing in this layer matches “' + esc(input.value) + '”.</div>'; return; }
       let html = '', g = '';
       shown.forEach((it, i) => {
         if (it.g !== g) { g = it.g; html += '<div class="pal__grp">' + esc(g) + '</div>'; }
-        html += '<div class="pal__it' + (i === sel ? ' is-sel' : '') + '" role="option" data-i="' + i + '"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>';
+        html += '<div class="pal__it' + (i === sel ? ' is-sel' : '') + '" role="option" aria-selected="' + (i === sel) + '" id="command-' + i + '" data-i="' + i + '"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>';
       });
       list.innerHTML = html;
+      input.setAttribute('aria-activedescendant', 'command-' + sel);
       const s = $('.is-sel', list); s && s.scrollIntoView({ block: 'nearest' });
     }
     function open() {
       if (pal.classList.contains('is-open')) return;
-      if (!items.length) build();
+      build();
       lastFocus = document.activeElement;
       pal.classList.add('is-open'); root.classList.add('is-locked');
       input.value = ''; sel = 0; render();
-      setTimeout(() => input.focus(), 30);
+      input.setAttribute('aria-expanded','true');
+      input.focus();
     }
     function close() {
+      input.setAttribute('aria-expanded','false');
       pal.classList.remove('is-open'); root.classList.remove('is-locked');
       if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+      lastFocus = null;
     }
-    function run(i) { const it = shown[i]; if (!it) return; close(); setTimeout(it.run, 60); }
+    function run(i) { const it = shown[i]; if (!it) return; close(); it.run(); }
     input.addEventListener('input', () => { sel = 0; render(); });
-    list.addEventListener('mousemove', (e) => { const n = e.target.closest('.pal__it'); if (n && +n.dataset.i !== sel) { sel = +n.dataset.i; $$('.pal__it', list).forEach((x) => x.classList.toggle('is-sel', x === n)); } });
+    list.addEventListener('mousemove', (e) => { const n = e.target.closest('.pal__it'); if (n && +n.dataset.i !== sel) { sel = +n.dataset.i; input.setAttribute('aria-activedescendant', n.id); $$('.pal__it', list).forEach(x => { x.classList.toggle('is-sel', x === n); x.setAttribute('aria-selected', String(x === n)); }); } });
     list.addEventListener('click', (e) => { const n = e.target.closest('.pal__it'); if (n) run(+n.dataset.i); });
     pal.addEventListener('mousedown', (e) => { if (e.target === pal) close(); });
     addEventListener('keydown', (e) => {
@@ -281,6 +144,7 @@
         if (e.key === '/' && tag !== 'input' && tag !== 'textarea') { e.preventDefault(); open(); }
         return;
       }
+      if (e.key === 'Tab') { e.preventDefault(); input.focus(); }
       if (e.key === 'Escape') { e.preventDefault(); close(); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(shown.length, 1); render(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + shown.length) % Math.max(shown.length, 1); render(); }
@@ -290,10 +154,17 @@
     LS.palette = { open, close };
   }
 
-  LS.ui.init = function () {
-    if (LS.reduced) root.classList.add('no-motion');
-    LS.mq.reduce.addEventListener && LS.mq.reduce.addEventListener('change', (e) => root.classList.toggle('no-motion', e.matches));
-    loader(); nav(); cursor(); ring(); palette();
-    document.addEventListener('ls:rendered', () => LS.ui.scan($('#view')));
+  LS.ui = {
+    init() {
+      nav();
+      ring();
+      palette();
+      document.addEventListener('ls:route', () => {
+        if ($('#pal').classList.contains('is-open')) LS.palette.close();
+      });
+      document.addEventListener('ls:rendered', () => {
+        $$('[data-count]').forEach(el => el.textContent = el.dataset.count);
+      });
+    }
   };
 })();

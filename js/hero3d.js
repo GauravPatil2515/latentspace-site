@@ -1,4 +1,4 @@
-/* LATENTSPACE — home hero: three optimizers descending a 3D loss surface (three.js r128).
+/* LATENTSPACE — optimizer experiment: three optimizers descending a 3D loss surface (three.js r128).
    Every step shown is computed here from the analytic gradient of the surface. */
 (function () {
   'use strict';
@@ -47,7 +47,71 @@
     }
   ];
 
-  /* opts: { lite, reduced, paused() }. Throws if WebGL is unavailable. Returns a cleanup function. */
+  // Canvas loss contours use the same analytic gradients and optimizer steps.
+  function contourView(canvas, rows, lrInput, lrOut, runBtn, randBtn) {
+    const parent = canvas.parentElement;
+    parent.querySelector('.hero__hint').textContent = 'Click the contour map to change the starting point';
+    canvas.setAttribute('aria-label', 'Loss contours with optimizer paths from a common start');
+    canvas.width = canvas.height = 480;
+    canvas.style.cssText = 'width:auto;max-width:100%;left:50%;transform:translateX(-50%);cursor:crosshair';
+    const ctx = canvas.getContext('2d');
+    let start = [-2.3, 1.9];
+    const bands = new Uint8Array(160 * 160);
+    for (let i = 0; i < bands.length; i++) {
+      const value = loss((i%160-80)*R/80, (Math.floor(i/160)-80)*R/80);
+      bands[i] = Math.floor((value + 2)*9);
+    }
+    function plot() {
+      const p = PALS[LS.theme.get()];
+      const lr = Number(lrInput.value);
+      lrOut.textContent = lr.toFixed(2);
+      ctx.clearRect(0,0,480,480);
+      ctx.fillStyle = p.contour;
+      ctx.globalAlpha = .16;
+      for (let i=0; i<bands.length; i++) {
+        if (bands[i] !== bands[i-1] || bands[i] !== bands[i-160])
+          ctx.fillRect(i%160*3, Math.floor(i/160)*3, 2, 2);
+      }
+      ctx.globalAlpha = 1;
+      rows.replaceChildren();
+      OPTIMIZERS.forEach((o,i) => {
+        const s = { x:start[0], y:start[1], n:0, vx:0, vy:0, mx:0, my:0 };
+        ctx.strokeStyle = ctx.fillStyle = p.opt[i];
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(240+s.x*80,240+s.y*80);
+        while (s.n < MAX_STEPS) {
+          const x = s.x, y = s.y;
+          o.step(s,grad(x,y),lr);
+          s.x = LS.clamp(s.x,-R,R);
+          s.y = LS.clamp(s.y,-R,R);
+          s.n++;
+          ctx.lineTo(240+s.x*80,240+s.y*80);
+          if (Math.hypot(s.x-x,s.y-y)<.0015 && Math.hypot(...grad(s.x,s.y))<.02) break;
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(240+s.x*80,240+s.y*80,5,0,Math.PI*2);
+        ctx.fill();
+        const tr = rows.insertRow();
+        tr.innerHTML = '<th scope="row"><i aria-hidden="true"></i></th>';
+        tr.querySelector('i').style.background = p.opt[i];
+        tr.firstChild.append(o.name);
+        tr.insertCell().textContent = s.n;
+        tr.insertCell().textContent = loss(s.x,s.y).toFixed(3);
+      });
+    }
+    canvas.onclick = e => {
+      start = [(e.offsetX/canvas.clientWidth-.5)*6, (e.offsetY/canvas.clientHeight-.5)*6];
+      plot();
+    };
+    runBtn.onclick = lrInput.oninput = plot;
+    randBtn.onclick = () => { start = [Math.random()*5-2.5, Math.random()*5-2.5]; plot(); };
+    window.addEventListener('ls:theme',plot);
+    plot();
+    return () => window.removeEventListener('ls:theme',plot);
+  }
+
   LS.initHero = function (opts) {
     const THREE = window.THREE;
     const { lite = false, reduced = false, paused = () => false } = opts || {};
@@ -60,7 +124,9 @@
     const randBtn = document.getElementById('heroRand');
     if (!box || !canvas || !rows || !lrInput) return () => {};
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const context = THREE && canvas.getContext('webgl2', { antialias:true, alpha:true });
+    if (!context) return contourView(canvas, rows, lrInput, lrOut, runBtn, randBtn);
+    const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.75 : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;

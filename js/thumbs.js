@@ -1,11 +1,11 @@
 /* LATENTSPACE — animated card thumbnails (ported verbatim from v1) */
 (function(){ const LS = window.LS = window.LS || {};
-      const cardThumbCanvases = [];
+
       function drawCardThumbnail(canvas, type, t) {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         const w = canvas.width, h = canvas.height;
-        ctx.fillStyle = '#0A0D0C';
+        ctx.fillStyle = getComputedStyle(canvas).backgroundColor;
         ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = 'rgba(78,90,85, 0.16)';
         ctx.lineWidth = 1;
@@ -148,23 +148,31 @@
           });
         }
       }
-      let thumbTime = 0, lastThumbTick = 0, running = false;
+      let frame, time = 0, last = 0;
+      const visible = new Set();
       function tick(now) {
-        if (!running) return;
-        if (now - lastThumbTick >= 55 && !document.hidden) {
-          lastThumbTick = now; thumbTime += LS.reduced ? 0 : 0.04;
-          for (let i = cardThumbCanvases.length - 1; i >= 0; i--) {
-            const c = cardThumbCanvases[i];
-            if (!c.canvas.isConnected) { cardThumbCanvases.splice(i, 1); continue; }
-            drawCardThumbnail(c.canvas, c.type, thumbTime);
-          }
+        if (now - last >= 60) {
+          last = now;
+          time += .05;
+          visible.forEach(c => drawCardThumbnail(c, c.dataset.type, time));
         }
-        requestAnimationFrame(tick);
+        frame = requestAnimationFrame(tick);
       }
+      function schedule() {
+        cancelAnimationFrame(frame);
+        if (visible.size && !LS.reduced && !document.hidden) frame = requestAnimationFrame(tick);
+      }
+      const observer = new IntersectionObserver(entries => {
+        for (const e of entries) {
+          if (e.isIntersecting && e.target.isConnected) visible.add(e.target);
+          else visible.delete(e.target);
+        }
+        schedule();
+      });
+      document.addEventListener('visibilitychange', schedule);
+      LS.mq.reduce.addEventListener('change',schedule);
       LS.thumbs = {
-        draw: drawCardThumbnail,
-        add(canvas, type) { cardThumbCanvases.push({ canvas, type }); drawCardThumbnail(canvas, type, thumbTime); },
-        clear() { cardThumbCanvases.length = 0; },
-        start() { if (running) return; running = true; requestAnimationFrame(tick); },
+        add(canvas,type) { drawCardThumbnail(canvas,type,time); observer.observe(canvas); },
+        clear() { observer.disconnect(); visible.clear(); schedule(); }
       };
 })();

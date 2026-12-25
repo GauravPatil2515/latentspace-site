@@ -312,8 +312,9 @@
         }
       }
 
-      const onPD = (e) => { sandboxState.rdPainting = true; handleModalCanvasPointer(e, true); };
-      const onPM = (e) => { if (sandboxState.rdPainting) handleModalCanvasPointer(e, false); };
+      const redraw = () => { if (LS.reduced) renderModalSandboxFrame(); };
+      const onPD = (e) => { sandboxState.rdPainting = true; handleModalCanvasPointer(e, true); redraw(); };
+      const onPM = (e) => { if (sandboxState.rdPainting) { handleModalCanvasPointer(e, false); redraw(); } };
       window.addEventListener('pointerup', () => { sandboxState.rdPainting = false; });
 
       function buildSandboxControls(exp) {
@@ -322,7 +323,7 @@
         const addBtn = (label, onClick, accent = false) => {
           const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
           b.className = 'chip' + (accent ? ' is-on' : ''); b.setAttribute('data-cursor', 'RUN');
-          b.onclick = onClick; wrap.appendChild(b); return b;
+          b.onclick = e => { onClick(e); redraw(); }; wrap.appendChild(b); return b;
         };
 
         if (exp.sandboxType === 'lilies') {
@@ -366,9 +367,20 @@
 
       function loop() {
         if (!activeModalExp || !modalCanvas || !modalCanvas.isConnected) { activeModalExp = null; return; }
-        if (!document.hidden) { modalT += LS.reduced ? 0.004 : 0.025; renderModalSandboxFrame(); }
+        if (LS.reduced) return;
+        if (!document.hidden) { modalT += 0.025; renderModalSandboxFrame(); }
         modalRaf = requestAnimationFrame(loop);
       }
+      let visible = false;
+      LS.mq.reduce.addEventListener('change', () => {
+        cancelAnimationFrame(modalRaf);
+        if (visible && activeModalExp) loop();
+      });
+      const observer = new IntersectionObserver(entries => {
+        cancelAnimationFrame(modalRaf);
+        visible = entries.at(-1).isIntersecting;
+        if (visible && activeModalExp) loop();
+      });
       LS.sandbox = {
         mount(canvas, controls, exp) {
           this.unmount();
@@ -376,12 +388,15 @@
           canvas.addEventListener('pointerdown', onPD);
           canvas.addEventListener('pointermove', onPM);
           buildSandboxControls(exp);
-          loop();
+          renderModalSandboxFrame();
+          observer.observe(canvas);
         },
         unmount() {
+          visible = false;
+          observer.disconnect();
           cancelAnimationFrame(modalRaf);
           if (modalCanvas) { modalCanvas.removeEventListener('pointerdown', onPD); modalCanvas.removeEventListener('pointermove', onPM); }
-          activeModalExp = null; modalCanvas = null;
+          activeModalExp = null; modalCanvas = null; controlsEl = null;
         },
       };
 })();

@@ -1,95 +1,77 @@
-/* LATENTSPACE — design tokens.
-   Dark is the native theme (low-glare terminal). Light is the warm archival grid.
-   Mint is the single accent. */
-
+@font-face { font-family: Geist; src: url(../assets/geist.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url(../assets/mono.woff2) format("woff2"); font-display: swap; }
 :root {
-  /* raw palette (brand): warm archival ground, celadon green */
-  --void: #070908;
-  --panel: #0C0F0D;
-  --graphite: #131815;
-  --terminal: #7CC9A4;
-  --signal: #A6E0C6;
-  --ivory: #EDEDEA;
-  --silver: #B4B9B6;
-  --olive: #4E5A55;
-  --coral: #C26B77;
-  --canvas-frame: #0A0D0C;
-
-  /* type */
-  --f-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
-  --f-body: 'Instrument Sans', system-ui, sans-serif;
-  --f-serif: 'Instrument Serif', Georgia, serif;
-  --f-mono: 'Spline Sans Mono', ui-monospace, monospace;
-
-  /* layout */
-  --gutter: clamp(16px, 3.2vw, 44px);
-  --nav-h: 64px;
-  --tab-h: 0px;
-  --r-s: 8px;
-  --r-m: 14px;
-  --r-l: 22px;
-  --maxw: 1320px;
-
-  /* motion */
-  --ease: cubic-bezier(.22, 1, .36, 1);
-  --ease-in: cubic-bezier(.65, 0, .35, 1);
-  --t-curtain: 720ms;
-}
-
-/* ---------- dark (default): low-glare terminal ---------- */
-:root,
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #0E1412;
-  --bg-2: #141C19;
-  --bg-3: #1B2622;
-  --fg: #EDEDEA;
-  --fg-2: #B4B9B6;
-  --fg-3: #98A19D;
-  --line: rgba(237, 237, 234, .14);
-  --line-strong: rgba(237, 237, 234, .30);
-  --accent: #7CC9A4;
-  --accent-2: #A6E0C6;
-  --accent-ink: #0A0D0C;
-  --accent-soft: rgba(124, 201, 164, .12);
-  --accent-glow: rgba(124, 201, 164, .30);
-  --canvas-frame: #0A0D0C;
-  --glass: rgba(14, 20, 18, .74);
-  --grid-line: rgba(237, 237, 234, .06);
-  --shadow: 0 18px 50px -20px rgba(0, 0, 0, .8);
-  --curtain: #141C19;
-  --curtain-edge: #7CC9A4;
-  --danger: #C26B77;
-  --warm: #B57FBB;
-}
-
-/* ---------- light (derived) ---------- */
-:root[data-theme='light'] {
-  /* warm archival grid */
   color-scheme: light;
-  --bg: #ECEBE3;
-  --bg-2: #F4F3EC;
-  --bg-3: #E1DFD4;
-  --fg: #161918;
-  --fg-2: #3B403D;
-  --fg-3: #5C615E;
-  --line: rgba(22, 25, 24, .14);
-  --line-strong: rgba(22, 25, 24, .38);
-  --accent: #17604A;
-  --accent-2: #2A7D63;
-  --accent-ink: #ECEBE3;
-  --accent-soft: rgba(23, 96, 74, .08);
-  --accent-glow: rgba(23, 96, 74, .22);
-  --canvas-frame: #131A17;
-  --glass: rgba(236, 235, 227, .80);
-  --grid-line: rgba(22, 25, 24, .07);
-  --shadow: 0 18px 50px -24px rgba(20, 30, 20, .35);
-  --curtain: #131A17;
-  --curtain-edge: #7CC9A4;
-  --danger: #A8404F;
-  --warm: #4C244E;
-}
+  --bg: #fafaf7;
+  --bg-2: #f3f4ef;
+  --bg-3: #e9ece8;
+  --rail: #003d2b;
+  --rail-hover: #0a503a;
+  --ivory: #f8f8f2;
+  --fg: #171918;
+  --fg-2: #505956;
+  --muted: #737c77;
+  --fg-3: #616964;
+  --accent: #003d2b;
+  --accent-ink: var(--ivory);
+  --purple: #6100ff;
+  --lilac: #ad78ff;
+  --selected: #6100ff;
+  --line: #d8ddd8;
+  --grid-line: #e9ece8;
+  --action: var(--accent);
+  --action-text: var(--ivory);
+  --shadow: 0 12px 40px #003d2b19;
+  --dot-opacity: .83;
+  --dots: #004d36 #08744f #17152c #8338ff #4b8871 #17152c #08744f #6500ff #b17aff #004d36;
 
-@media (max-width: 759px) {
-  :root { --nav-h: 56px; --tab-h: 64px; }
+  --line-strong: color-mix(in srgb, var(--fg) 30%, var(--bg));
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
+  --accent-glow: color-mix(in srgb, var(--accent) 22%, transparent);
+  --glass: var(--bg);
+  --warm: var(--accent);
+  --f-body: Geist, Arial, sans-serif;
+  --f-display: var(--f-body);
+  --f-serif: var(--f-body);
+  --f-mono: "IBM Plex Mono", monospace;
+  --sidebar: clamp(190px, 13.5vw, 250px);
+  --gutter: clamp(20px, 4vw, 64px);
+  --nav-h: 0px;
+  --tab-h: 0px;
+  --r-s: 6px;
+  --r-m: 8px;
+  --r-l: 10px;
+  --maxw: 1320px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #071410;
+  --bg-2: #0d201a;
+  --bg-3: #19332a;
+  --rail: #031f17;
+  --rail-hover: #0b3528;
+  --fg: #f4f3eb;
+  --fg-2: #c1cac4;
+  --muted: #93a19b;
+  --fg-3: var(--muted);
+  --accent: #8ac5a5;
+  --accent-ink: var(--bg);
+  --purple: #a16bff;
+  --lilac: #c5a3ff;
+  --selected: #7835ea;
+  --line: #234035;
+  --grid-line: #19332a;
+  --action: var(--ivory);
+  --action-text: var(--rail);
+  --shadow: 0 12px 40px #0006;
+  --dot-opacity: .9;
+  --dots: #96ceaf #50ac85 #f1f1e9 #c4a0ff #8a77b8 #f1f1e9 #50ac85 #a970ff #c4a0ff #96ceaf;
+}
+@media (max-width: 1150px) { :root { --sidebar: 174px; --gutter: 28px; } }
+@media (max-width: 959px) { :root { --sidebar: 0px; --nav-h: calc(68px + env(safe-area-inset-top)); --gutter: clamp(20px, 5vw, 40px); } }
+.collection canvas { --art: #101520; }
+.collection [data-type="planet"], .collection [data-type="ml4"] { --art: #1c1531; }
+.collection [data-type="lilies"], .collection [data-type="turing"] { --art: #08231c; }
+.collection [data-type="shuffle"], .collection [data-type="neuron"] { --art: #2a2023; }
+.collection [data-type="jelly"], .collection [data-type="transformer"] { --art: #0d2030; }

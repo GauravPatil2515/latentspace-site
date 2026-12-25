@@ -1,4 +1,4 @@
-/* LATENTSPACE — core: helpers, data, theme, toast, hash router + curtain transitions */
+/* LATENTSPACE — core: helpers, data, theme, toast, hash router */
 (function () {
   'use strict';
   const LS = (window.LS = window.LS || {});
@@ -70,23 +70,23 @@
     apply(t) {
       document.documentElement.setAttribute('data-theme', t);
       try { localStorage.setItem('ls-theme', t); } catch (e) {}
-      const m = document.querySelector('meta[name=theme-color]');
-      if (m) m.content = t === 'light' ? '#ECEBE3' : '#070908';
       window.dispatchEvent(new CustomEvent('ls:theme', { detail: t }));
     },
-    toggle(origin) {
-      const next = LS.theme.get() === 'dark' ? 'light' : 'dark';
-      if (!document.startViewTransition || LS.reduced) { LS.theme.apply(next); return; }
-      const x = origin ? origin.x : innerWidth / 2, y = origin ? origin.y : 0;
-      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      const vt = document.startViewTransition(() => LS.theme.apply(next));
-      vt.ready.then(() => {
-        document.documentElement.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-          { duration: 700, easing: LS.EASE, pseudoElement: '::view-transition-new(root)' }
-        );
-      }).catch(() => {});
+    toggle() {
+      LS.theme.apply(LS.theme.get() === 'dark' ? 'light' : 'dark');
     }
+  };
+
+  const libraries = new Map();
+  LS.library = name => {
+    if (!libraries.has(name)) libraries.set(name, new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'assets/' + name + '.min.js';
+      script.onload = resolve;
+      script.onerror = () => { libraries.delete(name); reject(new Error(name)); };
+      document.head.append(script);
+    }));
+    return libraries.get(name);
   };
 
   /* ---------- router ---------- */
@@ -145,18 +145,21 @@
       document.dispatchEvent(new CustomEvent('ls:route', { detail: LS.route }));
 
       try {
-        await LS.load();
+        if (hit.r.name === 'home') LS.load().catch(() => {});
+        else await LS.load();
         if (token !== navToken) return;
         const out = await hit.r.render(view, params);
         if (token !== navToken) { if (typeof out === 'function') out(); return; }
         teardown = out;
       } catch (err) {
+        if (token !== navToken) return;
         console.error(err);
         view.innerHTML = '<section class="section"><div class="wrap empty"><h2 class="h-section">Signal lost.</h2><p class="lede">Something failed to load. <a href="#/">Back to start</a>.</p></div></section>';
       }
       document.title = (LS.pageTitle ? LS.pageTitle + ' — ' : '') + 'LATENTSPACE';
       LS.pageTitle = '';
       document.dispatchEvent(new CustomEvent('ls:rendered', { detail: LS.route }));
+      if (!first) view.focus({ preventScroll: true });
       if (animate && view.animate) {
         view.animate(
           [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
