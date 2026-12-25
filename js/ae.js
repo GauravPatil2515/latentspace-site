@@ -1,5 +1,5 @@
 /* LATENTSPACE — tiny autoencoder, plain JS. 3 → H → 2 → H → 3, tanh hidden, Adam.
-   Real training: nothing here is scripted. Used by the hero visualisation. */
+   Real training: nothing here is scripted. Used by the autoencoder experiment. */
 (function (root) {
   function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
   function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(6.2831853 * r()); }

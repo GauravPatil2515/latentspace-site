@@ -5,100 +5,95 @@
   const { $, $$, esc, pad } = LS;
 
   const GH = 'https://github.com/GauravPatil2515';
-  const IG = 'https://instagram.com/laatentspace';
-  const SITE_REPO = GH + '/latentspace-site';
   const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
-  const SEARCH = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg>';
   const GHI = '<svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 014 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
 
   const pageTitle = (t) => (LS.pageTitle = t);
   const reelHref = (r) => '#/lab/' + r.keyword.toLowerCase();
   const blogSlug = (r) => (r.blogPath || '').replace(/^.*\//, '').replace(/\.md$/, '') || r.keyword.toLowerCase();
-  const plain = (s) => String(s || '').replace(/[`*_#]/g, '');
 
   function head(eyebrow, h1, lede) {
     return `<header class="phead"><div class="bg-grid"></div><div class="wrap">
-      <span class="eyebrow" data-reveal>${eyebrow}</span>
-      <h1 class="h-display" data-split>${h1}</h1>
-      ${lede ? `<p class="lede" data-reveal>${lede}</p>` : ''}
+      ${eyebrow ? '<span class="eyebrow">' + eyebrow + '</span>' : ''}
+      <h1 class="h-display">${h1}</h1>
+      ${lede ? `<p class="lede">${lede}</p>` : ''}
     </div></header>`;
   }
   function shead(eyebrow, title, lede, right) {
-    return `<div class="shead"><div class="shead__l"><span class="eyebrow" data-reveal>${eyebrow}</span><h2 class="h-section" data-split>${title}</h2>${lede ? `<p class="lede" data-reveal>${lede}</p>` : ''}</div>${right || ''}</div>`;
+    return `<div class="shead"><div class="shead__l">${eyebrow ? '<span class="eyebrow">' + eyebrow + '</span>' : ''}<h2 class="h-section">${title}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}</div>${right || ''}</div>`;
   }
 
-  /* ================= HOME ================= */
   const R = LS.router;
-  R.add('/', 'home', (view) => {
-    const reels = LS.data.reels, systems = LS.data.systems;
-    const TERMS = ["Gradient descent", "Backpropagation", "Overfitting", "Bias–variance", "Regularisation", "Embeddings", "Attention", "Autoencoder", "Latent space", "Softmax", "Logistic regression", "Support vectors", "Random forest", "Cross-entropy", "Dropout", "Batch norm", "Transformers", "Bayes' theorem", "Maximum likelihood", "Confidence interval", "Cross-validation", "Feature engineering", "Linear regression", "k-means", "Decision trees", "Neural networks", "Loss function", "Activation function", "PCA", "Normal distribution", "Central limit theorem", "Hyperparameters"];
-    const eq = TERMS.map((t) => `<span class="marquee__it">${esc(t)}</span>`).join('');
-    pageTitle('');
-    view.innerHTML = `
-    <div class="page">
-      <section class="hero">
-        <div class="hero__bg" id="hero3dBox">
-          <svg class="hero__rings" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <g fill="none" stroke="currentColor" stroke-width="1">
-              <ellipse cx="740" cy="300" rx="150" ry="52" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="260" ry="92" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="380" ry="136" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="520" ry="190" transform="rotate(-14 740 300)"/>
-              <ellipse cx="740" cy="300" rx="690" ry="256" transform="rotate(-14 740 300)"/>
-            </g>
-            <g stroke="currentColor" stroke-width="1"><path d="M0 300H1000M740 0V600" stroke-dasharray="2 7"/></g>
-          </svg>
-          <div class="hcard hcard--loss" aria-hidden="true">
-            <div class="hcard__h"><span>Reconstruction loss</span><b id="hcLossV">0.842</b></div>
-            <canvas id="hcLoss" width="440" height="150"></canvas>
-            <div class="hcard__f"><span>epoch <i id="hcEp">0</i></span><span>MSE · 12 → 1 → 12</span></div>
-          </div>
-          <div class="hcard hcard--lat" aria-hidden="true">
-            <div class="hcard__h"><span>Latent z, 2-D view</span><b>3 clusters</b></div>
-            <canvas id="hcLat" width="440" height="190"></canvas>
-          </div>
-          <canvas id="heroThreeCanvas" role="img" aria-label="An autoencoder drawn in particles: layers of nodes narrow to a bottleneck holding the LATENTSPACE star, then widen again, with signals flowing from input to output"></canvas>
-          <span class="hero__lbl" data-lbl="in">input x</span>
-          <span class="hero__lbl hero__lbl--z" data-lbl="z">latent z</span>
-          <span class="hero__lbl" data-lbl="out">output x̂</span>
-        </div>
-        <div class="wrap hero__in"><div class="hero__copy">
-          <h1 class="h-display hero__h" data-split>The math under machine learning, <em class="hero__em">made to run.</em></h1>
-          <p class="lede hero__sub" data-reveal>Short reels on machine learning, AI and statistics. This site has the part a reel can’t fit: a live demo, the derivation and the code for each one.</p>
-          <div class="hero__cta" data-reveal>
-            <a class="btn" href="#/archive" data-magnetic>Open the archive ${ARROW}</a>
-            <a class="hero__link" href="${IG}" target="_blank" rel="noopener">Follow @laatentspace</a>
-          </div>
-        </div></div>
-      </section>
+  const topic = r => r.category === 'CODE-ART' ? 'Code art' : r.keyword === 'SHUFFLE' ? 'Statistics' : 'Machine learning';
+  const names = {
+    PLANET: 'ASCII cosmos', SHUFFLE: 'The shuffle algorithm', JELLY: 'Bioluminescent jellyfish',
+    DAY3: 'Softmax and temperature', FLOWER: 'Living lilies', NEURON: 'Draw a digit',
+    TURING: 'Turing bloom', FALLS: 'Latent falls', ML: 'Four classical solvers', TRANSFORMER: 'Inside a transformer'
+  };
 
-      <div class="marquee" aria-label="Machine learning terms"><div class="marquee__track">${eq}${eq}</div></div>
+  R.add('/archive', 'archive', view => {
+    pageTitle('Experiments');
+    const topics = ['All', ...new Set(LS.data.reels.map(topic))];
+    view.innerHTML = `<div class="page wrap library">
+      <h1 class="h-display">Experiments</h1>
+      <div class="tools">
+        <input type="search" aria-label="Search experiments" placeholder="Search experiments or keywords">
+        <div class="filters" role="group" aria-label="Topic">${topics.map((t,i) =>
+          `<button class="chip" aria-pressed="${!i}">${t}</button>`).join('')}</div>
+      </div>
+      <div class="collection"></div>
+      <nav class="related" aria-label="More experiments">
+        <a href="#/autoencoder">Train an autoencoder ↗</a>
+        <a href="#/optimizers">Compare optimizers ↗</a>
+        <a href="#/numbers">ML in numbers ↗</a>
+        <a href="#/architecture">Model foundations ↗</a>
+      </nav></div>`;
+    const input = $('input',view), grid = $('.collection',view);
+    let active = 'All';
+    function draw() {
+      LS.thumbs.clear();
+      const q = input.value.trim().toLowerCase();
+      const results = LS.data.reels.filter(r =>
+        (active === 'All' || topic(r) === active) &&
+        [r.title, names[r.keyword], r.keyword, r.shortDesc, ...r.aliases, ...r.tags].join(' ').toLowerCase().includes(q));
+      grid.innerHTML = results.map(r => `<a href="${reelHref(r)}">
+        <canvas aria-hidden="true" width="340" height="185" data-type="${esc(r.sandboxType)}"></canvas>
+        <small>${topic(r)} · ${esc(r.keyword)}</small><h2>${esc(names[r.keyword] || r.title)} ${ARROW}</h2>
+        </a>`).join('') || '<p role="status">No experiments match this search.</p>';
+      $$('canvas',grid).forEach(c => LS.thumbs.add(c,c.dataset.type));
+    }
+    input.oninput = draw;
+    $$('.filters button').forEach(b => b.onclick = () => {
+      active = b.textContent;
+      $$('.filters button').forEach(btn => btn.setAttribute('aria-pressed',String(btn === b)));
+      draw();
+    });
+    draw();
+    return () => LS.thumbs.clear();
+  });
 
-      <section class="proof"><div class="wrap"><div class="stats">
-        <div class="stat"><div class="stat__n">${reels.length}</div><div class="stat__l"><b>Reels with a lab</b>each one runs in your browser</div></div>
-        <div class="stat"><div class="stat__n">${reels.filter((r) => r.blogPath).length}</div><div class="stat__l"><b>Written derivations</b>the maths behind each reel</div></div>
-        <div class="stat"><div class="stat__n">${systems.length}</div><div class="stat__l"><b>Open-source repos</b>code you can fork</div></div>
-        <div class="stat"><div class="stat__n">0</div><div class="stat__l"><b>Sign-ups</b>no account, no tracking</div></div>
-      </div></div></section>
+  R.add('/journal', 'journal', view => {
+    pageTitle('Journal');
+    view.innerHTML = `<div class="wrap library"><h1 class="h-display">Journal</h1>
+      ${LS.data.reels.filter(r => r.blogPath).map(r => `<a class="entry" href="#/blog/${esc(blogSlug(r))}">
+        <small>${topic(r)}</small><h2>${esc(r.title)}</h2>${ARROW}</a>`).join('')}</div>`;
+  });
 
-      <section class="section manifest"><div class="wrap">
-        <span class="eyebrow" data-reveal>About</span>
-        <p data-scrub>Machine learning is <span class="hl">statistics with a GPU budget</span>: a loss to minimise, a distribution to estimate, a space to compress. Every topic here is a live solver, a written derivation and a repo, so you can <span class="hl">watch the numbers move.</span></p>
-      </div></section>
-
-      <section class="section"><div class="wrap">
-        ${shead('Foundations', 'Basic models. One line each.', 'The core algorithms that built modern ML — why they were invented and why they still matter.', `<a class="btn btn--ghost btn--sm" href="#/numbers" data-magnetic>ML in numbers ${ARROW}</a>`)}
+  R.add('/architecture', 'archive', view => {
+    pageTitle('Model foundations');
+    view.innerHTML = `<section class="section"><div class="wrap">
+        ${shead('Foundations', 'Basic models. One line each.', 'The core algorithms that built modern ML — why they were invented and why they still matter.', `<a class="btn btn--ghost btn--sm" href="#/numbers">ML in numbers ${ARROW}</a>`)}
         <div class="idx" id="idx">${[
           { id: 'linreg', tag: 'OLS', name: 'Linear Regression', swap: 'ŷ = wᵀx + b', era: '1805 · REGRESSION', quote: 'Born to track asteroids in 1805; still the baseline every forecasting model has to beat.', href: '#/lab/ml' },
           { id: 'logreg', tag: 'SIGMOID', name: 'Logistic Regression', swap: 'P(y=1|x) = σ(wᵀx + b)', era: '1958 · CLASSIFICATION', quote: 'Bends a straight line into a calibrated probability — the workhorse of medicine, credit, and ranking.', href: '#/lab/ml' },
           { id: 'knn', tag: 'k-NN', name: 'k-Nearest Neighbors', swap: 'ŷ = mode({ yᵢ : xᵢ ∈ Nₖ(x) })', era: '1951 · NON-PARAMETRIC', quote: 'No training loop at all: it remembers the dataset and lets your closest neighbors cast the vote.', href: '#/lab/ml' },
           { id: 'tree', tag: 'TREE', name: 'Decision Trees', swap: 'IG = H(S) − Σ (|Sᵥ|/|S|)·H(Sᵥ)', era: '1963 · TABULAR', quote: 'Turns messy tables into human-readable if-else rules — the root of every gradient-boosted champion.', href: '#/lab/ml' },
           { id: 'kmeans', tag: 'k-MEANS', name: 'k-Means Clustering', swap: 'min Σₖ Σₓ∈Cₖ ‖x − μₖ‖²', era: '1957 · UNSUPERVISED', quote: 'Conceived at Bell Labs to quantize signals; still the fastest way to find structure without labels.', href: '#/lab/ml' },
-          { id: 'svm', tag: 'SVM', name: 'Support Vector Machine', swap: 'min ½‖w‖²  s.t.  yᵢ(wᵀxᵢ + b) ≥ 1', era: '1995 · MARGIN', quote: 'Doesn’t just separate classes — it carves the widest possible street between them.', href: '#/numbers' },
+          { id: 'svm', tag: 'SVM', name: 'Support Vector Machine', swap: 'min ½‖w‖²  s.t.  yᵢ(wᵀxᵢ + b) ≥ 1', era: '1995 · MARGIN', quote: 'Doesn’t just separate classes — it carves the widest possible street between them.', href: '#/lab/ml' },
           { id: 'mlp', tag: 'MLP', name: 'Perceptron & MLP', swap: 'ŷ = φ(W₂·σ(W₁x + b₁) + b₂)', era: '1958 · NEURAL NETS', quote: 'Wired in 1958 to recognize shapes; stack it with backprop and it becomes a universal approximator.', href: '#/lab/neuron' },
           { id: 'attn', tag: 'ATTN', name: 'Transformer', swap: 'Attention(Q,K,V) = softmax(QKᵀ / √dₖ)V', era: '2017 · ATTENTION', quote: 'Replaced recurrence with parallel self-attention — letting every token read every other token at once.', href: '#/lab/transformer' },
         ].map((m, i) => `
-          <a class="idx__row" href="${m.href}" data-graph="${m.id}" data-tag="${m.tag}" data-reveal style="--d:${(i % 6) * 0.04}s">
+          <a class="idx__row" href="${m.href}" data-graph="${m.id}" data-tag="${m.tag}" style="--d:${(i % 6) * 0.04}s">
             <span class="idx__n">${pad(i + 1)}</span>
             <span class="idx__main">
               <span class="idx__t"><span class="swap"><span>${esc(m.name)}</span><span>${esc(m.swap)}</span></span></span>
@@ -107,283 +102,14 @@
             <span class="idx__c">${esc(String(m.era).replace(/[A-Za-z]+/g,w=>w[0]+w.slice(1).toLowerCase()))}</span>
             <span class="idx__a">${ARROW}</span>
           </a>`).join('')}</div>
-        <figure class="qt" data-reveal>
+        <figure class="qt">
           <blockquote>Every algorithm here asks one question: <span class="serif">where do I draw the line?</span> Linear regression draws it through the data. Logistic regression bends it into a probability. An SVM pushes it as far from both classes as it can. Neural nets, transformers and latent spaces are that same question, asked in more dimensions.</blockquote>
           <figcaption>Linear, logistic, SVM: one idea, eight models.</figcaption>
         </figure>
       </div></section>
 
-      <section class="cta"><div class="wrap">
-        <span class="eyebrow" data-reveal>Next</span>
-        <h2 class="h-display" data-split>Every reel has a lab.</h2>
-        <div class="cta__row">
-          <a class="btn" href="#/archive" data-magnetic>Open the archive ${ARROW}</a>
-          <a class="hero__link" href="${IG}" target="_blank" rel="noopener">Follow @laatentspace</a>
-        </div>
-      </div></section>
-      
-    </div>`;
-
-    // 3D hero
-    const lite = LS.mobile || LS.touch;
-    if (window.THREE && LS.initHero) {
-      try { LS.initHero({ lite, reduced: LS.reduced, paused: () => document.hidden }); } catch (e) { console.warn('hero3d', e); }
-    } else {
-      $('#hero3dBox').style.display = 'none';
-    }
-
-
-    // hero cards: live loss curve + latent scatter (decorative, canvas 2D)
-    (function heroCards() {
-      const cl = $('#hcLoss'), ca = $('#hcLat');
-      if (!cl || !ca) return;
-      const L = cl.getContext('2d'), A = ca.getContext('2d');
-      let col = null, frameN = 0;
-      const readCol = () => { const cs = getComputedStyle(document.documentElement); col = { fg: cs.getPropertyValue('--fg-3').trim() || '#888', ac: cs.getPropertyValue('--accent').trim() || '#7CC9A4', line: cs.getPropertyValue('--line-strong').trim() || '#333' }; };
-      let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const N = 120, MAX = 90, noise = Array.from({ length: MAX }, () => r() - 0.5);
-      const loss = (e) => 0.06 + 0.8 * Math.exp(-e / 17) * (1 + 0.1 * noise[Math.min(MAX - 1, e)] * 2);
-      const pts = Array.from({ length: N }, (_, i) => { const c = i % 3, a = c * 2.09 + 0.4; return { c, bx: Math.cos(a) * 0.55, by: Math.sin(a) * 0.5, jx: r() - .5, jy: r() - .5, ph: r() * 6.28 }; });
-      const hues = [0.45, 0.62, 0.8];
-      function drawLoss(ep) {
-        const w = cl.width, h = cl.height; L.clearRect(0, 0, w, h);
-        L.strokeStyle = col.line; L.globalAlpha = .35; L.lineWidth = 1; L.setLineDash([2, 5]);
-        for (let i = 1; i < 4; i++) { L.beginPath(); L.moveTo(0, h * i / 4); L.lineTo(w, h * i / 4); L.stroke(); }
-        L.setLineDash([]); L.globalAlpha = 1;
-        const X = (e) => 6 + (e / MAX) * (w - 12), Y = (v) => h - 10 - (v / 0.95) * (h - 22);
-        L.beginPath(); for (let e = 0; e <= ep; e++) { e ? L.lineTo(X(e), Y(loss(e))) : L.moveTo(X(0), Y(loss(0))); }
-        L.strokeStyle = col.ac; L.lineWidth = 2.2; L.lineJoin = 'round'; L.stroke();
-        L.lineTo(X(ep), h); L.lineTo(X(0), h); L.closePath(); L.globalAlpha = .1; L.fillStyle = col.ac; L.fill(); L.globalAlpha = 1;
-        L.beginPath(); L.arc(X(ep), Y(loss(ep)), 4, 0, 6.28); L.fillStyle = col.ac; L.fill();
-        L.beginPath(); L.arc(X(ep), Y(loss(ep)), 9, 0, 6.28); L.strokeStyle = col.ac; L.globalAlpha = .35; L.lineWidth = 1; L.stroke(); L.globalAlpha = 1;
-        $('#hcLossV').textContent = loss(ep).toFixed(3); $('#hcEp').textContent = String(ep).padStart(3, '0');
-      }
-      function drawLat(t, spread) {
-        const w = ca.width, h = ca.height; A.clearRect(0, 0, w, h);
-        A.strokeStyle = col.line; A.globalAlpha = .45; A.lineWidth = 1;
-        A.beginPath(); A.moveTo(0, h / 2); A.lineTo(w, h / 2); A.moveTo(w / 2, 0); A.lineTo(w / 2, h); A.stroke(); A.globalAlpha = 1;
-        const rot = t * 0.12;
-        pts.forEach((p) => {
-          const k = 0.25 + 0.75 * spread; // clusters tighten as training progresses
-          const x0 = p.bx + p.jx * 0.55 * (1.2 - k * 0.85) + Math.sin(t * .8 + p.ph) * 0.015;
-          const y0 = p.by + p.jy * 0.55 * (1.2 - k * 0.85) + Math.cos(t * .7 + p.ph) * 0.015;
-          const x = x0 * Math.cos(rot) - y0 * Math.sin(rot), y = x0 * Math.sin(rot) + y0 * Math.cos(rot);
-          A.beginPath(); A.arc(w / 2 + x * w * 0.5, h / 2 + y * h * 0.62, 3, 0, 6.28);
-          A.fillStyle = [col.ac, col.fg, col.line][p.c]; A.globalAlpha = .9; A.fill();
-        });
-        A.globalAlpha = 1;
-      }
-      readCol();
-      if (LS.reduced) { drawLoss(MAX - 1); drawLat(2, 1); return; }
-      let ep = 0, acc = 0, last = performance.now();
-      const tick = (now) => {
-        if (!cl.isConnected) return;
-        requestAnimationFrame(tick);
-        if (document.hidden) { last = now; return; }
-        const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        if (++frameN % 120 === 0) readCol();
-        acc += dt * 14; if (acc >= 1) { ep += Math.floor(acc); acc %= 1; }
-        if (ep >= MAX + 14) ep = 0;
-        const e = Math.min(ep, MAX - 1);
-        drawLoss(e); drawLat(now / 1000, e / (MAX - 1));
-      };
-      requestAnimationFrame(tick);
-    })();
-
-    LS.thumbs.clear();
-    LS.ui.scan(view);
-
+`;
     return initModelPreview($('#idx'));
-  });
-
-  const MODEL_GRAPHS = {
-    linreg: `<g fill="none">
-      <line x1="28" y1="130" x2="218" y2="130" stroke="#59665A" stroke-opacity=".55" stroke-width="1"/>
-      <line x1="28" y1="26" x2="28" y2="130" stroke="#59665A" stroke-opacity=".55" stroke-width="1"/>
-      <line x1="48" y1="108" x2="48" y2="114" stroke="#E8A442" stroke-opacity=".75" stroke-width="1.2"/>
-      <line x1="80" y1="84" x2="80" y2="98" stroke="#E8A442" stroke-opacity=".75" stroke-width="1.2"/>
-      <line x1="112" y1="90" x2="112" y2="82" stroke="#E8A442" stroke-opacity=".75" stroke-width="1.2"/>
-      <line x1="146" y1="56" x2="146" y2="66" stroke="#E8A442" stroke-opacity=".75" stroke-width="1.2"/>
-      <line x1="176" y1="62" x2="176" y2="51" stroke="#E8A442" stroke-opacity=".75" stroke-width="1.2"/>
-      <line x1="202" y1="32" x2="202" y2="39" stroke="#E8A442" stroke-opacity=".75" stroke-width="1.2"/>
-      <line x1="36" y1="120" x2="212" y2="34" stroke="#7CFF9B" stroke-width="2" stroke-linecap="round"/>
-      <g fill="#F1EBDD">
-        <circle cx="48" cy="108" r="3.2"/><circle cx="64" cy="106" r="3.2"/><circle cx="80" cy="84" r="3.2"/>
-        <circle cx="96" cy="91" r="3.2"/><circle cx="112" cy="90" r="3.2"/><circle cx="130" cy="73" r="3.2"/>
-        <circle cx="146" cy="56" r="3.2"/><circle cx="162" cy="60" r="3.2"/><circle cx="176" cy="62" r="3.2"/>
-        <circle cx="192" cy="44" r="3.2"/><circle cx="202" cy="32" r="3.2"/>
-      </g>
-    </g>`,
-    logreg: `<g fill="none">
-      <line x1="28" y1="130" x2="216" y2="130" stroke="#59665A" stroke-opacity=".55" stroke-width="1"/>
-      <line x1="28" y1="78" x2="216" y2="78" stroke="#59665A" stroke-dasharray="3 4" stroke-opacity=".65"/>
-      <path d="M30 122 C86 122, 102 118, 120 78 C138 38, 154 34, 214 34" stroke="#7CFF9B" stroke-width="2.2" stroke-linecap="round"/>
-      <g fill="#E56B7A">
-        <circle cx="44" cy="122" r="3.2"/><circle cx="62" cy="120" r="3.2"/><circle cx="78" cy="123" r="3.2"/><circle cx="94" cy="118" r="3.2"/>
-      </g>
-      <g fill="#7CFF9B">
-        <circle cx="148" cy="36" r="3.2"/><circle cx="166" cy="34" r="3.2"/><circle cx="184" cy="35" r="3.2"/><circle cx="204" cy="34" r="3.2"/>
-      </g>
-      <circle cx="120" cy="78" r="4.2" fill="#F1EBDD" stroke="#0C0F0D" stroke-width="1.5"/>
-    </g>`,
-    knn: `<g fill="none">
-      <circle cx="122" cy="80" r="44" fill="rgba(124,255,155,.07)" stroke="#7CFF9B" stroke-dasharray="4 3" stroke-width="1.3"/>
-      <line x1="122" y1="80" x2="96" y2="62" stroke="#7CFF9B" stroke-opacity=".65" stroke-width="1.2"/>
-      <line x1="122" y1="80" x2="146" y2="64" stroke="#7CFF9B" stroke-opacity=".65" stroke-width="1.2"/>
-      <line x1="122" y1="80" x2="112" y2="108" stroke="#E56B7A" stroke-opacity=".65" stroke-width="1.2"/>
-      <g fill="#7CFF9B">
-        <circle cx="96" cy="62" r="3.8"/><circle cx="146" cy="64" r="3.8"/><circle cx="66" cy="48" r="3"/><circle cx="174" cy="44" r="3"/><circle cx="188" cy="72" r="3"/>
-      </g>
-      <g fill="#E56B7A">
-        <circle cx="112" cy="108" r="3.8"/><circle cx="62" cy="112" r="3"/><circle cx="168" cy="118" r="3"/><circle cx="142" cy="128" r="3"/>
-      </g>
-      <circle cx="122" cy="80" r="4.8" fill="#F1EBDD" stroke="#7CFF9B" stroke-width="1.6"/>
-    </g>`,
-    tree: `<g fill="none" stroke-linecap="round">
-      <path d="M120 34 L76 74 M120 34 L164 74 M76 74 L52 118 M76 74 L100 118 M164 74 L140 118 M164 74 L188 118" stroke="#59665A" stroke-width="1.4"/>
-      <circle cx="120" cy="34" r="7" fill="#0C0F0D" stroke="#F1EBDD" stroke-width="1.6"/>
-      <circle cx="76" cy="74" r="6" fill="#0C0F0D" stroke="#7CFF9B" stroke-width="1.6"/>
-      <circle cx="164" cy="74" r="6" fill="#0C0F0D" stroke="#E8A442" stroke-width="1.6"/>
-      <circle cx="52" cy="118" r="5" fill="#7CFF9B"/><circle cx="100" cy="118" r="5" fill="#E56B7A"/>
-      <circle cx="140" cy="118" r="5" fill="#7CFF9B"/><circle cx="188" cy="118" r="5" fill="#E8A442"/>
-    </g>`,
-    kmeans: `<g fill="none">
-      <circle cx="72" cy="58" r="30" stroke="#7CFF9B" stroke-opacity=".28" stroke-dasharray="3 3"/>
-      <circle cx="166" cy="56" r="28" stroke="#E8A442" stroke-opacity=".28" stroke-dasharray="3 3"/>
-      <circle cx="122" cy="114" r="28" stroke="#E56B7A" stroke-opacity=".28" stroke-dasharray="3 3"/>
-      <g fill="#7CFF9B"><circle cx="58" cy="52" r="2.8"/><circle cx="82" cy="46" r="2.8"/><circle cx="64" cy="72" r="2.8"/><circle cx="86" cy="66" r="2.8"/></g>
-      <g fill="#E8A442"><circle cx="154" cy="48" r="2.8"/><circle cx="178" cy="46" r="2.8"/><circle cx="156" cy="68" r="2.8"/><circle cx="176" cy="64" r="2.8"/></g>
-      <g fill="#E56B7A"><circle cx="108" cy="108" r="2.8"/><circle cx="134" cy="106" r="2.8"/><circle cx="114" cy="126" r="2.8"/><circle cx="136" cy="124" r="2.8"/></g>
-      <g stroke="#F1EBDD" stroke-width="1.8" stroke-linecap="round">
-        <path d="M68 54l8 8m0-8l-8 8"/><path d="M162 52l8 8m0-8l-8 8"/><path d="M118 110l8 8m0-8l-8 8"/>
-      </g>
-    </g>`,
-    svm: `<g fill="none">
-      <line x1="42" y1="128" x2="198" y2="30" stroke="#7CFF9B" stroke-width="2"/>
-      <line x1="26" y1="108" x2="182" y2="10" stroke="#59665A" stroke-dasharray="4 3" stroke-width="1.2"/>
-      <line x1="58" y1="148" x2="214" y2="50" stroke="#59665A" stroke-dasharray="4 3" stroke-width="1.2"/>
-      <g fill="#E8A442"><circle cx="54" cy="56" r="3.2"/><circle cx="76" cy="42" r="3.2"/><circle cx="96" cy="64" r="3.6"/><circle cx="46" cy="84" r="3.2"/></g>
-      <g fill="#7CFF9B"><circle cx="144" cy="94" r="3.6"/><circle cx="174" cy="84" r="3.2"/><circle cx="158" cy="118" r="3.2"/><circle cx="192" cy="108" r="3.2"/></g>
-      <circle cx="96" cy="64" r="6.5" stroke="#F1EBDD" stroke-width="1.3"/>
-      <circle cx="144" cy="94" r="6.5" stroke="#F1EBDD" stroke-width="1.3"/>
-    </g>`,
-    mlp: `<g fill="none">
-      <g stroke="#BFC4BD" stroke-opacity=".35" stroke-width=".9">
-        <path d="M52 46L96 34M52 46L96 64M52 46L96 94M52 46L96 124M52 78L96 34M52 78L96 64M52 78L96 94M52 78L96 124M52 110L96 34M52 110L96 64M52 110L96 94M52 110L96 124"/>
-        <path d="M96 34L144 34M96 34L144 64M96 34L144 94M96 34L144 124M96 64L144 34M96 64L144 64M96 64L144 94M96 64L144 124M96 94L144 34M96 94L144 64M96 94L144 94M96 94L144 124M96 124L144 34M96 124L144 64M96 124L144 94M96 124L144 124"/>
-        <path d="M144 34L190 62M144 64L190 62M144 94L190 62M144 124L190 62M144 34L190 96M144 64L190 96M144 94L190 96M144 124L190 96"/>
-      </g>
-      <g fill="#F1EBDD">
-        <circle cx="52" cy="46" r="4"/><circle cx="52" cy="78" r="4"/><circle cx="52" cy="110" r="4"/>
-        <circle cx="96" cy="34" r="4"/><circle cx="96" cy="64" r="4"/><circle cx="96" cy="94" r="4"/><circle cx="96" cy="124" r="4"/>
-        <circle cx="144" cy="34" r="4"/><circle cx="144" cy="64" r="4"/><circle cx="144" cy="94" r="4"/><circle cx="144" cy="124" r="4"/>
-      </g>
-      <circle cx="190" cy="62" r="4.5" fill="#7CFF9B"/><circle cx="190" cy="96" r="4.5" fill="#7CFF9B"/>
-    </g>`,
-    attn: `<g fill="none">
-      <path d="M48 112 Q84 36 120 112" stroke="#7CFF9B" stroke-width="2" stroke-opacity=".9"/>
-      <path d="M48 112 Q102 22 156 112" stroke="#7CFF9B" stroke-width="1.3" stroke-opacity=".5"/>
-      <path d="M84 112 Q120 44 156 112" stroke="#E8A442" stroke-width="1.8" stroke-opacity=".8"/>
-      <path d="M120 112 Q156 48 192 112" stroke="#7CFF9B" stroke-width="2.2" stroke-opacity=".95"/>
-      <path d="M84 112 Q138 30 192 112" stroke="#BFC4BD" stroke-width="1" stroke-opacity=".35"/>
-      <g fill="#0C0F0D" stroke="#F1EBDD" stroke-width="1.5">
-        <rect x="40" y="112" width="16" height="12" rx="3"/><rect x="76" y="112" width="16" height="12" rx="3"/>
-        <rect x="112" y="112" width="16" height="12" rx="3"/><rect x="148" y="112" width="16" height="12" rx="3"/>
-        <rect x="184" y="112" width="16" height="12" rx="3"/>
-      </g>
-      <circle cx="120" cy="118" r="2.2" fill="#7CFF9B"/>
-      <circle cx="192" cy="118" r="2.2" fill="#7CFF9B"/>
-    </g>`,
-  };
-
-  function initModelPreview(idx) {
-    if (!idx || LS.touch || LS.mobile) return null;
-    const box = document.createElement('div');
-    box.className = 'idx-preview';
-    box.setAttribute('aria-hidden', 'true');
-    box.innerHTML = '<span class="idx-preview__tag"></span><svg viewBox="0 0 240 156"></svg>';
-    document.body.appendChild(box);
-    const tagEl = box.firstChild, svgEl = box.lastChild;
-    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, on = false;
-
-    function tick() {
-      cx += (tx - cx) * 0.18;
-      cy += (ty - cy) * 0.18;
-      box.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
-      raf = on ? requestAnimationFrame(tick) : 0;
-    }
-    function place(e) {
-      const w = 244, h = 158;
-      tx = Math.min(innerWidth - w - 16, Math.max(16, e.clientX + 24));
-      ty = Math.min(innerHeight - h - 16, Math.max(16, e.clientY - h * 0.55));
-      if (!on) { cx = tx; cy = ty; }
-    }
-    function show(row, e) {
-      const g = MODEL_GRAPHS[row.dataset.graph];
-      if (!g) return;
-      tagEl.textContent = row.dataset.tag || '';
-      svgEl.innerHTML = g;
-      if (e) place(e);
-      if (!on) { on = true; box.classList.add('is-on'); if (!raf) raf = requestAnimationFrame(tick); }
-    }
-    function hide() { on = false; box.classList.remove('is-on'); }
-
-    const onMove = (e) => { const r = e.target.closest('.idx__row'); if (r) show(r, e); };
-    const onOver = (e) => { const r = e.target.closest('.idx__row'); if (r) show(r, e); };
-    idx.addEventListener('pointermove', onMove, { passive: true });
-    idx.addEventListener('pointerover', onOver, { passive: true });
-    idx.addEventListener('pointerleave', hide);
-    return () => {
-      hide();
-      if (raf) cancelAnimationFrame(raf);
-      idx.removeEventListener('pointermove', onMove);
-      idx.removeEventListener('pointerover', onOver);
-      idx.removeEventListener('pointerleave', hide);
-      box.remove();
-    };
-  }
-
-  function pillar(n, h, p, d) {
-    return `<div class="pillar" data-reveal><span class="pillar__n">${n}</span><h3>${h}</h3><p>${p}</p></div>`;
-  }
-
-  /* ================= ARCHIVE ================= */
-  R.add('/archive', 'archive', (view) => {
-    const reels = LS.data.reels;
-    const cats = ['ALL'].concat(Array.from(new Set(reels.map((r) => r.category))));
-    pageTitle('Archive');
-    view.innerHTML = `<div class="page">
-      ${head(pad(reels.length) + ' experiments', 'Every reel, runnable.', 'Filter by kind. Each card opens a full lab: live sandbox, source, write-up and repo.')}
-      <section class="section section--tight"><div class="wrap">
-        <div class="filters" role="group" aria-label="Filter by category">${cats.map((c, i) => `<button class="chip${i === 0 ? ' is-on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-        <div class="cards" id="cards"></div>
-      </div></section>
-      
-    </div>`;
-    const grid = $('#cards');
-    function draw(cat) {
-      LS.thumbs.clear();
-      const list = cat === 'ALL' ? reels : reels.filter((r) => r.category === cat);
-      grid.innerHTML = list.map((r) => `
-        <a class="card corner-card" href="${reelHref(r)}" data-reveal>
-          <div class="card__thumb"><canvas width="340" height="185" data-type="${esc(r.sandboxType)}"></canvas><span class="card__id">${esc(r.id)}</span></div>
-          <div class="card__body">
-            <div class="card__meta"><b>${esc(r.keyword)}</b><span>${esc(r.category)}</span></div>
-            <h3>${esc(r.title)}</h3>
-            <p>${esc(r.shortDesc)}</p>
-            <span class="card__go"><span class="swap"><span>Open lab</span><span>Run it →</span></span></span>
-          </div>
-        </a>`).join('');
-      $$('canvas', grid).forEach((c) => LS.thumbs.add(c, c.dataset.type));
-      LS.ui.scan(grid);
-    }
-    draw('ALL');
-    $('.filters').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-cat]'); if (!b) return;
-      $$('.filters .chip').forEach((x) => x.classList.toggle('is-on', x === b));
-      draw(b.dataset.cat);
-    });
-    return () => LS.thumbs.clear();
   });
 
   /* ================= LAB ================= */
@@ -398,13 +124,13 @@
       <header class="lab-hero"><div class="bg-grid"></div><div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a> <span>/</span> <a href="#/archive">Archive</a> <span>/</span> ${esc(r.keyword)}</nav>
         <div class="lab-badges"><span class="tag k">IG KEYWORD: ${esc(r.keyword)}</span><span class="tag">${esc(r.id)}</span><span class="tag">${esc(r.category)}</span><span class="tag">${esc(r.language)}</span></div>
-        <h1 data-split>${esc(r.title)}</h1>
-        <p class="lede" data-reveal>${esc(r.shortDesc)}</p>
-        ${r.formula ? `<div class="formula mono" data-reveal>${esc(r.formula)}</div>` : ''}
-        <div class="lab-actions" data-reveal>
-          <a class="btn" href="${esc(r.githubUrl)}" target="_blank" rel="noopener" data-magnetic>${GHI} GitHub repo</a>
-          ${r.reelUrl ? `<a class="btn btn--ghost" href="${esc(r.reelUrl)}" target="_blank" rel="noopener" data-magnetic>Watch the reel</a>` : ''}
-          <button class="btn btn--ghost" id="shareBtn" data-magnetic>Copy share link</button>
+        <h1>${esc(r.title)}</h1>
+        <p class="lede">${esc(r.shortDesc)}</p>
+        ${r.formula ? `<div class="formula mono">${esc(r.formula)}</div>` : ''}
+        <div class="lab-actions">
+          <a class="btn" href="${esc(r.githubUrl)}" target="_blank" rel="noopener">${GHI} GitHub repo</a>
+          ${r.reelUrl ? `<a class="btn btn--ghost" href="${esc(r.reelUrl)}" target="_blank" rel="noopener">Watch the reel</a>` : ''}
+          <button class="btn btn--ghost" id="shareBtn">Copy share link</button>
         </div>
       </div></header>
 
@@ -417,9 +143,19 @@
       <section class="lab-sec" id="sec-sandbox"><div class="wrap">
         <div class="lab-sec__h"><span>01</span><h2>Live sandbox</h2></div>
         <div class="sandbox">
-          <div class="sandbox__win"><div class="sandbox__bar"><i></i><i></i><i></i><span>${esc(r.id)} · ${esc(r.sandboxType)}</span></div><canvas id="sbCanvas" width="640" height="480" aria-label="${esc(r.title)} interactive sandbox"></canvas></div>
-          <div class="sandbox__ctl" id="sbCtl"></div>
-          <p class="sandbox__hint">Runs entirely in your browser. No server, no tracking.</p>
+          <div class="sandbox__win"><div class="sandbox__bar"><span class="sandbox__status"><i class="dot" aria-hidden="true"></i>CLIENT-SIDE · ZERO NETWORK</span><span>${esc(r.id)} · ${esc(r.sandboxType)}</span></div><canvas id="sbCanvas" width="640" height="480" aria-label="${esc(r.title)} interactive sandbox"></canvas></div>
+          <aside class="sandbox__side" aria-label="Sandbox controls and specs">
+            <div class="sandbox__group">
+              <span class="sandbox__lbl">Interactive controls</span>
+              <div class="sandbox__ctl" id="sbCtl"></div>
+            </div>
+            <dl class="sandbox__specs">
+              <div class="sandbox__spec"><dt>Runtime</dt><dd>${esc(r.language)}</dd></div>
+              <div class="sandbox__spec"><dt>Experiment</dt><dd>${esc(r.id)} · ${esc(r.keyword)}</dd></div>
+              ${r.reelSpec ? `<div class="sandbox__spec"><dt>Reel spec</dt><dd>${esc(r.reelSpec)}</dd></div>` : ''}
+            </dl>
+            <p class="sandbox__hint">Runs entirely in your browser canvas. Click or drag directly on the canvas where supported, or toggle presets above.</p>
+          </aside>
         </div>
       </div></section>
 
@@ -440,7 +176,7 @@
       <section class="lab-sec" id="sec-repo"><div class="wrap">
         <div class="lab-sec__h"><span>04</span><h2>Repo</h2></div>
         <p class="lede">Everything above lives in one repository: code, assets and the Markdown source of the write-up. Clone it, fork it, ship something stranger.</p>
-        <div class="lab-actions" style="margin-top:20px"><a class="btn" href="${esc(r.githubUrl)}" target="_blank" rel="noopener" data-magnetic>${GHI} Open on GitHub</a></div>
+        <div class="lab-actions" style="margin-top:20px"><a class="btn" href="${esc(r.githubUrl)}" target="_blank" rel="noopener">${GHI} Open on GitHub</a></div>
       </div></section>
 
       <nav class="pn" aria-label="Previous and next lab">
@@ -449,13 +185,16 @@
       </nav>
       
     </div>`;
-    $('#codeEl').textContent = r.code || '';
+    const code = $('#codeEl');
+    code.textContent = r.code || '';
+    code.className = 'language-' + r.fileName.split('.').pop();
+    highlight(code);
     $('#copyCode').addEventListener('click', () => LS.copy(r.code || '', 'Code'));
     $('#copyClone').addEventListener('click', () => LS.copy(clone, 'Clone command'));
     $('#shareBtn').addEventListener('click', () => LS.copy(location.origin + location.pathname + '?kw=' + r.keyword, 'Share link'));
 
     try { LS.sandbox.mount($('#sbCanvas'), $('#sbCtl'), r); } catch (e) { console.warn('sandbox', e); }
-    loadBlog(r, $('#blogEl'), $('#tocEl'));
+    const stopArticle = loadBlog(r, $('#blogEl'), $('#tocEl'));
 
     // sub-nav scrollspy
     const secs = $$('.lab-sec', view), links = $$('.subnav a', view);
@@ -468,7 +207,7 @@
       const t = document.getElementById(a.dataset.sec);
       t && t.scrollIntoView({ behavior: LS.reduced ? 'auto' : 'smooth', block: 'start' });
     }));
-    return () => { spy.disconnect(); try { LS.sandbox.unmount(); } catch (e) {} };
+    return () => { stopArticle(); spy.disconnect(); try { LS.sandbox.unmount(); } catch (e) {} };
   });
 
   async function fetchMd(r) {
@@ -484,10 +223,41 @@
     }
     return `<h1>${esc(r.title)}</h1><p>${esc(r.shortDesc)}</p>${r.formula ? `<pre><code>${esc(r.formula)}</code></pre>` : ''}<p class="dim">The full write-up could not be loaded.</p>`;
   }
-  async function loadBlog(r, el, tocEl) {
-    const md = await fetchMd(r);
+  async function highlight(code) {
+    try {
+      await LS.library('highlight');
+      if (code.isConnected) window.hljs.highlightElement(code);
+    } catch { /* Plain code remains readable offline. */ }
+  }
+  function loadBlog(r, el, tocEl) {
+    const controller = new AbortController();
+    article(r, el, tocEl, controller.signal);
+    return () => controller.abort();
+  }
+  async function article(r, el, tocEl, signal) {
+    const [md] = await Promise.all([fetchMd(r), LS.library('marked').catch(() => null)]);
     if (!el.isConnected) return;
-    el.innerHTML = renderMd(md, r);
+    const equations = [];
+    const source = md?.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) =>
+      '<div class="equation" data-math="' + (equations.push(tex)-1) + '"></div>');
+    el.innerHTML = renderMd(source, r);
+    if (LS.route.name === 'blog') $('h1', el)?.remove();
+    $$('pre code[class]', el).forEach(highlight);
+    if (equations.length) {
+      if (!$('#mathStyle')) {
+        const link = document.createElement('link');
+        link.id = 'mathStyle';
+        link.rel = 'stylesheet';
+        link.href = 'assets/katex.min.css';
+        document.head.append(link);
+      }
+      $$('.equation', el).forEach(node => {
+        node.textContent = equations[node.dataset.math];
+        LS.library('katex').then(() => {
+          if (!signal.aborted) window.katex.render(equations[node.dataset.math], node, {displayMode:true, throwOnError:false});
+        }).catch(() => {});
+      });
+    }
     $$('a[href^="http"]', el).forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
     const hs = $$('h2', el);
     if (tocEl) {
@@ -502,6 +272,7 @@
         ents.forEach((en) => { if (en.isIntersecting) $$('a', tocEl).forEach((a) => a.classList.toggle('is-on', a.dataset.h === en.target.id)); });
       }, { rootMargin: '-20% 0px -70% 0px' });
       hs.forEach((h) => so.observe(h));
+      signal.addEventListener('abort', () => so.disconnect());
     }
   }
 
@@ -512,56 +283,42 @@
     pageTitle(r.title + ' — write-up');
     view.innerHTML = `<div class="page">
       <header class="phead"><div class="bg-grid"></div><div class="wrap">
-        <nav class="crumbs"><a href="#/">Home</a> <span>/</span> <a href="#/archive">Archive</a> <span>/</span> <a href="${reelHref(r)}">${esc(r.keyword)}</a> <span>/</span> Write-up</nav>
-        <h1 class="h-display" data-split style="font-size:clamp(34px,6vw,84px)">${esc(r.title)}</h1>
-        <div class="lab-actions" style="margin-top:22px"><a class="btn" href="${reelHref(r)}" data-magnetic>Open the lab ${ARROW}</a><a class="btn btn--ghost" href="${esc(r.githubUrl)}" target="_blank" rel="noopener" data-magnetic>GitHub</a></div>
+        <nav class="crumbs"><a href="#/">Home</a> <span>/</span> <a href="#/journal">Journal</a> <span>/</span> <a href="${reelHref(r)}">${esc(r.keyword)}</a> <span>/</span> Write-up</nav>
+        <h1 class="h-display">${esc(r.title)}</h1>
+        <div class="lab-actions" style="margin-top:22px"><a class="btn" href="${reelHref(r)}">Open the lab ${ARROW}</a><a class="btn btn--ghost" href="${esc(r.githubUrl)}" target="_blank" rel="noopener">GitHub</a></div>
       </div></header>
       <section class="section section--tight"><div class="wrap"><div class="blog-layout"><article class="prose" id="blogEl"><p class="dim mono">Loading…</p></article><aside class="toc" id="tocEl"></aside></div></div></section>
-      </div>`;
-    loadBlog(r, $('#blogEl'), $('#tocEl'));
-    return null;
+      <section class="wrap inline-demo"><h2>Try the experiment</h2>
+        <div class="sandbox"><div class="sandbox__win"><canvas width="640" height="480" aria-label="${esc(r.title)}"></canvas></div>
+        <div class="sandbox__ctl"></div></div>
+        <a href="${esc(r.githubUrl)}" target="_blank" rel="noopener">Source on GitHub ↗</a>
+      </section></div>`;
+    LS.sandbox.mount($('.inline-demo canvas'), $('.inline-demo .sandbox__ctl'), r);
+    const stopArticle = loadBlog(r, $('#blogEl'), $('#tocEl'));
+    return () => { stopArticle(); LS.sandbox.unmount(); };
   });
 
-  /* ================= SYSTEMS ================= */
-  function sysCard(s) {
-    return `<article class="sys" data-reveal style="--d:${(s.rank - 1) * 0.07}s">
-      <div class="sys__rank"><span>${esc(s.id)} · ${esc(s.tag)}</span><b>${pad(s.rank)}</b></div>
-      <h3>${esc(s.name)}</h3>
-      <div class="sys__metric">${esc(s.metric)}</div>
-      <p>${esc(s.desc)}</p>
-            <div class="sys__cta"><a class="btn btn--sm" href="${esc(s.repo)}" target="_blank" rel="noopener" data-magnetic>${GHI} Repo</a><button class="btn btn--ghost btn--sm" data-clone="${esc(s.repo)}.git">Copy clone</button></div>
-    </article>`;
-  }
-  R.add('/systems', 'systems', (view) => {
-    const sy = LS.data.systems;
-    pageTitle('Open source');
-    view.innerHTML = `<div class="page">
-      ${head(pad(sy.length) + ' repositories', 'Open-source builds.', 'Bigger projects that grew out of the reels. Each one is a public repository you can read, run and fork.')}
-      <section class="section section--tight"><div class="wrap">
-        <div class="sys-top">${sy.slice(0, 3).map(sysCard).join('')}</div>
-        <div class="sys-list">${sy.slice(3).map((s) => `
-          <div class="sys-row" data-reveal>
-            <span class="sys-row__n">${pad(s.rank)}</span>
-            <div><h3>${esc(s.name)}</h3><small>${esc(s.tag)} · ${esc(s.metric)}</small></div>
-            <p>${esc(s.desc)}</p>
-            <div class="sys-row__cta"><a class="btn btn--sm" href="${esc(s.repo)}" target="_blank" rel="noopener">Repo</a><button class="btn btn--ghost btn--sm" data-clone="${esc(s.repo)}.git">Clone</button></div>
-          </div>`).join('')}</div>
-      </div></section>
-      </div>`;
-    view.addEventListener('click', (e) => { const b = e.target.closest('[data-clone]'); if (b) LS.copy('git clone ' + b.dataset.clone, 'Clone command'); });
-    return null;
+  R.add('/systems', 'systems', view => {
+    pageTitle('Projects');
+    view.innerHTML = `<div class="wrap library"><h1 class="h-display">Projects</h1>
+      ${LS.data.systems.map(s => `<article class="entry">
+        <small>${esc(s.tag)}</small><div><h2>${esc(s.name)}</h2><p>${esc(s.desc)}</p></div>
+        <div class="repo-links"><a href="${esc(s.repo)}" target="_blank" rel="noopener">GitHub ↗</a>
+        <button data-clone="${esc(s.repo)}.git">Copy clone</button></div>
+      </article>`).join('')}</div>`;
+    $$('.repo-links button', view).forEach(b => b.onclick = () => LS.copy('git clone ' + b.dataset.clone, 'Clone command'));
   });
 
   /* ================= NUMBERS ================= */
   const MODELS = [
-    { n: 'LeNet-5', y: 1998, p: 6e4, note: 'Handwritten digits on a bank-cheque budget. The ancestor of every conv-net.' },
-    { n: 'AlexNet', y: 2012, p: 6e7, note: 'Two GPUs, 60M parameters, and the ImageNet moment.' },
-    { n: 'ResNet-50', y: 2015, p: 2.56e7, note: 'Skip connections made depth trainable. Smaller than AlexNet, far stronger.' },
-    { n: 'Transformer', y: 2017, p: 6.5e7, note: '“Attention is all you need” — the base model, 65M parameters.' },
-    { n: 'BERT-base', y: 2018, p: 1.1e8, note: 'Bidirectional pre-training became the default for language understanding.' },
-    { n: 'GPT-2', y: 2019, p: 1.5e9, note: '1.5B parameters. Judged too dangerous to release at first.' },
-    { n: 'GPT-3', y: 2020, p: 1.75e11, note: '175B parameters: the first scale that made few-shot prompting work.' },
-    { n: 'Llama 2 70B', y: 2023, p: 7e10, note: 'Open weights at 70B. Within reach of one multi-GPU box once quantised.' }
+    { n: 'LeNet-5', y: 1998, p: 6e4, dx: 10, dy: -10, a: 'start', note: 'Handwritten digits on a bank-cheque budget. The ancestor of every conv-net.' },
+    { n: 'AlexNet', y: 2012, p: 6e7, dx: -12, dy: -10, a: 'end', note: 'Two GPUs, 60M parameters, and the ImageNet moment.' },
+    { n: 'ResNet-50', y: 2015, p: 2.56e7, dx: -10, dy: 20, a: 'end', note: 'Skip connections made depth trainable. Smaller than AlexNet, far stronger.' },
+    { n: 'Transformer', y: 2017, p: 6.5e7, dx: 12, dy: 18, a: 'start', note: '“Attention is all you need” — the base model, 65M parameters.' },
+    { n: 'BERT-base', y: 2018, p: 1.1e8, dx: -12, dy: -14, a: 'end', note: 'Bidirectional pre-training became the default for language understanding.' },
+    { n: 'GPT-2', y: 2019, p: 1.5e9, dx: -12, dy: 4, a: 'end', note: '1.5B parameters. Judged too dangerous to release at first.' },
+    { n: 'GPT-3', y: 2020, p: 1.75e11, dx: -12, dy: -6, a: 'end', note: '175B parameters: the first scale that made few-shot prompting work.' },
+    { n: 'Llama 2 70B', y: 2023, p: 7e10, dx: -10, dy: 22, a: 'end', note: 'Open weights at 70B. Within reach of one multi-GPU box once quantized.' }
   ];
   const fmtP = (p) => (p >= 1e9 ? (p / 1e9).toFixed(p >= 1e11 ? 0 : 1).replace(/\.0$/, '') + 'B' : p >= 1e6 ? (p / 1e6).toFixed(p >= 1e8 ? 0 : 1).replace(/\.0$/, '') + 'M' : (p / 1e3).toFixed(0) + 'K');
   const fmtB = (b) => (b >= 1e12 ? (b / 1e12).toFixed(2) + ' TB' : b >= 1e9 ? (b / 1e9).toFixed(b >= 1e11 ? 0 : 1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : (b / 1e3).toFixed(0) + ' KB');
@@ -572,11 +329,11 @@
       ${head('Numbers', 'Machine learning, in numbers.', 'Parameter counts have grown by six orders of magnitude in 25 years. Drag the timeline, pick a model, and see what its weights cost in memory.')}
       <section class="section section--tight"><div class="wrap">
         <div class="scale">
-          <div class="scale__chart corner-card" data-reveal>
+          <div class="scale__chart corner-card">
             <svg id="scSvg" viewBox="0 0 640 380" role="group" aria-label="Parameters of landmark models, 1995 to 2025, log scale"></svg>
             <div class="scale__ctl"><label for="scYear">Show models up to</label><input id="scYear" type="range" min="1998" max="2025" step="1" value="2025"><output id="scOut">2025</output></div>
           </div>
-          <div class="scale__read corner-card" data-reveal style="--d:.08s" aria-live="polite">
+          <div class="scale__read corner-card" style="--d:.08s" aria-live="polite">
             <span class="eyebrow">Selected model</span>
             <h3 id="scName"></h3>
             <div class="scale__big"><span id="scBig"></span><small id="scYr"></small></div>
@@ -589,11 +346,11 @@
       <section class="section section--tight"><div class="wrap">
         ${shead('[ ON THIS SITE ]', 'The numbers behind this site.', '')}
         <div class="stats">
-          <div class="stat" data-reveal><div class="stat__n"><span data-count="${LS.data.reels.length}"><span class="cnt">0</span></span></div><div class="stat__l"><b>Reels &amp; labs</b>runnable</div></div>
-          <div class="stat" data-reveal><div class="stat__n"><span data-count="${LS.data.systems.length}"><span class="cnt">0</span></span></div><div class="stat__l"><b>GitHub repos</b>open source</div></div>
-          <div class="stat" data-reveal><div class="stat__n"><span data-count="${LS.data.reels.length}"><span class="cnt">0</span></span></div><div class="stat__l"><b>Write-ups</b>Markdown</div></div>
-          <div class="stat" data-reveal><div class="stat__n"><span data-count="0"><span class="cnt">0</span></span></div><div class="stat__l"><b>Build steps</b>plain HTML, CSS, JS</div></div>
-          <div class="stat" data-reveal><div class="stat__n"><span data-count="2"><span class="cnt">0</span></span></div><div class="stat__l"><b>Libraries</b>Three.js, marked</div></div>
+          <div class="stat"><div class="stat__n"><span data-count="${LS.data.reels.length}"><span class="cnt">0</span></span></div><div class="stat__l"><b>Reels &amp; labs</b>runnable</div></div>
+          <div class="stat"><div class="stat__n"><span data-count="${LS.data.systems.length}"><span class="cnt">0</span></span></div><div class="stat__l"><b>GitHub repos</b>open source</div></div>
+          <div class="stat"><div class="stat__n"><span data-count="${LS.data.reels.length}"><span class="cnt">0</span></span></div><div class="stat__l"><b>Write-ups</b>Markdown</div></div>
+          <div class="stat"><div class="stat__n"><span data-count="0"><span class="cnt">0</span></span></div><div class="stat__l"><b>Build steps</b>plain HTML, CSS, JS</div></div>
+          <div class="stat"><div class="stat__n"><span data-count="4"><span class="cnt">0</span></span></div><div class="stat__l"><b>Libraries</b>Three.js, marked, KaTeX, highlight.js</div></div>
           </div>
         <p class="note" style="margin-top:16px">Parameter counts are published figures for each model (base configurations). Memory figures are arithmetic: parameters × bytes per weight.</p>
       </div></section>
@@ -610,8 +367,8 @@
     const sorted = MODELS.slice().sort((a, b) => a.y - b.y);
     g += `<polyline class="ln" points="${sorted.map((m) => X(m.y) + ',' + Y(m.p)).join(' ')}"/>`;
     MODELS.forEach((m, i) => {
-      const x = X(m.y), y = Y(m.p), anchor = x > W - 120 ? 'end' : 'start', dx = anchor === 'end' ? -12 : 12;
-      g += `<g class="pt" data-i="${i}" tabindex="0" role="button" aria-label="${esc(m.n)}, ${m.y}, ${fmtP(m.p)} parameters"><circle class="halo" cx="${x}" cy="${y}" r="15"/><circle class="dot" cx="${x}" cy="${y}" r="5"/><text x="${x + dx}" y="${y - 10}" text-anchor="${anchor}">${esc(m.n)}</text></g>`;
+      const x = X(m.y), y = Y(m.p);
+      g += `<g class="pt" data-i="${i}" tabindex="0" role="button" aria-label="${esc(m.n)}, ${m.y}, ${fmtP(m.p)} parameters"><circle class="halo" cx="${x}" cy="${y}" r="15"/><line class="leader" x1="${x}" y1="${y}" x2="${x + m.dx}" y2="${y + m.dy - 3}"/><circle class="dot" cx="${x}" cy="${y}" r="5"/><text x="${x + m.dx}" y="${y + m.dy}" text-anchor="${m.a}">${esc(m.n)}</text></g>`;
     });
     svg.innerHTML = g;
     function sup(n) { return String(n).split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join(''); }

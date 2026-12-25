@@ -1,0 +1,44 @@
+.explorer {
+  display: grid; height: 100svh; min-height: 620px;
+  grid-template: "intro" auto "scene" minmax(0,1fr) "controls" auto / minmax(0,1fr);
+  padding: clamp(32px, 5vh, 64px) 0 clamp(28px, 4vh, 40px);
+  border-top: 1px solid var(--divider);
+  background: var(--background-secondary);
+}
+.intro { grid-area: intro; padding-inline: var(--edge); }
+.intro h2 { font-size: clamp(38px, 4.3vw, 76px); line-height: 1.04; letter-spacing: -.05em; font-weight: 620; }
+.intro p { color: var(--foreground-secondary); font-size: clamp(17px, 1.45vw, 24px); line-height: 1.35; letter-spacing: -.017em; margin-top: 14px; max-width: 54ch; text-wrap: balance; }
+.scene { grid-area: scene; position: relative; overflow: hidden; touch-action: pan-y; user-select: none; cursor: grab; outline-offset: -4px; }
+.scene:active { cursor: grabbing; }
+.scene.engaged { touch-action: none; }
+.scene.flat { cursor: crosshair; }
+.scene > canvas, .preview { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.scene > canvas[hidden], .probe canvas[hidden] { display: none; }
+.scene > canvas { animation: appear .3s both; }
+@keyframes appear { from { opacity: 0; } }
+.preview { object-fit: contain; padding: 3%; opacity: .55; }
+.probe { position: absolute; left: 0; top: 0; pointer-events: none; }
+.probe canvas {
+  position: absolute; width: 66px; height: 66px; max-width: none; border: 1.4px solid var(--fg); border-radius: 5px;
+  background: var(--ivory); transform: translate(-50%, -50%); animation: appear .18s;
+}
+.probe span { position: absolute; height: 1px; background: var(--fg); transform-origin: 0 50%; }
+.probe::after {
+  content: ""; position: absolute; width: 17px; height: 17px; border-radius: 50%; transform: translate(-50%,-50%);
+  background: var(--purple); border: 4px solid var(--bg); box-shadow: 0 0 0 1.5px var(--fg);
+}
+.controls, .controls button, .segment { display: flex; align-items: center; justify-content: center; }
+.controls { grid-area: controls; gap: clamp(16px, 1.6vw, 28px); font-size: 16px; font-weight: 500; }
+.controls button { min-height: 44px; min-width: 44px; gap: 10px; transition: color .18s, background .18s; }
+.controls button:hover, #spin[aria-pressed=true] { color: var(--purple); }
+.controls button:disabled { opacity: .45; cursor: default; }
+.controls i { height: 24px; width: 1px; background: var(--line-strong); }
+.segment { border: 1px solid var(--line-strong); border-radius: 28px; }
+.segment button { font: 500 15px var(--f-mono); width: 62px; border-radius: inherit; }
+.segment button[aria-pressed=true] { color: white; background: var(--selected); }
+#spin[aria-pressed=true] .icon { stroke-width: 2.4; }
+@media (max-width: 759px) {
+  .controls { gap: clamp(10px, 3.5vw, 18px); font-size: 15px; }
+  .segment button { width: 52px; }
+  .probe canvas { width: 54px; height: 54px; }
+}

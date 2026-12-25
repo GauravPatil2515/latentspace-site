@@ -1,11 +1,11 @@
 /* LATENTSPACE — animated card thumbnails (ported verbatim from v1) */
 (function(){ const LS = window.LS = window.LS || {};
-      const cardThumbCanvases = [];
+
       function drawCardThumbnail(canvas, type, t) {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         const w = canvas.width, h = canvas.height;
-        ctx.fillStyle = '#0A0D0C';
+        ctx.fillStyle = getComputedStyle(canvas).backgroundColor;
         ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = 'rgba(78,90,85, 0.16)';
         ctx.lineWidth = 1;
@@ -131,34 +131,48 @@
             }
           }
         } else if (type === 'softmax') {
-          const labels = ['dark', 'quiet', 'clear', 'loud'], vals = [0.76, 0.14, 0.07, 0.03];
-          vals.forEach((v, i) => {
-            const by = 38 + i * 32, pulse = v + Math.sin(t * 2 + i) * 0.02;
+          const labels = ['dark', 'quiet', 'clear', 'loud'], logits = [4.2, 2.7, 1.9, 1.1];
+          const temp = 0.85 + 0.25 * Math.sin(t * 1.4);
+          const exps = logits.map((z) => Math.exp((z - logits[0]) / temp));
+          const sum = exps.reduce((a, b) => a + b, 0);
+          const probs = exps.map((e) => e / sum);
+          const pcts = probs.map((p) => Math.round(p * 100));
+          pcts[0] += 100 - pcts.reduce((a, b) => a + b, 0);
+          probs.forEach((p, i) => {
+            const by = 38 + i * 32;
             ctx.fillStyle = '#EDEDEA'; ctx.font = '600 10px "IBM Plex Mono", monospace'; ctx.textAlign = 'left';
             ctx.fillText(labels[i], 24, by + 12);
             ctx.fillStyle = '#1A1F1D'; ctx.fillRect(78, by, 210, 16);
-            ctx.fillStyle = i === 0 ? '#7CC9A4' : '#4E5A55'; ctx.fillRect(78, by, Math.max(8, pulse * 210), 16);
-            ctx.fillStyle = '#B4B9B6'; ctx.fillText(`${(pulse * 100).toFixed(0)}%`, 296, by + 12);
+            ctx.fillStyle = i === 0 ? '#7CC9A4' : '#4E5A55'; ctx.fillRect(78, by, Math.max(6, p * 210), 16);
+            ctx.fillStyle = '#B4B9B6'; ctx.fillText(`${pcts[i]}%`, 296, by + 12);
           });
         }
       }
-      let thumbTime = 0, lastThumbTick = 0, running = false;
+      let frame, time = 0, last = 0;
+      const visible = new Set();
       function tick(now) {
-        if (!running) return;
-        if (now - lastThumbTick >= 55 && !document.hidden) {
-          lastThumbTick = now; thumbTime += LS.reduced ? 0 : 0.04;
-          for (let i = cardThumbCanvases.length - 1; i >= 0; i--) {
-            const c = cardThumbCanvases[i];
-            if (!c.canvas.isConnected) { cardThumbCanvases.splice(i, 1); continue; }
-            drawCardThumbnail(c.canvas, c.type, thumbTime);
-          }
+        if (now - last >= 60) {
+          last = now;
+          time += .05;
+          visible.forEach(c => drawCardThumbnail(c, c.dataset.type, time));
         }
-        requestAnimationFrame(tick);
+        frame = requestAnimationFrame(tick);
       }
+      function schedule() {
+        cancelAnimationFrame(frame);
+        if (visible.size && !LS.reduced && !document.hidden) frame = requestAnimationFrame(tick);
+      }
+      const observer = new IntersectionObserver(entries => {
+        for (const e of entries) {
+          if (e.isIntersecting && e.target.isConnected) visible.add(e.target);
+          else visible.delete(e.target);
+        }
+        schedule();
+      });
+      document.addEventListener('visibilitychange', schedule);
+      LS.mq.reduce.addEventListener('change',schedule);
       LS.thumbs = {
-        draw: drawCardThumbnail,
-        add(canvas, type) { cardThumbCanvases.push({ canvas, type }); drawCardThumbnail(canvas, type, thumbTime); },
-        clear() { cardThumbCanvases.length = 0; },
-        start() { if (running) return; running = true; requestAnimationFrame(tick); },
+        add(canvas,type) { drawCardThumbnail(canvas,type,time); observer.observe(canvas); },
+        clear() { observer.disconnect(); visible.clear(); schedule(); }
       };
 })();

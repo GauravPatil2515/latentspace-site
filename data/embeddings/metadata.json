@@ -1,0 +1,12 @@
+{
+  "dataset": "MNIST training split",
+  "attribution": "Yann LeCun, Corinna Cortes and Christopher J.C. Burges",
+  "source": "https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz",
+  "count": 19200,
+  "seed": 73,
+  "preprocessing": "28 by 28 grayscale flattened and divided by 255",
+  "encoder": "PCA linear encoder fitted on the sampled training images",
+  "dimension": 64,
+  "projection": "Independent 3D and 2D UMAP fits, Euclidean, 13 neighbors, min_dist 0.32, 300 epochs",
+  "format": "Row-major float32 LE projections, uint16 LE training indices, uint8 labels. Lossless inverted 28px tiles in 40 by 40 sheets, row-major."
+}

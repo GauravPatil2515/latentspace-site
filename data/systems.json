@@ -56,7 +56,7 @@
     "id": "OSS_02",
     "name": "CoT-HMM",
     "tag": "PYTHON / PYTORCH",
-    "metric": "IEEE IDCIoT 2027 · 148ms CPU",
+    "metric": "HMM GUARDRAIL · 148ms CPU",
     "desc": "One-class Hidden Markov guardrail detecting hallucinated reasoning loops & premature Chain-of-Thought collapse in LLMs.",
     "repo": "Chain-Of-Thoughts-HMM",
     "why": "A small CPU-only guardrail is cheap to bolt onto existing LLM pipelines.",

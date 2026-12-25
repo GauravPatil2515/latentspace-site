@@ -1,4 +1,4 @@
-/* LATENTSPACE — core: helpers, data, theme, toast, hash router + curtain transitions */
+/* LATENTSPACE — core: helpers, data, theme, toast, hash router */
 (function () {
   'use strict';
   const LS = (window.LS = window.LS || {});
@@ -70,23 +70,23 @@
     apply(t) {
       document.documentElement.setAttribute('data-theme', t);
       try { localStorage.setItem('ls-theme', t); } catch (e) {}
-      const m = document.querySelector('meta[name=theme-color]');
-      if (m) m.content = t === 'light' ? '#ECEBE3' : '#070908';
       window.dispatchEvent(new CustomEvent('ls:theme', { detail: t }));
     },
-    toggle(origin) {
-      const next = LS.theme.get() === 'dark' ? 'light' : 'dark';
-      if (!document.startViewTransition || LS.reduced) { LS.theme.apply(next); return; }
-      const x = origin ? origin.x : innerWidth / 2, y = origin ? origin.y : 0;
-      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      const vt = document.startViewTransition(() => LS.theme.apply(next));
-      vt.ready.then(() => {
-        document.documentElement.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-          { duration: 700, easing: LS.EASE, pseudoElement: '::view-transition-new(root)' }
-        );
-      }).catch(() => {});
+    toggle() {
+      LS.theme.apply(LS.theme.get() === 'dark' ? 'light' : 'dark');
     }
+  };
+
+  const libraries = new Map();
+  LS.library = name => {
+    if (!libraries.has(name)) libraries.set(name, new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'assets/' + name + '.min.js';
+      script.onload = resolve;
+      script.onerror = () => { libraries.delete(name); reject(new Error(name)); };
+      document.head.append(script);
+    }));
+    return libraries.get(name);
   };
 
   /* ---------- router ---------- */
@@ -134,12 +134,8 @@
       const view = document.getElementById('view');
       const hit = LS.router.match(path) || LS.router.match('/');
       const params = hit.params;
-      const label = hit.r.name === 'home' ? 'Home' : hit.r.name.charAt(0).toUpperCase() + hit.r.name.slice(1);
 
       const animate = !first && !LS.reduced;
-      if (animate) await LS.curtain.cover(label);
-      if (token !== navToken) return;
-
       if (typeof teardown === 'function') { try { teardown(); } catch (e) { console.error(e); } }
       teardown = null;
       view.innerHTML = '';
@@ -149,52 +145,28 @@
       document.dispatchEvent(new CustomEvent('ls:route', { detail: LS.route }));
 
       try {
-        await LS.load();
+        if (hit.r.name === 'home') LS.load().catch(() => {});
+        else await LS.load();
         if (token !== navToken) return;
         const out = await hit.r.render(view, params);
         if (token !== navToken) { if (typeof out === 'function') out(); return; }
         teardown = out;
       } catch (err) {
+        if (token !== navToken) return;
         console.error(err);
         view.innerHTML = '<section class="section"><div class="wrap empty"><h2 class="h-section">Signal lost.</h2><p class="lede">Something failed to load. <a href="#/">Back to start</a>.</p></div></section>';
       }
       document.title = (LS.pageTitle ? LS.pageTitle + ' — ' : '') + 'LATENTSPACE';
       LS.pageTitle = '';
       document.dispatchEvent(new CustomEvent('ls:rendered', { detail: LS.route }));
-      if (animate) await LS.curtain.reveal();
+      if (!first) view.focus({ preventScroll: true });
+      if (animate && view.animate) {
+        view.animate(
+          [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 220, easing: LS.EASE }
+        );
+      }
       first = false;
-    }
-  };
-
-  /* ---------- curtain ---------- */
-  LS.curtain = {
-    strips: () => LS.$$('#curtain i'),
-    async cover(label) {
-      const c = document.getElementById('curtain');
-      const lab = document.getElementById('curtainLabel');
-      if (lab) lab.textContent = label || '';
-      c.classList.add('is-on');
-      const anims = LS.curtain.strips().map((el, i) => {
-        el.style.transformOrigin = 'bottom';
-        return el.animate({ transform: ['scaleY(0)', 'scaleY(1)'] },
-          { duration: 460, delay: i * 45, easing: LS.EASE, fill: 'forwards' }).finished;
-      });
-      if (lab) lab.animate({ opacity: [0, 1] }, { duration: 300, delay: 200, fill: 'forwards' });
-      await Promise.all(anims).catch(() => {});
-    },
-    async reveal() {
-      const c = document.getElementById('curtain');
-      const lab = document.getElementById('curtainLabel');
-      const anims = LS.curtain.strips().map((el, i) => {
-        el.style.transformOrigin = 'top';
-        return el.animate({ transform: ['scaleY(1)', 'scaleY(0)'] },
-          { duration: 460, delay: 60 + i * 45, easing: LS.EASE, fill: 'forwards' }).finished;
-      });
-      if (lab) lab.animate({ opacity: [1, 0] }, { duration: 200, fill: 'forwards' });
-      await Promise.all(anims).catch(() => {});
-      LS.curtain.strips().forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.style.transformOrigin = ''; });
-      if (lab) lab.getAnimations().forEach((a) => a.cancel());
-      c.classList.remove('is-on');
     }
   };
 })();
