@@ -251,3 +251,34 @@
  .landing .foot__brand { grid-column: 1/-1; }
 }
 @media (max-width:480px) { .landing .foot__grid { grid-template-columns: 1fr 1fr; gap:24px 18px; } .landing .foot__brand { grid-column:1/-1; } .landing .foot__bio { max-width: 34ch; } }
+
+/* Field guide */
+.home-book { background:var(--background-secondary); border-top:1px solid var(--divider); }
+.home-book .wrap { display:grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap:7%; align-items:center; padding-block:clamp(66px,8vw,126px); }
+.book-image { display:block; justify-self:center; width:min(85%,360px); transform:rotate(-5deg); }
+.book-image img { width:100%; height:auto; display:block; box-shadow:3px 1px #aaa996,7px 2px #f5f2e6,9px 3px #062d23,15px 23px 34px #001c1744; }
+.book-copy { max-width:640px; }
+.book-copy small { font:14px var(--f-mono); color:var(--foreground-secondary); }
+.book-copy h2 { margin:16px 0; font-size:clamp(46px,5.6vw,82px); font-weight:620; line-height:.99; letter-spacing:-.06em; text-wrap:balance; }
+.book-copy em { font-style:normal; color:var(--accent-purple-light); }
+.book-copy > p { color:var(--foreground-secondary); font-size:clamp(17px,1.42vw,21px); line-height:1.44; max-width:48ch; }
+.book-form { margin:28px 0 20px; }
+.book-form label,.book-links { font-size:16px; font-weight:550; }
+.book-form .fields { display:flex; margin:8px 0; }
+.book-form #email,.book-form button { min-height:54px; border:1px solid var(--foreground); padding:12px 16px; font:inherit; font-size:16px; border-radius:0; }
+.book-form #email { color:var(--foreground); background:transparent; min-width:0; flex:1; }
+.book-form #email::placeholder { color:var(--foreground-secondary); opacity:.75; }
+.book-form button { color:var(--background); background:var(--foreground); font-weight:600; }
+.book-form button:hover { background:var(--foreground-secondary); }
+.book-form button:disabled { opacity:.7; }
+.book-form p { font-size:14px; color:var(--foreground-secondary); line-height:1.45; margin-top:8px; }
+.book-links { display:flex; gap:20px; flex-wrap:wrap; }
+.book-links a,.book-form a { text-decoration:underline; text-underline-offset:5px; }
+@media(max-width:800px){
+  .home-book .wrap {grid-template-columns:1fr;gap:42px}
+  .book-image {width:min(55%,260px)}
+  .book-copy {justify-self:center}
+  .book-form .fields {flex-direction:column;gap:8px}
+  .book-copy small {font-size:12px}
+  .book-links {font-size:15px}
+}

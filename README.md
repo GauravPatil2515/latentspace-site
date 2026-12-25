@@ -2,17 +2,18 @@
 
 Same Internet. Different Layer.
 
-Interactive machine learning experiments, journal articles and projects for [@laatentspace](https://instagram.com/laatentspace). The site uses static HTML, CSS, JavaScript and local browser libraries. No build step or runtime Python server is required.
+Interactive machine learning experiments, journal articles and projects for [@laatentspace](https://instagram.com/laatentspace). The site uses static HTML, CSS, JavaScript and local browser libraries. A Node endpoint handles book downloads.
 
 ## Local development
 
-From the repository root, start any static HTTP server. For example, use Python.
+Use Node.js 22.13 or later. From the repository root, run
 
 ```sh
-python3 -m http.server 8714 --bind 127.0.0.1
+npm ci
+npm run dev
 ```
 
-Open [localhost:8714](http://127.0.0.1:8714/). ES modules, Markdown and binary fetches require HTTP. Vercel can serve the root unchanged.
+Open [the site](http://127.0.0.1:8715/) or [the download form](http://127.0.0.1:8715/book/). Restart the command after editing static files. The server builds the public files, handles the email submission and serves the private PDF. The local PDF is required for downloads. See [BOOK.md](BOOK.md) for setup and production storage. Static Python servers on ports 4173 and 8714 send book form submissions to port 8715.
 
 ## Loss landscape
 

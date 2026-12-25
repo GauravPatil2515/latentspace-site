@@ -2,3 +2,11 @@
 .playwright-mcp/
 .impeccable/
 __pycache__/
+
+node_modules/
+dist-site/
+.site-build-*/
+.env*
+.vercel/
+# Private publication workspace (public previews live in book/)
+/latentspace-ml-roadmap-2027/

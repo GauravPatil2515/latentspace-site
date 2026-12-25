@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@vercel/blob": "3.0.1"
+  },
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "dev": "npm run build && node scripts/serve-book.mjs"
+  }
+}

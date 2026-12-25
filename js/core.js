@@ -133,7 +133,8 @@
     parse() {
       let h = location.hash.replace(/^#/, '') || '/';
       if (h[0] !== '/') h = '/' + h;
-      return h.split('?')[0];
+      h = h.split('?')[0];
+      return h === '/home' ? '/' : h;
     },
     match(path) {
       for (const r of routes) {
@@ -152,14 +153,23 @@
       if (kw) {
         history.replaceState(null, '', location.pathname + '#/lab/' + encodeURIComponent(kw.toLowerCase()));
       }
-      window.addEventListener('hashchange', () => LS.router.render());
+      window.addEventListener('hashchange', () => {
+        const raw = location.hash;
+        if (raw && !raw.startsWith('#/')) {
+          const target = document.getElementById(raw.slice(1).split('?')[0]);
+          if (target) { target.scrollIntoView({ behavior: LS.reduced ? 'auto' : 'smooth' }); return; }
+        }
+        LS.router.render();
+      });
       LS.router.render();
     },
     async render() {
       const token = ++navToken;
+      const rawHash = location.hash;
+      const isAnchor = rawHash && !rawHash.startsWith('#/');
       const path = LS.router.parse();
       const view = document.getElementById('view');
-      const hit = LS.router.match(path) || { r: { name: 'not-found', render: notFound }, params: {} };
+      const hit = LS.router.match(path) || (isAnchor ? LS.router.match('/') : { r: { name: 'not-found', render: notFound }, params: {} });
       const params = hit.params;
 
       const animate = !first && !LS.reduced;
@@ -188,6 +198,10 @@
       LS.applyMeta(LS.pageTitle);
       LS.pageTitle = '';
       document.dispatchEvent(new CustomEvent('ls:rendered', { detail: LS.route }));
+      if (isAnchor) {
+        const anchorTarget = document.getElementById(rawHash.slice(1).split('?')[0]);
+        if (anchorTarget) anchorTarget.scrollIntoView({ behavior: 'auto' });
+      }
       if (!first) view.focus({ preventScroll: true });
       if (animate && view.animate) {
         view.animate(

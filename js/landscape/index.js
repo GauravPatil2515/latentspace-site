@@ -1,3 +1,4 @@
+import { mountDownload } from '../../book/book.js';
 import { explorer } from '../explorer/scene.js';
 import { landscape } from './scene.js';
 
@@ -321,6 +322,21 @@ export function home(view) {
       </div>
     </nav>
   </section>
+  <section class="home-book" id="roadmap" aria-labelledby="roadmap-title">
+    <div class="wrap">
+      <a class="book-image" href="/book/" aria-label="Explore the Machine Learning 2027 field guide">
+        <img loading="lazy" src="/book/cover.webp" alt="Machine Learning / 2027" width="1100" height="1557">
+      </a>
+      <div class="book-copy">
+        <small>Free field guide &nbsp; / &nbsp; 10 pages &nbsp; / &nbsp; PDF</small>
+        <h2 id="roadmap-title">Machine Learning <em>/</em> 2027</h2>
+        <p>Turn basic Python into a working machine learning project. Follow a 12-week plan, pick one of six project briefs and learn how to debug a model that gets the wrong answer.</p>
+        <div class="book-form"></div>
+        <div class="book-links"><a href="/book/">Explore the book ↗</a>
+          <a href="/book/sample.webp" target="_blank" rel="noopener">Preview page 7 ↗</a></div>
+      </div>
+    </div>
+  </section>
   <section id="latent-explorer" class="explorer" tabindex="-1" aria-labelledby="digits-title"></section>
   <section id="journal-teaser" class="home-journal" aria-labelledby="journal-title">
     <div class="wrap">
@@ -337,6 +353,7 @@ export function home(view) {
       <div class="algorithm-browser"><nav class="home-journal__list" aria-label="Algorithms"></nav><aside class="algorithm-preview" id="algorithm-preview" aria-live="polite"></aside></div>
     </div>
   </section>`;
+  const stopDownload = mountDownload(view.querySelector('.book-form'));
   renderJournal(view.querySelector('#journal-teaser'));
   const stopExplorer = explorer(view.querySelector('#latent-explorer'));
   const stopLandscape = landscape(view.querySelector('#loss-landscape'));
@@ -348,5 +365,5 @@ export function home(view) {
         block: target.id === 'latent-explorer' ? 'start' : 'nearest'});
     };
   }
-  return () => { stopLandscape(); stopExplorer(); };
+  return () => { stopLandscape(); stopExplorer(); stopDownload(); };
 }
