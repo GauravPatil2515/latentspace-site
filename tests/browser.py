@@ -64,7 +64,7 @@ def run(browser):
         assert p.locator('#headline').inner_text().splitlines() == ['The shape of','machine','learning.']
         assert p.evaluate("document.querySelector('#latent-explorer').getBoundingClientRect().top >= innerHeight-1")
         fits(p)
-        for css in ('.statement', '.explore', '.optimizer', '#surface', '.topics', '.identity'):
+        for css in ('.statement', '.follow', '.optimizer', '#surface', '.topics', '.identity'):
             rect = p.locator(css).bounding_box()
             assert rect and rect['y'] >= 0 and (w<800 or rect['y']+rect['height'] <= h+1), (w,css,rect)
             assert rect['x'] >= -1 and rect['x']+rect['width'] <= w+1, (w,css,rect)
@@ -172,12 +172,10 @@ def run(browser):
     p.evaluate("ext.restoreContext()")
     home(p)
     print("Drag, zoom, select, reset, rotation, dimensions, context recovery OK")
-    p.click('.explore')
-    p.fill('[type=search]', 'cosmos')
-    assert p.locator('.collection a').count() == 1
-    p.fill('[type=search]', '')
-    p.get_by_role('button',name='Statistics').click()
-    assert p.locator('.collection a').count() == 1
+    p.evaluate("location.hash='#/archive'")
+    p.wait_for_selector('.exp canvas')
+    assert p.locator('.exp').count() == 10
+    assert p.locator('.exp canvas').count() == 10
     for key in ('Control+k','Meta+k'):
         p.keyboard.press(key)
         p.fill('#palInput','journal')
@@ -225,7 +223,7 @@ def run(browser):
         p.wait_for_function("!!document.querySelector('.scene[data-renderer=webgl]')")
         p.evaluate("window.oldContext = document.querySelectorAll('.scene > canvas')[1].getContext('webgl2')")
         p.evaluate("location.hash='#/archive'")
-        p.wait_for_function("!!document.querySelector('.collection a')")
+        p.wait_for_function("!!document.querySelector('.exp canvas')")
         assert p.evaluate("!document.querySelector('.scene')")
         assert p.evaluate('oldContext.isContextLost() && oldSurface.isContextLost()')
         p.evaluate('delete window.oldContext; delete window.oldSurface')

@@ -26,6 +26,11 @@
 </head>
 <body>
 <a class="skip" href="#view">Skip to content</a>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__row"><span>LATENTSPACE</span><span id="loaderPct">0%</span></div>
+  <div class="loader__bar"><i id="loaderBar"></i></div>
+</div>
+<div class="cursor" id="cursor" aria-hidden="true"><i class="cursor__dot"></i><span class="cursor__coords"></span></div>
 <div class="toast" id="toast" role="status"></div>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -46,7 +51,7 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="palInput" role="combobox" aria-controls="palList" aria-expanded="false" type="text" placeholder="Jump to a page, lab, repo…" autocomplete="off" spellcheck="false" aria-label="Search commands">
     </div>
-    <div class="pal__list" id="palList" role="listbox"></div>
+    <div class="pal__list" id="palList" data-lenis-prevent role="listbox"></div>
     <div class="pal__foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>
   </div>
 </div>
@@ -78,7 +83,7 @@
 
 <main id="view" tabindex="-1"></main>
 
-<footer class="foot" id="footer" hidden>
+<footer class="foot" id="footer">
   <div class="wrap foot__grid">
     <div class="foot__brand">
       <a href="#/"><strong>LatentSpace</strong></a>
@@ -117,13 +122,16 @@
 
 <noscript><p style="padding:120px 24px;font-family:monospace">LATENTSPACE needs JavaScript to render the archive.</p></noscript>
 
+<script src="assets/lenis.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/ae.js"></script>
 <script src="js/experiments.js"></script>
 <script src="js/thumbs.js"></script>
 <script src="js/sandbox.js"></script>
+<script src="js/smooth.js"></script>
 
 <script src="js/ui.js"></script>
+<script src="js/fx.js"></script>
 <script src="js/foundations.js"></script>
 <script src="js/pages.js"></script>
 <script type="module" src="js/main.js"></script>

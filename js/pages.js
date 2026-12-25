@@ -33,42 +33,35 @@
 
   R.add('/archive', 'archive', view => {
     pageTitle('Experiments');
-    const topics = ['All', ...new Set(LS.data.reels.map(topic))];
     view.innerHTML = `<div class="page wrap library">
       <h1 class="h-display">Experiments</h1>
-      <div class="tools">
-        <input type="search" aria-label="Search experiments" placeholder="Search experiments or keywords">
-        <div class="filters" role="group" aria-label="Topic">${topics.map((t,i) =>
-          `<button class="chip" aria-pressed="${!i}">${t}</button>`).join('')}</div>
-      </div>
-      <div class="collection"></div>
-      <nav class="related" aria-label="More experiments">
-        <a href="#/autoencoder">Train an autoencoder ↗</a>
-        <a href="#/optimizers">Compare optimizers ↗</a>
-        <a href="#/numbers">ML in numbers ↗</a>
-        <a href="#/architecture">Model foundations ↗</a>
-      </nav></div>`;
-    const input = $('input',view), grid = $('.collection',view);
-    let active = 'All';
-    function draw() {
-      LS.thumbs.clear();
-      const q = input.value.trim().toLowerCase();
-      const results = LS.data.reels.filter(r =>
-        (active === 'All' || topic(r) === active) &&
-        [r.title, names[r.keyword], r.keyword, r.shortDesc, ...r.aliases, ...r.tags].join(' ').toLowerCase().includes(q));
-      grid.innerHTML = results.map(r => `<a href="${reelHref(r)}">
-        <canvas aria-hidden="true" width="340" height="185" data-type="${esc(r.sandboxType)}"></canvas>
-        <small>${topic(r)} · ${esc(r.keyword)}</small><h2>${esc(names[r.keyword] || r.title)} ${ARROW}</h2>
-        </a>`).join('') || '<p role="status">No experiments match this search.</p>';
-      $$('canvas',grid).forEach(c => LS.thumbs.add(c,c.dataset.type));
-    }
-    input.oninput = draw;
-    $$('.filters button').forEach(b => b.onclick = () => {
-      active = b.textContent;
-      $$('.filters button').forEach(btn => btn.setAttribute('aria-pressed',String(btn === b)));
-      draw();
-    });
-    draw();
+      <p class="lede">Every algorithm in the lab, with its live graph, the formula behind it, and where to read or run it.</p>
+      <div class="exp-list">${LS.data.reels.map(r => `<article class="exp">
+        <a class="exp__media" href="${reelHref(r)}" aria-label="Open ${esc(names[r.keyword] || r.title)}">
+          <canvas aria-hidden="true" width="340" height="185" data-type="${esc(r.sandboxType)}"></canvas>
+        </a>
+        <div class="exp__body">
+          <small>${topic(r)} · ${esc(r.keyword)} · ${esc(r.category)}</small>
+          <h2>${esc(names[r.keyword] || r.title)}</h2>
+          <p class="exp__title">${esc(r.title)}</p>
+          <p>${esc(r.shortDesc)}</p>
+          <dl class="exp__facts">
+            <div><dt>Formula</dt><dd><code>${esc(r.formula)}</code></dd></div>
+            <div><dt>Language</dt><dd>${esc(r.language)}</dd></div>
+            <div><dt>Spec</dt><dd>${esc(r.reelSpec)}</dd></div>
+            <div><dt>Also known as</dt><dd>${r.aliases.length ? r.aliases.map(esc).join(', ') : '—'}</dd></div>
+          </dl>
+          <ul class="exp__tags">${r.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+          <nav class="exp__links" aria-label="Links for ${esc(names[r.keyword] || r.title)}">
+            <a href="${reelHref(r)}">Open the lab ${ARROW}</a>
+            ${r.blogPath ? `<a href="#/blog/${esc(blogSlug(r))}">Write-up ${ARROW}</a>` : ''}
+            <a href="${esc(r.githubUrl)}" target="_blank" rel="noopener">Source ↗</a>
+            <a href="${esc(r.reelUrl)}" target="_blank" rel="noopener">Reel ↗</a>
+          </nav>
+        </div>
+      </article>`).join('')}</div>
+    </div>`;
+    $$('canvas', view).forEach(c => LS.thumbs.add(c, c.dataset.type));
     return () => LS.thumbs.clear();
   });
 
@@ -82,16 +75,16 @@
   R.add('/architecture', 'archive', view => {
     pageTitle('Model foundations');
     view.innerHTML = `<section class="section"><div class="wrap">
-        ${shead('Foundations', 'Basic models. One line each.', 'The core algorithms that built modern ML — why they were invented and why they still matter.', `<a class="btn btn--ghost btn--sm" href="#/numbers">ML in numbers ${ARROW}</a>`)}
+        ${shead('Foundations', 'Basic models. One line each.', 'The core algorithms behind modern ML: why each one was invented and why it still matters.', `<a class="btn btn--ghost btn--sm" href="#/numbers">ML in numbers ${ARROW}</a>`)}
         <div class="idx" id="idx">${[
           { id: 'linreg', tag: 'OLS', name: 'Linear Regression', swap: 'ŷ = wᵀx + b', era: '1805 · REGRESSION', quote: 'Born to track asteroids in 1805; still the baseline every forecasting model has to beat.', href: '#/lab/ml' },
-          { id: 'logreg', tag: 'SIGMOID', name: 'Logistic Regression', swap: 'P(y=1|x) = σ(wᵀx + b)', era: '1958 · CLASSIFICATION', quote: 'Bends a straight line into a calibrated probability — the workhorse of medicine, credit, and ranking.', href: '#/lab/ml' },
+          { id: 'logreg', tag: 'SIGMOID', name: 'Logistic Regression', swap: 'P(y=1|x) = σ(wᵀx + b)', era: '1958 · CLASSIFICATION', quote: 'Bends a straight line into a calibrated probability. The workhorse of medicine, credit, and ranking.', href: '#/lab/ml' },
           { id: 'knn', tag: 'k-NN', name: 'k-Nearest Neighbors', swap: 'ŷ = mode({ yᵢ : xᵢ ∈ Nₖ(x) })', era: '1951 · NON-PARAMETRIC', quote: 'No training loop at all: it remembers the dataset and lets your closest neighbors cast the vote.', href: '#/lab/ml' },
-          { id: 'tree', tag: 'TREE', name: 'Decision Trees', swap: 'IG = H(S) − Σ (|Sᵥ|/|S|)·H(Sᵥ)', era: '1963 · TABULAR', quote: 'Turns messy tables into human-readable if-else rules — the root of every gradient-boosted champion.', href: '#/lab/ml' },
+          { id: 'tree', tag: 'TREE', name: 'Decision Trees', swap: 'IG = H(S) − Σ (|Sᵥ|/|S|)·H(Sᵥ)', era: '1963 · TABULAR', quote: 'Turns messy tables into human-readable if-else rules. The root of every gradient-boosted champion.', href: '#/lab/ml' },
           { id: 'kmeans', tag: 'k-MEANS', name: 'k-Means Clustering', swap: 'min Σₖ Σₓ∈Cₖ ‖x − μₖ‖²', era: '1957 · UNSUPERVISED', quote: 'Conceived at Bell Labs to quantize signals; still the fastest way to find structure without labels.', href: '#/lab/ml' },
-          { id: 'svm', tag: 'SVM', name: 'Support Vector Machine', swap: 'min ½‖w‖²  s.t.  yᵢ(wᵀxᵢ + b) ≥ 1', era: '1995 · MARGIN', quote: 'Doesn’t just separate classes — it carves the widest possible street between them.', href: '#/lab/ml' },
+          { id: 'svm', tag: 'SVM', name: 'Support Vector Machine', swap: 'min ½‖w‖²  s.t.  yᵢ(wᵀxᵢ + b) ≥ 1', era: '1995 · MARGIN', quote: 'Doesn’t just separate classes. It carves the widest possible street between them.', href: '#/lab/ml' },
           { id: 'mlp', tag: 'MLP', name: 'Perceptron & MLP', swap: 'ŷ = φ(W₂·σ(W₁x + b₁) + b₂)', era: '1958 · NEURAL NETS', quote: 'Wired in 1958 to recognize shapes; stack it with backprop and it becomes a universal approximator.', href: '#/lab/neuron' },
-          { id: 'attn', tag: 'ATTN', name: 'Transformer', swap: 'Attention(Q,K,V) = softmax(QKᵀ / √dₖ)V', era: '2017 · ATTENTION', quote: 'Replaced recurrence with parallel self-attention — letting every token read every other token at once.', href: '#/lab/transformer' },
+          { id: 'attn', tag: 'ATTN', name: 'Transformer', swap: 'Attention(Q,K,V) = softmax(QKᵀ / √dₖ)V', era: '2017 · ATTENTION', quote: 'Replaced recurrence with parallel self-attention, so every token reads every other token at once.', href: '#/lab/transformer' },
         ].map((m, i) => `
           <a class="idx__row" href="${m.href}" data-graph="${m.id}" data-tag="${m.tag}" style="--d:${(i % 6) * 0.04}s">
             <span class="idx__n">${pad(i + 1)}</span>
@@ -163,7 +156,7 @@
         <div class="lab-sec__h"><span>02</span><h2>Source</h2></div>
         <div class="codebox"><div class="codebox__bar"><b>${esc(r.fileName)}</b><span>${esc(r.language)}</span><button class="btn btn--ghost btn--sm" id="copyCode">Copy code</button></div><pre><code id="codeEl"></code></pre></div>
         <div class="clone"><code class="mono">${esc(clone)}</code><button class="btn btn--ghost btn--sm" id="copyClone">Copy</button></div>
-        ${r.reelSpec ? `<p class="note" style="margin-top:14px">Reel spec — ${esc(r.reelSpec)}</p>` : ''}
+        ${r.reelSpec ? `<p class="note" style="margin-top:14px">Reel spec: ${esc(r.reelSpec)}</p>` : ''}
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px">${(r.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
       </div></section>
 
@@ -314,7 +307,7 @@
     { n: 'LeNet-5', y: 1998, p: 6e4, dx: 10, dy: -10, a: 'start', note: 'Handwritten digits on a bank-cheque budget. The ancestor of every conv-net.' },
     { n: 'AlexNet', y: 2012, p: 6e7, dx: -12, dy: -10, a: 'end', note: 'Two GPUs, 60M parameters, and the ImageNet moment.' },
     { n: 'ResNet-50', y: 2015, p: 2.56e7, dx: -10, dy: 20, a: 'end', note: 'Skip connections made depth trainable. Smaller than AlexNet, far stronger.' },
-    { n: 'Transformer', y: 2017, p: 6.5e7, dx: 12, dy: 18, a: 'start', note: '“Attention is all you need” — the base model, 65M parameters.' },
+    { n: 'Transformer', y: 2017, p: 6.5e7, dx: 12, dy: 18, a: 'start', note: '“Attention is all you need.” The base model, 65M parameters.' },
     { n: 'BERT-base', y: 2018, p: 1.1e8, dx: -12, dy: -14, a: 'end', note: 'Bidirectional pre-training became the default for language understanding.' },
     { n: 'GPT-2', y: 2019, p: 1.5e9, dx: -12, dy: 4, a: 'end', note: '1.5B parameters. Judged too dangerous to release at first.' },
     { n: 'GPT-3', y: 2020, p: 1.75e11, dx: -12, dy: -6, a: 'end', note: '175B parameters: the first scale that made few-shot prompting work.' },
@@ -339,7 +332,7 @@
             <div class="scale__big"><span id="scBig"></span><small id="scYr"></small></div>
             <p class="scale__note" id="scNote"></p>
             <div class="mem" id="scMem"></div>
-            <p class="scale__foot">Weights only (params × bytes). Excludes KV cache and activations — see <a href="#/lab/transformer">TRANSFORMER</a> and <a href="${GH}/EKVA" target="_blank" rel="noopener">EKVA</a> for the cache side.</p>
+            <p class="scale__foot">Weights only (params × bytes). Excludes KV cache and activations. See <a href="#/lab/transformer">TRANSFORMER</a> and <a href="${GH}/EKVA" target="_blank" rel="noopener">EKVA</a> for the cache side.</p>
           </div>
         </div>
       </div></section>

@@ -38,7 +38,6 @@
         if (a.dataset.route === active) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');
       });
-      $('#footer').hidden = name === 'home';
       root.classList.toggle('landing', name === 'home');
       try {
         if (!localStorage.getItem('ls-theme')) {
