@@ -90,6 +90,11 @@
   };
 
   /* ---------- router ---------- */
+  // Shown for any hash that matches no route. Never echoes the requested path.
+  function notFound(view) {
+    LS.pageTitle = 'Not found';
+    view.innerHTML = '<section class="section"><div class="wrap empty"><p class="eyebrow">404</p><h2 class="h-section">Off the map.</h2><p class="lede">That page isn\'t here. <a href="#/">Back to start</a>.</p></div></section>';
+  }
   const routes = [];
   let teardown = null;
   let navToken = 0;
@@ -132,7 +137,7 @@
       const token = ++navToken;
       const path = LS.router.parse();
       const view = document.getElementById('view');
-      const hit = LS.router.match(path) || LS.router.match('/');
+      const hit = LS.router.match(path) || { r: { name: 'not-found', render: notFound }, params: {} };
       const params = hit.params;
 
       const animate = !first && !LS.reduced;

@@ -2,16 +2,27 @@ import { camera, dataset } from './projection.js';
 import { renderer } from './renderer.js';
 import { inspector } from './selection.js';
 
+// Digit sheets: 12 webp files, each a 40x40 grid of 28px tiles (1600 digits). Percent positions keep any tile size aligned.
+const digitTile = k => {
+  const i = k % 1600, c = i % 40, r = Math.floor(i / 40);
+  return `<span style="background-image:url(data/embeddings/digits-${Math.floor(k / 1600)}.webp);background-position:${(c / 39 * 100).toFixed(3)}% ${(r / 39 * 100).toFixed(3)}%"></span>`;
+};
+const LEFT_DIGITS = [215, 3870, 7204, 10555, 14981];
+const RIGHT_DIGITS = [1042, 5366, 8939, 12417, 17783];
 const icon = id => '<svg class="icon" aria-hidden="true"><use href="#' + id + '"/></svg>';
 export function explorer(view) {
   view.innerHTML = `
     <header class="intro"><h2 id="digits-title">Explore latent space.</h2>
       <p>See how a machine learning model organizes handwritten digits in a lower-dimensional space.</p></header>
+    <div class="stage">
+    <div class="digit-strip digit-strip--left" aria-hidden="true">${LEFT_DIGITS.map(digitTile).join('')}</div>
     <div class="scene" tabindex="0" role="group" aria-label="Handwritten MNIST digits, projected with UMAP. Nearby points often share handwriting features." aria-describedby="help">
       <img class="preview" src="data/embeddings/preview.webp" alt="">
       <span class="sr-only" id="help">Drag to orbit, or tap once to enable touch gestures. Pinch or use plus and minus to zoom. Arrow keys inspect samples. Press 2 or 3 to switch dimensions, R to rotate, Home to reset or Escape to clear.</span>
       <span class="sr-only" role="status"></span>
       <div class="probe" hidden><span></span><canvas width="112" height="112" aria-hidden="true"></canvas></div>
+    </div>
+    <div class="digit-strip digit-strip--right" aria-hidden="true">${RIGHT_DIGITS.map(digitTile).join('')}</div>
     </div>
     <div class="controls" inert role="group" aria-label="Projection controls">
       <div class="segment"><button aria-pressed="false" id="two">2D</button><button id="three" aria-pressed="true">3D</button></div>

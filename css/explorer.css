@@ -8,7 +8,8 @@
 .intro { grid-area: intro; padding-inline: var(--edge); }
 .intro h2 { font-size: clamp(38px, 4.3vw, 76px); line-height: 1.04; letter-spacing: -.05em; font-weight: 620; }
 .intro p { color: var(--foreground-secondary); font-size: clamp(17px, 1.45vw, 24px); line-height: 1.35; letter-spacing: -.017em; margin-top: 14px; max-width: 54ch; text-wrap: balance; }
-.scene { grid-area: scene; position: relative; overflow: hidden; touch-action: pan-y; user-select: none; cursor: grab; outline-offset: -4px; }
+.stage { grid-area: scene; display: grid; grid-template-columns: auto minmax(0,1fr) auto; grid-template-rows: minmax(0,1fr); min-height: 0; }
+.scene { position: relative; overflow: hidden; touch-action: pan-y; user-select: none; cursor: grab; outline-offset: -4px; }
 .scene:active { cursor: grabbing; }
 .scene.engaged { touch-action: none; }
 .scene.flat { cursor: crosshair; }
@@ -37,7 +38,13 @@
 .segment button { font: 500 15px var(--f-mono); width: 62px; border-radius: inherit; }
 .segment button[aria-pressed=true] { color: white; background: var(--selected); }
 #spin[aria-pressed=true] .icon { stroke-width: 2.4; }
+.digit-strip { display: flex; flex-direction: column; justify-content: center; gap: clamp(8px,1vh,14px); padding-inline: var(--edge); }
+.digit-strip span { width: 56px; height: 56px; box-sizing: border-box; background-repeat: no-repeat; background-size: 4000% 4000%; border: 1px solid var(--line); border-radius: 2px; image-rendering: auto; }
+.digit-strip--right { justify-self: end; }
+@media (max-width: 1100px) { .digit-strip span { width: 44px; height: 44px; } }
 @media (max-width: 759px) {
+  .stage { grid-template-columns: minmax(0,1fr); }
+  .digit-strip { display: none; }
   .controls { gap: clamp(10px, 3.5vw, 18px); font-size: 15px; }
   .segment button { width: 52px; }
   .probe canvas { width: 54px; height: 54px; }
