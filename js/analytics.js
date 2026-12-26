@@ -20,7 +20,7 @@
   // Umami (open source, cookieless). Inert until UMAMI_WEBSITE_ID is set to the
   // website ID from your Umami dashboard; then the script loads and every event
   // is mirrored to it. Set UMAMI_SRC to your own host if self-hosting.
-  var UMAMI_WEBSITE_ID = '';
+  var UMAMI_WEBSITE_ID = 'dccfbff3-993b-4ae3-b686-c1e3886e4db5';
   var UMAMI_SRC = 'https://cloud.umami.is/script.js';
   if (UMAMI_WEBSITE_ID && !local) {
     var umami = document.createElement('script');
