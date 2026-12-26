@@ -156,7 +156,7 @@
   {
     "id": "EXP_010",
     "keyword": "TRANSFORMER",
-    "aliases": ["ATTENTION", "LLM"],
+    "aliases": ["ATTENTION", "LLM", "INDUCTION"],
     "category": "AI DISCOVERY",
     "title": "Transformers Explained Like You're 15",
     "shortDesc": "Interactive 8-node visual architecture map from sub-word tokenization and RoPE through causal Q·K·V attention to Softmax sampling.",
